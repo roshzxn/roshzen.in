@@ -2,10 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Bell, Minimize2, Tv, Volume2, VolumeX } from 'lucide-react'
 import {
-  executeCommand,
+  executeCommandAsync,
   getDynamicSuggestions,
   getWelcomeEntry,
 } from './command'
+import {
+  authenticateRootCredentials,
+  completeWizard,
+  executeConfirmedAction,
+  getGodmodeBanner,
+  redactSensitiveCommand,
+  splitChainedCommands,
+} from './adminCommands'
+import { useAuth } from '../../private-links/context/AuthContext'
 import { soundFX } from './sound'
 import TerminalHistory from './TerminalHistory'
 import TerminalInput from './TerminalInput'
@@ -22,10 +31,12 @@ const createOutputEntry = (output) => ({
   lines: output.lines,
 })
 
-const createCommandEntry = (command) => ({
+const createCommandEntry = (command, prompt = 'arun@roshzen:~$', isRoot = false) => ({
   id: createId(),
   kind: 'command',
   command,
+  prompt,
+  isRoot,
 })
 
 function MatrixRain({ active }) {
@@ -101,8 +112,12 @@ function BootSequence({ onComplete }) {
 }
 
 function Terminal() {
+  const auth = useAuth()
   const [entries, setEntries] = useState(() => [createOutputEntry(getWelcomeEntry())])
   const [input, setInput] = useState('')
+  const [isRoot, setIsRoot] = useState(false)
+  const [interaction, setInteraction] = useState(null)
+  const [isBusy, setIsBusy] = useState(false)
 
   // Command history persistence (Max 100 commands) - Requirement #1
   const [history, setHistory] = useState(() => {
@@ -122,11 +137,14 @@ function Terminal() {
     return getStoredTheme()
   })
 
-  // Sound effects & boot sequence
-  const [soundEnabled, setSoundEnabled] = useState(true)
+  // Mute typing/boot audio automatically on portfolio entry
+  const [soundEnabled, setSoundEnabled] = useState(false)
 
   useEffect(() => {
     soundFX.enabled = soundEnabled
+    if (!soundEnabled && soundFX.isLoFiPlaying) {
+      soundFX.stopLoFi()
+    }
   }, [soundEnabled])
   const [isBooting, setIsBooting] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -204,16 +222,59 @@ function Terminal() {
     setFullscreen(false)
   }, [])
 
+  const basePrompt = isRoot ? 'rosh@roshzen:/root#' : 'arun@roshzen:~$'
+
+  const getActivePromptLabel = () => {
+    if (!interaction) return basePrompt
+    if (interaction.type === 'password') {
+      return `[sudo] password for ${interaction.user || 'rosh'}:`
+    }
+    if (interaction.type === 'confirm') {
+      return interaction.promptLabel || 'Confirm? [y/N]:'
+    }
+    if (interaction.type === 'wizard') {
+      const step = interaction.steps[interaction.stepIndex]
+      return `${step?.label || 'Input'}:`
+    }
+    return basePrompt
+  }
+
+  const getActivePlaceholderHint = () => {
+    if (!interaction) return ''
+    if (interaction.type === 'password') return '(hidden input, Esc to cancel)'
+    if (interaction.type === 'wizard') {
+      const step = interaction.steps[interaction.stepIndex]
+      return step?.defaultValue ? `default: "${step.defaultValue}"` : step?.required ? 'required' : 'optional (Enter to skip)'
+    }
+    return ''
+  }
+
   const handleInterrupt = useCallback((currentInput) => {
-    const cancelledText = currentInput ? `${currentInput}^C` : '^C'
+    const cancelledText = interaction?.type === 'password'
+      ? '^C'
+      : currentInput
+      ? `${currentInput}^C`
+      : '^C'
+
+    const activePrompt = interaction
+      ? interaction.type === 'password'
+        ? `[sudo] password for ${interaction.user || 'rosh'}:`
+        : interaction.type === 'wizard'
+        ? `${interaction.steps[interaction.stepIndex]?.label || 'wizard'}:`
+        : interaction.promptLabel || basePrompt
+      : basePrompt
+
+    const extra = interaction ? [createOutputEntry({ type: 'warning', lines: ['[Operation cancelled]'] })] : []
     setEntries((previous) => [
       ...previous,
-      createCommandEntry(cancelledText),
+      createCommandEntry(cancelledText, activePrompt, isRoot && !interaction),
+      ...extra,
     ].slice(-120))
+    setInteraction(null)
     setInput('')
     setMatrixActive(false)
     if (soundEnabled) soundFX.playTyping()
-  }, [soundEnabled])
+  }, [soundEnabled, interaction, basePrompt, isRoot])
 
   // Central return-to-terminal prompt controller
   const focusTerminalPrompt = useCallback((addSigint = true) => {
@@ -252,9 +313,13 @@ function Terminal() {
         }
       }
 
-      // 2. GLOBAL ESCAPE: Return to terminal prompt without printing ^C
+      // 2. GLOBAL ESCAPE: Abort active wizard/password interaction or return to terminal prompt
       if (key === 'escape') {
-        focusTerminalPrompt(false)
+        if (interaction) {
+          focusTerminalPrompt(true)
+        } else {
+          focusTerminalPrompt(false)
+        }
         return
       }
 
@@ -288,7 +353,7 @@ function Terminal() {
 
     window.addEventListener('keydown', handleGlobalKeydown)
     return () => window.removeEventListener('keydown', handleGlobalKeydown)
-  }, [focusTerminalPrompt])
+  }, [focusTerminalPrompt, interaction])
 
   useEffect(() => {
     if (!fullscreen) return
@@ -318,10 +383,10 @@ function Terminal() {
     setInput(val)
   }
 
-  // Auto-complete match options (dynamic for base commands and subcommands)
+  // Auto-complete match options (confidential admin commands only visible in root mode)
   const matchingSuggestions = useMemo(() => {
-    return getDynamicSuggestions(input)
-  }, [input])
+    return getDynamicSuggestions(input, isRoot)
+  }, [input, isRoot])
 
   const getLongestCommonPrefix = (strings) => {
     if (!strings || strings.length === 0) return ''
@@ -344,7 +409,7 @@ function Terminal() {
     }
 
     const searchPrefix = lastTabPrefixRef.current
-    const matches = getDynamicSuggestions(searchPrefix)
+    const matches = getDynamicSuggestions(searchPrefix, isRoot)
     if (matches.length === 0) return
 
     if (matches.length === 1) {
@@ -382,13 +447,155 @@ function Terminal() {
     if (type === 'enter') soundFX.playEnter()
   }
 
-  const submitCommand = (explicitCommand) => {
+  const scrollToBottom = useCallback(() => {
+    setFocused(true)
+    setFocusTick((prev) => prev + 1)
+    setTimeout(() => {
+      bodyRef.current?.scrollTo({
+        top: bodyRef.current.scrollHeight,
+        behavior: 'smooth',
+      })
+    }, 40)
+  }, [])
+
+  const submitCommand = async (explicitCommand) => {
+    if (isBusy) return
     const raw = typeof explicitCommand === 'string' ? explicitCommand : input
+
+    // 1. INTERACTIVE MODES: Password / Confirmation / Multi-step Wizard
+    if (interaction) {
+      const currentPromptLabel = getActivePromptLabel()
+      setInput('')
+
+      if (interaction.type === 'password') {
+        const maskedDisplay = raw.length > 0 ? '•'.repeat(raw.length) : '(empty)'
+        setEntries((prev) => [
+          ...prev,
+          createCommandEntry(maskedDisplay, currentPromptLabel, false),
+        ].slice(-120))
+
+        setIsBusy(true)
+        try {
+          const authRes = await authenticateRootCredentials(raw, interaction.email, auth?.login)
+          if (authRes.ok) {
+            setIsRoot(true)
+            const pendingCmd = interaction.pendingCommand
+            setInteraction(null)
+            if (soundEnabled) soundFX.playAccessGranted()
+            const bannerEntries = getGodmodeBanner(authRes.email).map(createOutputEntry)
+            setEntries((prev) => [...prev, ...bannerEntries].slice(-120))
+
+            if (pendingCmd) {
+              await runCommandString(pendingCmd, true)
+            }
+          } else {
+            if (soundEnabled) soundFX.playAccessDenied()
+            const nextAttempts = (interaction.attempts || 0) + 1
+            if (nextAttempts >= 3) {
+              setInteraction(null)
+              setEntries((prev) => [
+                ...prev,
+                createOutputEntry({
+                  type: 'error',
+                  lines: ['sudo: 3 incorrect password attempts. Incident reported to sysadmin.'],
+                }),
+              ].slice(-120))
+            } else {
+              setInteraction({ ...interaction, attempts: nextAttempts })
+              setEntries((prev) => [
+                ...prev,
+                createOutputEntry({ type: 'warning', lines: ['Sorry, try again.'] }),
+              ].slice(-120))
+            }
+          }
+        } finally {
+          setIsBusy(false)
+          scrollToBottom()
+        }
+        return
+      }
+
+      if (interaction.type === 'confirm') {
+        const answer = raw.trim()
+        setEntries((prev) => [
+          ...prev,
+          createCommandEntry(answer || 'n', currentPromptLabel, isRoot),
+        ].slice(-120))
+        const actionToRun = interaction.confirmAction
+        setInteraction(null)
+
+        if (['y', 'yes'].includes(answer.toLowerCase())) {
+          setIsBusy(true)
+          try {
+            const outs = await executeConfirmedAction(actionToRun)
+            setEntries((prev) => [...prev, ...outs.map(createOutputEntry)].slice(-120))
+          } finally {
+            setIsBusy(false)
+            scrollToBottom()
+          }
+        } else {
+          setEntries((prev) => [
+            ...prev,
+            createOutputEntry({ type: 'output', lines: ['Aborted.'] }),
+          ].slice(-120))
+          scrollToBottom()
+        }
+        return
+      }
+
+      if (interaction.type === 'wizard') {
+        const step = interaction.steps[interaction.stepIndex]
+        const trimmed = raw.trim()
+        const resolved = trimmed !== '' ? trimmed : step.defaultValue ?? ''
+
+        setEntries((prev) => [
+          ...prev,
+          createCommandEntry(resolved || '(skip)', currentPromptLabel, isRoot),
+        ].slice(-120))
+
+        if (step.required && !resolved) {
+          setEntries((prev) => [
+            ...prev,
+            createOutputEntry({ type: 'error', lines: [`${step.key} is required (or Ctrl+C to cancel).`] }),
+          ].slice(-120))
+          scrollToBottom()
+          return
+        }
+
+        const parsedVal =
+          step.parse === 'bool'
+            ? ['y', 'yes', 'true', '1', 'on'].includes(resolved.toLowerCase())
+            : resolved
+        const nextData = { ...interaction.data, [step.key]: parsedVal }
+        const nextIdx = interaction.stepIndex + 1
+
+        if (nextIdx < interaction.steps.length) {
+          setInteraction({ ...interaction, stepIndex: nextIdx, data: nextData })
+          scrollToBottom()
+          return
+        }
+
+        const wizId = interaction.wizardId
+        setInteraction(null)
+        setIsBusy(true)
+        try {
+          const outs = await completeWizard(wizId, nextData)
+          setEntries((prev) => [...prev, ...outs.map(createOutputEntry)].slice(-120))
+        } finally {
+          setIsBusy(false)
+          scrollToBottom()
+        }
+        return
+      }
+    }
+
+    // 2. STANDARD COMMAND EXECUTION (SUPPORTS QUOTES & && / ; CHAINS)
     const command = raw.trim()
     if (!command) return
 
     setInput('')
-    const updatedHistory = [...history, command].slice(-100)
+    const safeHistoryEntry = redactSensitiveCommand(command)
+    const updatedHistory = [...history, safeHistoryEntry].slice(-100)
     setHistory(updatedHistory)
     setHistoryIndex(null)
 
@@ -398,41 +605,90 @@ function Terminal() {
       // Ignore
     }
 
-    const context = {
-      clearTerminal,
-      setTheme: handleSetTheme,
-      themeName,
-      setMatrixActive,
-      toggleFullscreen,
-      fullscreen,
-      playSound,
-      history: updatedHistory,
-      showToast,
-      setSoundEnabled,
-      triggerBoot: () => setIsBooting(true),
-      toggleCrt: toggleCrtMode,
-      crtMode,
+    await runCommandString(command, isRoot, safeHistoryEntry, updatedHistory)
+  }
+
+  const runCommandString = async (command, startingRoot, displayOverride = null, historySnapshot = history) => {
+    if (command.trim().toLowerCase() === 'clear') {
+      clearTerminal()
+      scrollToBottom()
+      return
     }
 
-    const output = executeCommand(command, context)
-
-    if (command.toLowerCase() === 'clear') return
-
+    const displayCmd = displayOverride || redactSensitiveCommand(command)
+    const promptSnapshot = startingRoot ? 'rosh@roshzen:/root#' : 'arun@roshzen:~$'
     setEntries((previous) => [
       ...previous,
-      createCommandEntry(command),
-      ...output.map(createOutputEntry),
+      createCommandEntry(displayCmd, promptSnapshot, startingRoot),
     ].slice(-120))
 
-    // Re-focus prompt and scroll to bottom
-    setFocused(true)
-    setFocusTick((prev) => prev + 1)
-    setTimeout(() => {
-      bodyRef.current?.scrollTo({
-        top: bodyRef.current.scrollHeight,
-        behavior: 'smooth',
-      })
-    }, 40)
+    const segments = splitChainedCommands(command)
+    let currentRoot = startingRoot
+
+    setIsBusy(true)
+    try {
+      for (let i = 0; i < segments.length; i++) {
+        const { cmd: segCmd, op } = segments[i]
+        if (segCmd.toLowerCase() === 'clear') {
+          clearTerminal()
+          continue
+        }
+
+        const context = {
+          clearTerminal,
+          setTheme: handleSetTheme,
+          themeName,
+          setMatrixActive,
+          toggleFullscreen,
+          fullscreen,
+          playSound,
+          history: historySnapshot,
+          showToast,
+          setSoundEnabled,
+          triggerBoot: () => setIsBooting(true),
+          toggleCrt: toggleCrtMode,
+          crtMode,
+          soundEnabled,
+          isRoot: currentRoot,
+          authUser: auth?.user || null,
+          login: auth?.login,
+          logout: auth?.logout,
+        }
+
+        const res = await executeCommandAsync(segCmd, context)
+        const outputs = res?.outputs || []
+
+        if (res?.setRoot !== undefined) {
+          currentRoot = res.setRoot
+          setIsRoot(res.setRoot)
+        }
+        if (res?.sound === 'granted' && soundEnabled) soundFX.playAccessGranted()
+        if (res?.sound === 'denied' && soundEnabled) soundFX.playAccessDenied()
+
+        if (outputs.length > 0) {
+          setEntries((previous) => [
+            ...previous,
+            ...outputs.map(createOutputEntry),
+          ].slice(-120))
+        }
+
+        if (res?.interaction) {
+          setInteraction(res.interaction)
+          break
+        }
+
+        const hadError = outputs.some((o) => o.type === 'error')
+        if (hadError && op === '&&') break
+      }
+    } catch (err) {
+      setEntries((previous) => [
+        ...previous,
+        createOutputEntry({ type: 'error', lines: [err?.message || 'Command execution failed.'] }),
+      ].slice(-120))
+    } finally {
+      setIsBusy(false)
+      scrollToBottom()
+    }
   }
 
   const handleClearScreen = () => {
@@ -498,7 +754,7 @@ function Terminal() {
   const terminalContent = (
     <section
       ref={terminalRef}
-      className={`developer-terminal theme-${themeName}${fullscreen ? ' is-fullscreen' : ''}${crtMode ? ' is-crt' : ''}`}
+      className={`developer-terminal theme-${themeName}${fullscreen ? ' is-fullscreen' : ''}${crtMode ? ' is-crt' : ''}${isRoot ? ' is-root' : ''}`}
       style={terminalStyle}
       onClick={() => {
         setFocused(true)
@@ -540,7 +796,12 @@ function Terminal() {
         </div>
 
         <div className="dt-title flex items-center gap-2 font-mono text-xs text-slate-300">
-          <span>arun@roshzen: ~</span>
+          <span>{isRoot ? 'rosh@roshzen: /root' : 'arun@roshzen: ~'}</span>
+          {isRoot && (
+            <span className="rounded px-2 py-0.5 text-[10px] uppercase font-bold dt-godmode-badge">
+              ⚡ GODMODE
+            </span>
+          )}
           <button
             type="button"
             onClick={(e) => {
@@ -579,15 +840,17 @@ function Terminal() {
 
           <button
             onClick={() => {
-              setSoundEnabled((prev) => {
-                const next = !prev
-                soundFX.enabled = next
-                if (next) soundFX.unlockAudio()
-                return next
-              })
+              const next = !soundEnabled
+              soundFX.enabled = next
+              setSoundEnabled(next)
+              if (next) {
+                soundFX.unlockAudio()
+                soundFX.playTyping()
+              }
+              showToast(next ? 'Terminal sound ON' : 'Terminal sound MUTED')
             }}
             className="text-slate-400 hover:text-white transition-colors cursor-pointer p-1 rounded hover:bg-white/10"
-            title={soundEnabled ? 'Sound is ON (click to mute)' : 'Sound is OFF (click to enable)'}
+            title={soundEnabled ? 'Sound is ON (click to mute)' : 'Sound is MUTED on entry (click to enable)'}
           >
             {soundEnabled ? <Volume2 size={15} className="text-emerald-400" /> : <VolumeX size={15} className="text-slate-500" />}
           </button>
@@ -614,7 +877,6 @@ function Terminal() {
           <>
             <TerminalHistory
               entries={entries}
-              soundEnabled={soundEnabled}
               onReturnToPrompt={focusTerminalPrompt}
             />
             <TerminalInput
@@ -633,6 +895,11 @@ function Terminal() {
               onFocus={() => setFocused(true)}
               playSound={playSound}
               autoCompleteSuggestions={matchingSuggestions}
+              promptLabel={getActivePromptLabel()}
+              isRoot={isRoot}
+              inputMode={interaction?.type || 'command'}
+              placeholderHint={getActivePlaceholderHint()}
+              disabled={isBusy}
             />
           </>
         )}

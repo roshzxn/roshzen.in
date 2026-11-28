@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { useAuth } from '../context/AuthContext'
+import {
+  clearLocalOverride,
+  consumePendingAdminTab,
+  emitPortfolioDataChange,
+  PORTFOLIO_DATA_EVENT,
+} from '../../utils/portfolioEvents'
 import { fetchProfile } from '../lib/supabaseService'
 import {
   getAllLinksAdmin,
@@ -65,9 +71,23 @@ import {
   RotateCcw,
 } from 'lucide-react'
 
+const VALID_ADMIN_TABS = new Set([
+  'certificates',
+  'projects',
+  'links',
+  'inbox',
+  'profile',
+  'analytics',
+  'backup',
+  'preview',
+])
+
 export default function AdminDashboard({ onLogout }) {
   const { user, logout } = useAuth()
-  const [activeTab, setActiveTab] = useState('certificates') // default to new requested feature
+  const [activeTab, setActiveTab] = useState(() => {
+    const requested = consumePendingAdminTab()
+    return requested && VALID_ADMIN_TABS.has(requested) ? requested : 'certificates'
+  })
   const [loading, setLoading] = useState(true)
 
   // Data states
@@ -154,6 +174,9 @@ export default function AdminDashboard({ onLogout }) {
 
   useEffect(() => {
     loadDashboardData()
+    const syncListener = () => loadDashboardData()
+    window.addEventListener(PORTFOLIO_DATA_EVENT, syncListener)
+    return () => window.removeEventListener(PORTFOLIO_DATA_EVENT, syncListener)
   }, [])
 
   async function loadDashboardData() {
@@ -539,6 +562,7 @@ export default function AdminDashboard({ onLogout }) {
         if (data.inquiries) {
           localStorage.setItem('roshzen_inquiries', JSON.stringify(data.inquiries))
         }
+        emitPortfolioDataChange('all')
         showToast('Backup restored successfully!')
         loadDashboardData()
       } catch (err) {
@@ -552,7 +576,10 @@ export default function AdminDashboard({ onLogout }) {
     if (!confirm('Reset local certificates and projects to factory defaults?')) return
     localStorage.removeItem('roshzen_certificates')
     localStorage.removeItem('roshzen_projects')
+    localStorage.removeItem('roshzen_projects_seed_v2')
     localStorage.removeItem('roshzen_inquiries')
+    clearLocalOverride('all')
+    emitPortfolioDataChange('all')
     showToast('Reset to defaults.')
     loadDashboardData()
   }

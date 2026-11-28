@@ -2,7 +2,8 @@
 
 class SoundFX {
   constructor() {
-    this.enabled = true
+    // Start muted on portfolio entry so initial welcome/boot animations remain silent
+    this.enabled = false
     this.audioCtx = null
     this.setupUnlockListeners()
   }
@@ -182,6 +183,63 @@ class SoundFX {
 
       osc.start()
       osc.stop(ctx.currentTime + 0.18)
+    } catch {
+      // Ignore
+    }
+  }
+
+  playAccessGranted() {
+    if (!this.enabled) return
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    try {
+      const notes = [523.25, 659.25, 783.99, 1046.5]
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        const startAt = ctx.currentTime + idx * 0.065
+
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(freq, startAt)
+
+        gain.gain.setValueAtTime(0.08, startAt)
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.18)
+
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+
+        osc.start(startAt)
+        osc.stop(startAt + 0.19)
+      })
+    } catch {
+      // Ignore
+    }
+  }
+
+  playAccessDenied() {
+    if (!this.enabled) return
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    try {
+      ;[0, 0.12].forEach((offset, idx) => {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        const startAt = ctx.currentTime + offset
+
+        osc.type = 'sawtooth'
+        osc.frequency.setValueAtTime(idx === 0 ? 175 : 135, startAt)
+
+        gain.gain.setValueAtTime(0.07, startAt)
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.1)
+
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+
+        osc.start(startAt)
+        osc.stop(startAt + 0.11)
+      })
     } catch {
       // Ignore
     }

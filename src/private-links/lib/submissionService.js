@@ -1,4 +1,9 @@
 import { supabase } from './supabaseClient'
+import {
+  emitPortfolioDataChange,
+  hasLocalOverride,
+  markLocalOverride,
+} from '../../utils/portfolioEvents'
 
 const STORAGE_KEY = 'roshzen_inquiries'
 
@@ -47,29 +52,31 @@ function saveLocalSubmissions(items) {
 }
 
 export async function fetchSubmissions() {
-  // Try Supabase if table exists
-  try {
-    const { data, error } = await supabase
-      .from('contact_submissions')
-      .select('*')
-      .order('created_at', { ascending: false })
+  // Try Supabase if table exists and no local override is active
+  if (!hasLocalOverride('inquiries') && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .select('*')
+        .order('created_at', { ascending: false })
 
-    if (!error && data && data.length > 0) {
-      const mapped = data.map((item) => ({
-        id: item.id,
-        name: item.name,
-        email: item.email,
-        projectType: item.project_type || 'General',
-        message: item.message,
-        receivedAt: item.created_at || new Date().toISOString(),
-        isRead: item.is_read ?? false,
-        starred: item.starred ?? false,
-      }))
-      saveLocalSubmissions(mapped)
-      return mapped
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((item) => ({
+          id: item.id,
+          name: item.name,
+          email: item.email,
+          projectType: item.project_type || 'General',
+          message: item.message,
+          receivedAt: item.created_at || new Date().toISOString(),
+          isRead: item.is_read ?? false,
+          starred: item.starred ?? false,
+        }))
+        saveLocalSubmissions(mapped)
+        return mapped
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
 
   // Also try local express server backend if reachable
@@ -120,16 +127,18 @@ export async function saveSubmission(entry) {
 
   // Save to Supabase
   try {
-    await supabase.from('contact_submissions').insert([
-      {
-        name: newSubmission.name,
-        email: newSubmission.email,
-        project_type: newSubmission.projectType,
-        message: newSubmission.message,
-        is_read: false,
-        starred: false,
-      },
-    ])
+    if (supabase) {
+      await supabase.from('contact_submissions').insert([
+        {
+          name: newSubmission.name,
+          email: newSubmission.email,
+          project_type: newSubmission.projectType,
+          message: newSubmission.message,
+          is_read: false,
+          starred: false,
+        },
+      ])
+    }
   } catch {
     // ignore
   }
@@ -137,22 +146,32 @@ export async function saveSubmission(entry) {
   const local = getLocalSubmissions()
   const updated = [newSubmission, ...local]
   saveLocalSubmissions(updated)
+  emitPortfolioDataChange('inquiries')
   return newSubmission
 }
 
 export async function markSubmissionRead(id, isRead = true) {
+  let remoteUpdated = false
   try {
-    await supabase
-      .from('contact_submissions')
-      .update({ is_read: isRead })
-      .eq('id', id)
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { error } = await supabase
+          .from('contact_submissions')
+          .update({ is_read: isRead })
+          .eq('id', id)
+        if (!error) remoteUpdated = true
+      }
+    }
   } catch {
     // ignore
   }
 
+  if (!remoteUpdated) markLocalOverride('inquiries')
   const local = getLocalSubmissions()
   const updated = local.map((s) => (s.id === id ? { ...s, isRead } : s))
   saveLocalSubmissions(updated)
+  emitPortfolioDataChange('inquiries')
   return updated
 }
 
@@ -161,34 +180,54 @@ export async function toggleSubmissionStar(id) {
   const item = local.find((s) => s.id === id)
   const newStarred = item ? !item.starred : true
 
+  let remoteUpdated = false
   try {
-    await supabase
-      .from('contact_submissions')
-      .update({ starred: newStarred })
-      .eq('id', id)
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { error } = await supabase
+          .from('contact_submissions')
+          .update({ starred: newStarred })
+          .eq('id', id)
+        if (!error) remoteUpdated = true
+      }
+    }
   } catch {
     // ignore
   }
 
+  if (!remoteUpdated) markLocalOverride('inquiries')
   const updated = local.map((s) => (s.id === id ? { ...s, starred: newStarred } : s))
   saveLocalSubmissions(updated)
+  emitPortfolioDataChange('inquiries')
   return updated
 }
 
 export async function deleteSubmission(id) {
+  let remoteDeleted = false
   try {
-    await supabase.from('contact_submissions').delete().eq('id', id)
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { error } = await supabase.from('contact_submissions').delete().eq('id', id)
+        if (!error) remoteDeleted = true
+      }
+    }
   } catch {
     // ignore
   }
 
+  if (!remoteDeleted) markLocalOverride('inquiries')
   const local = getLocalSubmissions()
   const updated = local.filter((s) => s.id !== id)
   saveLocalSubmissions(updated)
+  emitPortfolioDataChange('inquiries')
   return true
 }
 
 export async function clearAllSubmissions() {
+  markLocalOverride('inquiries')
   saveLocalSubmissions([])
+  emitPortfolioDataChange('inquiries')
   return true
 }

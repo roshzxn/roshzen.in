@@ -50,7 +50,14 @@ export function AuthProvider({ children }) {
         email,
         password,
       })
-      if (!error && data?.session) return data
+      if (!error && data?.session) {
+        try {
+          if (data.user?.email) localStorage.setItem('roshzen_admin_email', data.user.email)
+        } catch {
+          // ignore
+        }
+        return data
+      }
       if (error) throw error
     } catch (err) {
       // Offline / Developer Master Credential Fallback

@@ -33,6 +33,11 @@ function TerminalInput({
   onFocus,
   playSound,
   autoCompleteSuggestions = [],
+  promptLabel = 'arun@roshzen:~$',
+  isRoot = false,
+  inputMode = 'command',
+  placeholderHint = '',
+  disabled = false,
 }) {
   const inputRef = useRef(null)
   const [cursorPos, setCursorPos] = useState(value.length)
@@ -180,30 +185,34 @@ function TerminalInput({
 
     if (event.key === 'Enter') {
       event.preventDefault()
-      onSubmit()
-      setCursorPos(0)
+      if (!disabled) {
+        onSubmit()
+        setCursorPos(0)
+      }
       return
     }
 
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      onHistoryPrevious()
-      syncCursorPos()
-      return
-    }
+    if (inputMode === 'command') {
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        onHistoryPrevious()
+        syncCursorPos()
+        return
+      }
 
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      onHistoryNext()
-      syncCursorPos()
-      return
-    }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        onHistoryNext()
+        syncCursorPos()
+        return
+      }
 
-    if (event.key === 'Tab') {
-      event.preventDefault()
-      onAutocomplete()
-      syncCursorPos()
-      return
+      if (event.key === 'Tab') {
+        event.preventDefault()
+        onAutocomplete()
+        syncCursorPos()
+        return
+      }
     }
 
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Backspace', 'Delete'].includes(event.key)) {
@@ -211,12 +220,14 @@ function TerminalInput({
     }
   }
 
-  // Render text with dynamic block blinker positioned at exact cursorPos
+  // Render text with dynamic block blinker positioned at exact cursorPos (masked in password mode)
   const renderVisualContent = () => {
-    const pos = Math.min(Math.max(0, cursorPos), value.length)
-    const before = value.slice(0, pos)
-    const charAtCursor = value[pos]
-    const after = value.slice(pos + 1)
+    const isPassword = inputMode === 'password'
+    const displayValue = isPassword ? '•'.repeat(value.length) : value
+    const pos = Math.min(Math.max(0, cursorPos), displayValue.length)
+    const before = displayValue.slice(0, pos)
+    const charAtCursor = displayValue[pos]
+    const after = displayValue.slice(pos + 1)
 
     return (
       <span className="dt-input-value flex items-center">
@@ -225,14 +236,26 @@ function TerminalInput({
           {charAtCursor === ' ' ? '\u00A0' : charAtCursor || '\u00A0'}
         </span>
         <span>{after}</span>
+        {placeholderHint && value.length === 0 && (
+          <span className="ml-2 text-xs text-slate-500/80 italic select-none">{placeholderHint}</span>
+        )}
       </span>
     )
   }
 
+  const promptClassName =
+    inputMode === 'password'
+      ? 'dt-prompt dt-prompt-password'
+      : inputMode === 'wizard' || inputMode === 'confirm'
+      ? 'dt-prompt dt-prompt-wizard'
+      : isRoot
+      ? 'dt-prompt dt-prompt-root'
+      : 'dt-prompt'
+
   return (
     <div className="relative w-full">
-      {/* Autocomplete Suggestions Popup when typing */}
-      {autoCompleteSuggestions.length > 1 && (
+      {/* Autocomplete Suggestions Popup when typing normal commands */}
+      {inputMode === 'command' && autoCompleteSuggestions.length > 1 && (
         <div className="mb-2 flex flex-wrap gap-1.5 rounded-lg border border-red-500/20 bg-black/90 p-2 text-xs font-mono text-slate-300 select-none">
           <span className="text-[10px] font-bold text-red-400">TAB Suggestions:</span>
           {autoCompleteSuggestions.map((sug) => (
@@ -278,13 +301,23 @@ function TerminalInput({
         </div>
       )}
 
-      <div className={`dt-input-row${focused ? ' is-focused' : ''}`} onClick={handleRowClick}>
-        <span className="dt-prompt">arun@roshzen:~$</span>
+      <div
+        className={`dt-input-row${focused ? ' is-focused' : ''}`}
+        data-busy={disabled ? 'true' : 'false'}
+        onClick={handleRowClick}
+      >
+        <span className={promptClassName}>{promptLabel}</span>
         <div className="dt-input-visual" aria-hidden="true">
           {renderVisualContent()}
         </div>
+        {disabled && (
+          <span className="ml-auto shrink-0 text-[10px] font-mono text-amber-400 animate-pulse select-none">
+            [executing...]
+          </span>
+        )}
         <input
           ref={inputRef}
+          type={inputMode === 'password' ? 'password' : 'text'}
           className="dt-hidden-input"
           value={value}
           onChange={handleChange}
