@@ -30,6 +30,8 @@ export interface Project {
   github?: string
   live?: string
   is_active?: boolean
+  is_custom?: boolean
+  position?: number
   category?: 'Web App' | 'Frontend' | 'Tool' | 'Full Stack' | 'Learning'
   featured?: boolean
 }

@@ -140,12 +140,40 @@ Arun uses Supabase for:
     return `💰 Zenith — Next-Gen Personal & Family Finance App
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 • Concept: A modern dual-space financial tracking app solving the tension between individual budgets and collective family spending.
-• Tech Stack: Flutter, Dart, Riverpod State Management, Supabase Realtime Backend
+• Tech Stack: Flutter, Dart, Riverpod 2.0, GoRouter, Hive, Supabase Realtime Backend
+• GitHub: https://github.com/roshzxn/zenith-app
+• Release: https://github.com/roshzxn/zenith-app/releases/tag/v2.0
 • Key Features:
   - Space Switcher: Instantly toggle between Personal and Family expense buckets
   - Biometric authentication & real-time sync across devices
   - Translucent "Anti-Gravity" dark glassmorphism UI
   - Real-time transaction splitting and budget insights`
+  }
+
+  if (
+    query.includes('study vault') ||
+    query.includes('studyvault') ||
+    query.includes('academic')
+  ) {
+    return `📚 Study Vault — Academic Resource Hub
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Concept: Centralized curriculum and resource distribution hub for university students.
+• Tech Stack: React, Node.js, Express, MongoDB, Tailwind CSS
+• Status: Private / Coming Soon
+• Key Features: Semester archives, curated syllabus guides, and collaborative notes.`
+  }
+
+  if (
+    query.includes('agm') ||
+    query.includes('antigravity multi') ||
+    query.includes('multi-account')
+  ) {
+    return `⚡ AGM — Antigravity Multi-Account Tool
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Concept: Developer productivity tool allowing multi-account switching and credential management for AI agent environments.
+• Tech Stack: Shell, Python, Linux, CLI Automation
+• GitHub: https://github.com/roshzxn/antigravity-multi-account
+• Key Features: Instant profile swapping, workspace isolation, non-destructive state persistence.`
   }
 
   if (

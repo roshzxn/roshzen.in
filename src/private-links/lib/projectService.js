@@ -2,20 +2,131 @@ import { supabase } from './supabaseClient'
 import { projects as defaultProjects } from '../../data/portfolio'
 
 const STORAGE_KEY = 'roshzen_projects'
+const STORAGE_SEED_KEY = 'roshzen_projects_seed_v2'
+const STORAGE_CUSTOM_ENABLED_KEY = 'roshzen_custom_projects_enabled'
+
+export function getStoredCustomProjectsEnabled() {
+  try {
+    const val = localStorage.getItem(STORAGE_CUSTOM_ENABLED_KEY)
+    if (val === null) return true
+    return val !== 'false'
+  } catch {
+    return true
+  }
+}
+
+function setStoredCustomProjectsEnabled(enabled, dispatch = true) {
+  try {
+    localStorage.setItem(STORAGE_CUSTOM_ENABLED_KEY, String(enabled))
+  } catch {
+    // ignore
+  }
+  if (dispatch && typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('portfolio-projects-settings-change', {
+        detail: { customProjectsEnabled: enabled },
+      })
+    )
+  }
+}
+
+export async function fetchCustomProjectsEnabled() {
+  try {
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('custom_projects_enabled')
+          .eq('id', userData.user.id)
+          .maybeSingle()
+        if (!error && data && typeof data.custom_projects_enabled === 'boolean') {
+          setStoredCustomProjectsEnabled(data.custom_projects_enabled, false)
+          return data.custom_projects_enabled
+        }
+      }
+    }
+  } catch {
+    // fallback
+  }
+  return getStoredCustomProjectsEnabled()
+}
+
+export async function setCustomProjectsEnabled(enabled) {
+  const boolVal = Boolean(enabled)
+  setStoredCustomProjectsEnabled(boolVal, true)
+
+  try {
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        await supabase
+          .from('profiles')
+          .update({
+            custom_projects_enabled: boolVal,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', userData.user.id)
+      }
+    }
+  } catch {
+    // fallback
+  }
+
+  return boolVal
+}
 
 function getLocalProjects() {
   try {
+    const seed = localStorage.getItem(STORAGE_SEED_KEY)
     const raw = localStorage.getItem(STORAGE_KEY)
+    let parsed = null
+
     if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      try {
+        parsed = JSON.parse(raw)
+      } catch {
+        parsed = null
+      }
     }
+
+    // If seed migration v2 hasn't run yet or local storage is empty, initialize defaults
+    if (!seed || !Array.isArray(parsed) || parsed.length === 0) {
+      const existingCustom = Array.isArray(parsed)
+        ? parsed.filter((p) => p.is_custom === true)
+        : []
+
+      const defaults = defaultProjects.map((p, i) => ({
+        id: p.id || `proj-${i + 1}`,
+        ...p,
+        is_custom: p.is_custom ?? false,
+        is_active: p.is_active ?? true,
+        position: p.position || i + 1,
+      }))
+
+      const combined = [...defaults, ...existingCustom].map((p, i) => ({
+        ...p,
+        position: p.position || i + 1,
+      }))
+
+      saveLocalProjects(combined)
+      try {
+        localStorage.setItem(STORAGE_SEED_KEY, 'true')
+      } catch {
+        // ignore
+      }
+      return combined
+    }
+
+    return parsed
   } catch {
     // ignore error
   }
+
   return defaultProjects.map((p, i) => ({
     id: p.id || `proj-${i + 1}`,
     ...p,
+    is_custom: p.is_custom ?? false,
     is_active: p.is_active ?? true,
     position: p.position || i + 1,
   }))
@@ -47,6 +158,7 @@ function normalizeProject(item, index = 0) {
     github: item.github || '',
     live: item.live || '',
     is_active: item.is_active ?? true,
+    is_custom: item.is_custom ?? false,
     position: Number(item.position) || index + 1,
   }
 }
@@ -74,6 +186,7 @@ export async function fetchProjects() {
 export async function createProject(payload) {
   const newProj = normalizeProject({
     ...payload,
+    is_custom: payload.is_custom !== undefined ? payload.is_custom : true,
     id: `proj-${Date.now()}`,
   })
 
@@ -91,6 +204,7 @@ export async function createProject(payload) {
           github: newProj.github,
           live: newProj.live,
           is_active: newProj.is_active,
+          is_custom: newProj.is_custom,
           position: newProj.position,
         },
       ])
@@ -134,6 +248,7 @@ export async function updateProject(id, updates) {
     if (updates.github !== undefined) dbPayload.github = updates.github
     if (updates.live !== undefined) dbPayload.live = updates.live
     if (updates.is_active !== undefined) dbPayload.is_active = updates.is_active
+    if (updates.is_custom !== undefined) dbPayload.is_custom = Boolean(updates.is_custom)
     if (updates.position !== undefined) dbPayload.position = updates.position
 
     const { data, error } = await supabase

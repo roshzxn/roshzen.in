@@ -23,6 +23,8 @@ import {
   updateProject,
   deleteProject,
   reorderProjects,
+  fetchCustomProjectsEnabled,
+  setCustomProjectsEnabled,
 } from '../lib/projectService'
 import {
   fetchSubmissions,
@@ -36,6 +38,7 @@ import {
   User,
   BarChart3,
   Eye,
+  EyeOff,
   LogOut,
   Plus,
   Trash2,
@@ -74,6 +77,7 @@ export default function AdminDashboard({ onLogout }) {
   const [projects, setProjects] = useState([])
   const [inquiries, setInquiries] = useState([])
   const [analytics, setAnalytics] = useState({ totalClicks: 0, recentClicks: [], linkCounts: {} })
+  const [customProjectsEnabled, setCustomProjectsEnabledState] = useState(true)
 
   // Search & filter states
   const [certSearch, setCertSearch] = useState('')
@@ -124,6 +128,7 @@ export default function AdminDashboard({ onLogout }) {
     github: '',
     live: '',
     is_active: true,
+    is_custom: true,
     position: 0,
   })
 
@@ -154,7 +159,7 @@ export default function AdminDashboard({ onLogout }) {
   async function loadDashboardData() {
     setLoading(true)
     try {
-      const [profData, linksData, certsData, projsData, inqData, analyticsData] =
+      const [profData, linksData, certsData, projsData, inqData, analyticsData, customFlag] =
         await Promise.all([
           fetchProfile(),
           getAllLinksAdmin(),
@@ -162,6 +167,7 @@ export default function AdminDashboard({ onLogout }) {
           fetchProjects(),
           fetchSubmissions(),
           getAnalyticsSummary(),
+          fetchCustomProjectsEnabled(),
         ])
 
       if (profData) {
@@ -173,6 +179,7 @@ export default function AdminDashboard({ onLogout }) {
       if (projsData) setProjects(projsData)
       if (inqData) setInquiries(inqData)
       if (analyticsData) setAnalytics(analyticsData)
+      if (typeof customFlag === 'boolean') setCustomProjectsEnabledState(customFlag)
     } catch {
       // Graceful fallback
     } finally {
@@ -275,6 +282,21 @@ export default function AdminDashboard({ onLogout }) {
   // -------------------------------------------------------------
   // PROJECTS HANDLERS
   // -------------------------------------------------------------
+  const handleToggleCustomProjectsDisplay = async () => {
+    const nextVal = !customProjectsEnabled
+    setCustomProjectsEnabledState(nextVal)
+    try {
+      await setCustomProjectsEnabled(nextVal)
+      showToast(
+        nextVal
+          ? 'Custom projects are now VISIBLE on the portfolio.'
+          : 'Custom projects are now HIDDEN on the portfolio (default projects only).'
+      )
+    } catch (err) {
+      alert('Error updating custom projects display setting: ' + err.message)
+    }
+  }
+
   const handleOpenAddProject = () => {
     setEditingProject(null)
     setProjectFormData({
@@ -285,6 +307,7 @@ export default function AdminDashboard({ onLogout }) {
       github: '',
       live: '',
       is_active: true,
+      is_custom: true,
       position: projects.length + 1,
     })
     setIsProjectModalOpen(true)
@@ -296,6 +319,7 @@ export default function AdminDashboard({ onLogout }) {
       ...project,
       stack: Array.isArray(project.stack) ? project.stack.join(', ') : project.stack || '',
       features: Array.isArray(project.features) ? project.features.join(', ') : project.features || '',
+      is_custom: project.is_custom ?? false,
     })
     setIsProjectModalOpen(true)
   }
@@ -307,6 +331,7 @@ export default function AdminDashboard({ onLogout }) {
         ...projectFormData,
         stack: projectFormData.stack.split(',').map((s) => s.trim()).filter(Boolean),
         features: projectFormData.features.split(',').map((f) => f.trim()).filter(Boolean),
+        is_custom: Boolean(projectFormData.is_custom),
       }
 
       if (editingProject) {
@@ -975,6 +1000,61 @@ export default function AdminDashboard({ onLogout }) {
               </div>
             </div>
 
+            {/* Master Custom Projects Visibility Control Banner */}
+            <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                    Custom Projects Display:
+                  </span>
+                  {customProjectsEnabled ? (
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                      Enabled (Visible)
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                      Disabled (Defaults Only)
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-400 font-mono">
+                  {customProjectsEnabled
+                    ? 'Custom projects created here are displayed alongside default projects on the main portfolio.'
+                    : 'Only default curated projects (Zenith, Love Vault, Study Vault, AGM, RoshZen) are visible on the portfolio.'}
+                </p>
+                <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 pt-1">
+                  <span>Total: {projects.length}</span>
+                  <span>•</span>
+                  <span>Default: {projects.filter((p) => !p.is_custom).length}</span>
+                  <span>•</span>
+                  <span>Custom: {projects.filter((p) => p.is_custom).length}</span>
+                </div>
+              </div>
+
+              <button
+                onClick={handleToggleCustomProjectsDisplay}
+                className={`px-4 py-2.5 rounded-xl font-mono text-xs font-bold transition flex items-center gap-2 cursor-pointer shrink-0 border shadow-lg ${
+                  customProjectsEnabled
+                    ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.2)]'
+                    : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                }`}
+              >
+                {customProjectsEnabled ? (
+                  <>
+                    <EyeOff className="w-4 h-4" />
+                    <span>Disable Custom Projects</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    <span>Enable Custom Projects</span>
+                  </>
+                )}
+              </button>
+            </div>
+
             <div className="space-y-3">
               {projects
                 .filter(
@@ -1015,6 +1095,15 @@ export default function AdminDashboard({ onLogout }) {
                           <span className="font-bold text-sm font-mono text-white truncate">
                             {proj.title}
                           </span>
+                          {proj.is_custom ? (
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/30 text-purple-300">
+                              Custom
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+                              Default
+                            </span>
+                          )}
                           {!proj.is_active && (
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
                               Hidden
@@ -1959,6 +2048,24 @@ export default function AdminDashboard({ onLogout }) {
                     className="text-xs font-mono text-slate-300 cursor-pointer"
                   >
                     Active (Show in portfolio Projects section)
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="proj_custom_cb"
+                    checked={projectFormData.is_custom}
+                    onChange={(e) =>
+                      setProjectFormData({ ...projectFormData, is_custom: e.target.checked })
+                    }
+                    className="rounded border-white/10 text-purple-600 focus:ring-0 cursor-pointer"
+                  />
+                  <label
+                    htmlFor="proj_custom_cb"
+                    className="text-xs font-mono text-slate-300 cursor-pointer"
+                  >
+                    Custom Project (Toggled by master custom projects button)
                   </label>
                 </div>
 

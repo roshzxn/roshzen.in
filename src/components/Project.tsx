@@ -156,7 +156,7 @@ function Projects({ projects }: ProjectsProps) {
         <div className="grid gap-6 lg:gap-8 lg:grid-cols-2 p-1">
           {filteredProjects.map((project, index) => (
             <Reveal
-              key={project.title}
+              key={project.id || project.title}
               delay={index * 0.05}
               className="relative z-10 transition-[z-index] duration-150 hover:z-40 h-full"
             >
@@ -172,6 +172,11 @@ function Projects({ projects }: ProjectsProps) {
                       <span className="font-mono text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">
                         Project {String(index + 1).padStart(2, '0')}
                       </span>
+                      {project.is_custom && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 font-mono text-[10px] text-purple-300 border border-purple-500/20">
+                          Custom
+                        </span>
+                      )}
                       {project.live && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400 border border-emerald-500/20">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />

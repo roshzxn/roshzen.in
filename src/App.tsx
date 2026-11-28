@@ -22,7 +22,11 @@ import Login from './private-links/components/Login'
 import ProtectedRoute from './private-links/components/ProtectedRoute'
 import { applyPortfolioTheme, getStoredTheme } from './utils/portfolioTheme'
 import { fetchCertificates } from './private-links/lib/certificateService'
-import { fetchProjects } from './private-links/lib/projectService'
+import {
+  fetchProjects,
+  getStoredCustomProjectsEnabled,
+  fetchCustomProjectsEnabled,
+} from './private-links/lib/projectService'
 
 import {
   designPrinciples,
@@ -43,10 +47,17 @@ import './App.css'
 interface PortfolioMainContentProps {
   dynamicProjects: Project[]
   dynamicCertificates: CertificateItem[]
+  customProjectsEnabled: boolean
 }
 
-function PortfolioMainContent({ dynamicProjects, dynamicCertificates }: PortfolioMainContentProps) {
-  const activeProjects = dynamicProjects.filter((p) => p.is_active !== false)
+function PortfolioMainContent({
+  dynamicProjects,
+  dynamicCertificates,
+  customProjectsEnabled,
+}: PortfolioMainContentProps) {
+  const activeProjects = customProjectsEnabled
+    ? dynamicProjects.filter((p) => p.is_active !== false)
+    : dynamicProjects.filter((p) => p.is_active !== false && p.is_custom !== true)
   const hasCertificates = dynamicCertificates.some((c) => c.is_active !== false)
 
   return (
@@ -71,18 +82,40 @@ function App() {
   const [routeMode, setRouteMode] = useState<RouteMode>('portfolio')
   const [dynamicProjects, setDynamicProjects] = useState<Project[]>(initialProjects as Project[])
   const [dynamicCertificates, setDynamicCertificates] = useState<CertificateItem[]>(defaultCertificates as CertificateItem[])
+  const [customProjectsEnabled, setCustomProjectsEnabled] = useState<boolean>(() =>
+    getStoredCustomProjectsEnabled()
+  )
 
   useEffect(() => {
     async function loadPortfolioData() {
       try {
-        const [certs, projs] = await Promise.all([fetchCertificates(), fetchProjects()])
+        const [certs, projs, customFlag] = await Promise.all([
+          fetchCertificates(),
+          fetchProjects(),
+          fetchCustomProjectsEnabled(),
+        ])
         if (certs && certs.length > 0) setDynamicCertificates(certs)
         if (projs && projs.length > 0) setDynamicProjects(projs)
+        if (typeof customFlag === 'boolean') setCustomProjectsEnabled(customFlag)
       } catch {
         // fallback to initial
       }
     }
     loadPortfolioData()
+  }, [])
+
+  useEffect(() => {
+    function handleSettingsChange(e: Event) {
+      const customEvent = e as CustomEvent<{ customProjectsEnabled?: boolean }>
+      if (typeof customEvent.detail?.customProjectsEnabled === 'boolean') {
+        setCustomProjectsEnabled(customEvent.detail.customProjectsEnabled)
+      }
+    }
+
+    window.addEventListener('portfolio-projects-settings-change', handleSettingsChange)
+    return () => {
+      window.removeEventListener('portfolio-projects-settings-change', handleSettingsChange)
+    }
   }, [])
 
   useEffect(() => {
@@ -154,6 +187,7 @@ function App() {
             <PortfolioMainContent
               dynamicProjects={dynamicProjects}
               dynamicCertificates={dynamicCertificates}
+              customProjectsEnabled={customProjectsEnabled}
             />
           )}
         </div>
