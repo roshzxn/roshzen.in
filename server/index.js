@@ -57,10 +57,11 @@ app.post('/api/chat', async (req, res) => {
 Key details about Arun:
 - Role: CSE student, Frontend & Mobile app builder (React, Tailwind CSS, JavaScript, Flutter, Riverpod, Supabase).
 - Top Projects:
-  1. RoshZen Portfolio (roshzen.in) - Cyberpunk terminal portfolio with 30+ commands, retro scanlines, lo-fi synth, and games.
+  1. Zenith Finance (github.com/roshzxn/zenith-app, release: github.com/roshzxn/zenith-app/releases/tag/v2.0) - Dual-space personal & family expense tracker in Flutter & Riverpod with Supabase realtime sync.
   2. Love Vault (zen-love-vault.lovable.app) - Private couple memories keepsake app with Supabase auth and encryption.
-  3. Zenith Finance - Dual-space personal & family expense tracker in Flutter & Riverpod with Supabase realtime sync.
-  4. Business landing pages, Link-in-Bio pages, and Python Daily concept.
+  3. Study Vault - Collaborative academic repository for engineering students.
+  4. AGM / Antigravity Multi-Account (github.com/roshzxn/antigravity-multi-account) - Developer account switcher and CLI utility.
+  5. RoshZen Portfolio (roshzen.in) - Cyberpunk terminal portfolio with 30+ commands, retro scanlines, lo-fi synth, and games.
 - Contact: arunroshan1003@gmail.com, GitHub: roshzxn, LinkedIn: arun-roshan-gj.
 - Status: Actively open to Software Engineering / Frontend Internships, Junior roles, and Freelance projects.
 Style guide:

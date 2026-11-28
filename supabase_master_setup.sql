@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   verified BOOLEAN DEFAULT TRUE,
   theme TEXT DEFAULT 'cyber-dark',
   primary_color TEXT DEFAULT '#ef4444',
+  custom_projects_enabled BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -78,6 +79,7 @@ CREATE TABLE IF NOT EXISTS public.projects (
   live TEXT,
   position INTEGER DEFAULT 0,
   is_active BOOLEAN DEFAULT TRUE,
+  is_custom BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -199,37 +201,62 @@ ON CONFLICT DO NOTHING;
 -- Seed Certificates (Optional - add your real credentials via Admin Portal or insert manually)
 -- Certificates table is created and empty by default.
 
--- Seed Projects
-INSERT INTO public.projects (title, idea, stack, features, github, live, position, is_active)
+-- Seed Projects (Curated Order with Zenith release & Study Vault)
+INSERT INTO public.projects (title, idea, stack, features, github, live, position, is_active, is_custom)
 VALUES
   (
-    'RoshZen Portfolio',
-    'My personal red-black cyber-tech portfolio website for presenting skills, projects, services, and learning progress as a developer.',
-    ARRAY['React', 'Tailwind CSS', 'Motion'],
-    ARRAY['Responsive sections', 'Premium red theme', 'Recruiter-friendly content'],
-    'https://github.com/roshzxn/portfolio',
-    'https://roshzen.in',
+    'Zenith — Finance App',
+    'Smart personal & shared family finance app with dual-space expense tracking, AI voice entry (Tamil & English), receipt scanning, UPI payment flow, and real-time Supabase sync.',
+    ARRAY['Kotlin', 'Jetpack Compose', 'Supabase', 'Gemini AI'],
+    ARRAY['Personal & Family Space Sync', 'Voice AI Entry & TTS Readout', 'Receipt Scanning & Budgets'],
+    'https://github.com/roshzxn/zenith-app',
+    'https://github.com/roshzxn/zenith-app/releases/tag/v2.0',
     1,
-    true
+    true,
+    false
   ),
   (
     'Love Vault',
-    'A private couple memories app for saving moments, notes, dates, and emotional digital keepsakes — built with real auth and a clean mobile UI.',
-    ARRAY['React', 'Supabase', 'Mobile UI'],
-    ARRAY['Private vault concept', 'Memory timeline', 'Secure app structure'],
+    'A private couple memories keepsake app for saving moments, notes, dates, and emotional digital milestones — built with secure Supabase auth and a mobile-first UI.',
+    ARRAY['React', 'TypeScript', 'Supabase', 'Tailwind CSS'],
+    ARRAY['Private couple vault', 'Chronological memory timeline', 'Supabase auth & sync'],
     'https://github.com/roshzxn/zen-love-vault',
     'https://zen-love-vault.lovable.app',
     2,
-    true
+    true,
+    false
   ),
   (
-    'Zenith — Finance App',
-    'A dual-space personal finance app for seamless single vs. shared family expense tracking, built with Flutter and real-time Supabase sync.',
-    ARRAY['Flutter', 'Dart', 'Riverpod', 'Supabase'],
-    ARRAY['Financial Space Switcher', 'Biometric Auth & Realtime Sync', 'Translucent Anti-Gravity UI'],
+    'Study Vault',
+    'An offline-first academic companion & knowledge hub for organizing lecture slides, notes, and study packs across semesters with Gemini AI study assistance and QR peer sharing.',
+    ARRAY['Flutter', 'Dart', 'SQLite', 'Supabase', 'Gemini AI'],
+    ARRAY['Offline-first SQLite & Outbox Sync', 'QR Peer Sharing & Study Packs', 'Gemini AI Study Tutor'],
     '',
     '',
     3,
-    true
+    true,
+    false
+  ),
+  (
+    'AGM — Antigravity Multi-Account',
+    'Production-grade multi-account session manager and profile switcher for Google Antigravity CLI (agy) featuring isolated shadow homes, D-Bus keyring neutralization, and reboot-safe persistence.',
+    ARRAY['Python', 'Linux CLI', 'D-Bus Isolation', 'Shell'],
+    ARRAY['Shadow Home Profile Isolation', 'Concurrent Multi-Account Tabs', 'Diagnostics (agm doctor)'],
+    'https://github.com/roshzxn/antigravity-multi-account',
+    '',
+    4,
+    true,
+    false
+  ),
+  (
+    'RoshZen Portfolio',
+    'My cyber-tech personal portfolio featuring an interactive bash-style developer terminal with 80+ commands, mini-games, WebGL shaders, synced themes, and a Supabase Admin CMS.',
+    ARRAY['React', 'TypeScript', 'Tailwind CSS', 'Supabase'],
+    ARRAY['80+ Command Hacker Terminal', '15 Synced Themes & CRT Mode', 'Admin CMS & Custom Display Toggle'],
+    'https://github.com/roshzxn/roshzen.in',
+    'https://roshzen.in',
+    5,
+    true,
+    false
   )
 ON CONFLICT DO NOTHING;

@@ -91,7 +91,7 @@ const commandList = [
   'stats', 'analytics', 'blogs', 'blog', 'devmode', 'uptime', 'date', 'time', 'uname',
   'sysinfo', 'calc', 'echo', 'whois', 'hire', 'freelance', 'credits', 'thanks', 'motd', 'version',
   'ifconfig', 'ip', 'hostname', 'disk', 'memory', 'runall', 'demo', 'testall', 'batch', 'suite',
-  'roshzen-links', 'links', 'open', 'goto', 'visit', 'url', 'zenith', 'techstack', 'socials', 'hire',
+  'roshzen-links', 'links', 'open', 'goto', 'visit', 'url', 'zenith', 'studyvault', 'agm', 'techstack', 'socials', 'hire',
   'quiz', 'trivia', 'challenge', 'crt', 'lofi', 'github'
 ]
 
@@ -342,7 +342,40 @@ export const executeCommand = (rawCommand, context = {}) => {
         'Architecture  : Financial Space Switcher (Private vs Family Space).',
         'Tech Stack    : Flutter, Dart, Riverpod 2.0, GoRouter, Hive, Supabase.',
         'Key Features  : Biometric Auth, Realtime Sync, Translucent Anti-Gravity UI.',
-        'Status        : Active Mobile Architecture Project.',
+        'GitHub        : https://github.com/roshzxn/zenith-app',
+        'App Release   : https://github.com/roshzxn/zenith-app/releases/tag/v2.0',
+        'Status        : v2.0 Release Available on GitHub.',
+        '----------------------------------------------------------------------',
+      ]),
+    ]
+  }
+
+  // STUDY VAULT PROJECT COMMAND
+  if (command === 'studyvault') {
+    return [
+      makeOutput('header', '📚 STUDY VAULT - Collaborative Academic Repository'),
+      makeOutput('output', [
+        '----------------------------------------------------------------------',
+        'Overview      : Academic resource distribution platform for CS students.',
+        'Tech Stack    : React, Node.js, Express, MongoDB, Tailwind CSS.',
+        'Key Features  : Curated syllabus tracking, semester archives, peer sharing.',
+        'Status        : Private / Coming Soon.',
+        '----------------------------------------------------------------------',
+      ]),
+    ]
+  }
+
+  // AGM PROJECT COMMAND
+  if (command === 'agm') {
+    return [
+      makeOutput('header', '⚡ AGM - Antigravity Multi-Account Tool'),
+      makeOutput('output', [
+        '----------------------------------------------------------------------',
+        'Overview      : CLI & desktop utility to manage multiple developer accounts.',
+        'Tech Stack    : Shell, Python, Linux, CLI Automation.',
+        'Key Features  : Seamless workspace switching, credential isolation, fast profiling.',
+        'GitHub        : https://github.com/roshzxn/antigravity-multi-account',
+        'Status        : Active Open Source Utility.',
         '----------------------------------------------------------------------',
       ]),
     ]
@@ -463,8 +496,6 @@ export const executeCommand = (rawCommand, context = {}) => {
 
   // 2. ASK (AI ASSISTANT - Requirement #9)
   if (command === 'ask' || command === 'chat' || command === 'ai') {
-    // Feature toggle: Enable the AI Co-Pilot (uses /api/chat → Gemini)
-    const ENABLE_AI_ASSISTANT = true
     const question = args.join(' ').replace(/^["']|["']$/g, '')
     if (!question) return [makeOutput('component', ['ai:prompt_picker'])]
     return [makeOutput('component', [`ai:${question}`])]
@@ -511,10 +542,10 @@ export const executeCommand = (rawCommand, context = {}) => {
       makeOutput('output', [
         `📌 Title: ${found.title}`,
         `💡 Description: ${found.idea}`,
-        `🛠 Tech Stack: ${found.tech.join(', ')}`,
+        `🛠 Tech Stack: ${(found.stack || found.tech || []).join(', ')}`,
         `⚡ Status: Completed / Live`,
-        `🔗 GitHub: ${profile.github}`,
-        `🚀 Live Demo: ${found.live || 'https://roshzen.in'}`,
+        `🔗 GitHub: ${found.github || profile.github}`,
+        `🚀 Live Demo / Release: ${found.live || 'https://roshzen.in'}`,
       ]),
     ]
   }
