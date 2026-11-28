@@ -1,5 +1,11 @@
 import { supabase } from './supabaseClient'
 import { projects as defaultProjects } from '../../data/portfolio'
+import {
+  clearLocalOverride,
+  emitPortfolioDataChange,
+  hasLocalOverride,
+  markLocalOverride,
+} from '../../utils/portfolioEvents'
 
 const STORAGE_KEY = 'roshzen_projects'
 const STORAGE_SEED_KEY = 'roshzen_projects_seed_v2'
@@ -164,19 +170,21 @@ function normalizeProject(item, index = 0) {
 }
 
 export async function fetchProjects() {
-  try {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .order('position', { ascending: true })
+  if (!hasLocalOverride('projects') && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .order('position', { ascending: true })
 
-    if (!error && data && data.length > 0) {
-      const normalized = data.map((d, i) => normalizeProject(d, i))
-      saveLocalProjects(normalized)
-      return normalized
+      if (!error && data && data.length > 0) {
+        const normalized = data.map((d, i) => normalizeProject(d, i))
+        saveLocalProjects(normalized)
+        return normalized
+      }
+    } catch {
+      // fallback
     }
-  } catch {
-    // fallback
   }
 
   const local = getLocalProjects()
@@ -191,30 +199,36 @@ export async function createProject(payload) {
   })
 
   try {
-    const { data: userData } = await supabase.auth.getUser()
-    const { data, error } = await supabase
-      .from('projects')
-      .insert([
-        {
-          user_id: userData?.user?.id,
-          title: newProj.title,
-          idea: newProj.idea,
-          stack: newProj.stack,
-          features: newProj.features,
-          github: newProj.github,
-          live: newProj.live,
-          is_active: newProj.is_active,
-          is_custom: newProj.is_custom,
-          position: newProj.position,
-        },
-      ])
-      .select()
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { data, error } = await supabase
+          .from('projects')
+          .insert([
+            {
+              user_id: userData.user.id,
+              title: newProj.title,
+              idea: newProj.idea,
+              stack: newProj.stack,
+              features: newProj.features,
+              github: newProj.github,
+              live: newProj.live,
+              is_active: newProj.is_active,
+              is_custom: newProj.is_custom,
+              position: newProj.position,
+            },
+          ])
+          .select()
 
-    if (!error && data?.[0]) {
-      const saved = normalizeProject(data[0])
-      const local = getLocalProjects()
-      saveLocalProjects([...local, saved])
-      return saved
+        if (!error && data?.[0]) {
+          const saved = normalizeProject(data[0])
+          const local = getLocalProjects()
+          saveLocalProjects([...local, saved])
+          clearLocalOverride('projects')
+          emitPortfolioDataChange('projects')
+          return saved
+        }
+      }
     }
   } catch {
     // fallback
@@ -223,6 +237,8 @@ export async function createProject(payload) {
   const local = getLocalProjects()
   const updated = [...local, newProj]
   saveLocalProjects(updated)
+  markLocalOverride('projects')
+  emitPortfolioDataChange('projects')
   return newProj
 }
 
@@ -232,36 +248,42 @@ export async function updateProject(id, updates) {
   const merged = normalizeProject({ ...existing, ...updates, id })
 
   try {
-    const dbPayload = { updated_at: new Date().toISOString() }
-    if (updates.title !== undefined) dbPayload.title = updates.title
-    if (updates.idea !== undefined) dbPayload.idea = updates.idea
-    if (updates.stack !== undefined) {
-      dbPayload.stack = Array.isArray(updates.stack)
-        ? updates.stack
-        : updates.stack.split(',').map((s) => s.trim()).filter(Boolean)
-    }
-    if (updates.features !== undefined) {
-      dbPayload.features = Array.isArray(updates.features)
-        ? updates.features
-        : updates.features.split(',').map((s) => s.trim()).filter(Boolean)
-    }
-    if (updates.github !== undefined) dbPayload.github = updates.github
-    if (updates.live !== undefined) dbPayload.live = updates.live
-    if (updates.is_active !== undefined) dbPayload.is_active = updates.is_active
-    if (updates.is_custom !== undefined) dbPayload.is_custom = Boolean(updates.is_custom)
-    if (updates.position !== undefined) dbPayload.position = updates.position
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const dbPayload = { updated_at: new Date().toISOString() }
+        if (updates.title !== undefined) dbPayload.title = updates.title
+        if (updates.idea !== undefined) dbPayload.idea = updates.idea
+        if (updates.stack !== undefined) {
+          dbPayload.stack = Array.isArray(updates.stack)
+            ? updates.stack
+            : updates.stack.split(',').map((s) => s.trim()).filter(Boolean)
+        }
+        if (updates.features !== undefined) {
+          dbPayload.features = Array.isArray(updates.features)
+            ? updates.features
+            : updates.features.split(',').map((s) => s.trim()).filter(Boolean)
+        }
+        if (updates.github !== undefined) dbPayload.github = updates.github
+        if (updates.live !== undefined) dbPayload.live = updates.live
+        if (updates.is_active !== undefined) dbPayload.is_active = updates.is_active
+        if (updates.is_custom !== undefined) dbPayload.is_custom = Boolean(updates.is_custom)
+        if (updates.position !== undefined) dbPayload.position = updates.position
 
-    const { data, error } = await supabase
-      .from('projects')
-      .update(dbPayload)
-      .eq('id', id)
-      .select()
+        const { data, error } = await supabase
+          .from('projects')
+          .update(dbPayload)
+          .eq('id', id)
+          .select()
 
-    if (!error && data?.[0]) {
-      const saved = normalizeProject(data[0])
-      const updatedList = local.map((p) => (p.id === id ? saved : p))
-      saveLocalProjects(updatedList)
-      return saved
+        if (!error && data?.[0]) {
+          const saved = normalizeProject(data[0])
+          const updatedList = local.map((p) => (p.id === id ? saved : p))
+          saveLocalProjects(updatedList)
+          emitPortfolioDataChange('projects')
+          return saved
+        }
+      }
     }
   } catch {
     // fallback
@@ -269,19 +291,30 @@ export async function updateProject(id, updates) {
 
   const updatedList = local.map((p) => (p.id === id ? merged : p))
   saveLocalProjects(updatedList)
+  markLocalOverride('projects')
+  emitPortfolioDataChange('projects')
   return merged
 }
 
 export async function deleteProject(id) {
+  let remoteDeleted = false
   try {
-    await supabase.from('projects').delete().eq('id', id)
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { error } = await supabase.from('projects').delete().eq('id', id)
+        if (!error) remoteDeleted = true
+      }
+    }
   } catch {
     // fallback
   }
 
+  if (!remoteDeleted) markLocalOverride('projects')
   const local = getLocalProjects()
   const updated = local.filter((p) => p.id !== id)
   saveLocalProjects(updated)
+  emitPortfolioDataChange('projects')
   return true
 }
 
@@ -293,18 +326,27 @@ export async function reorderProjects(orderedProjects) {
 
   saveLocalProjects(normalized)
 
+  let remoteSynced = false
   try {
-    await Promise.all(
-      normalized.map((p) =>
-        supabase
-          .from('projects')
-          .update({ position: p.position, updated_at: new Date().toISOString() })
-          .eq('id', p.id)
-      )
-    )
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const results = await Promise.all(
+          normalized.map((p) =>
+            supabase
+              .from('projects')
+              .update({ position: p.position, updated_at: new Date().toISOString() })
+              .eq('id', p.id)
+          )
+        )
+        remoteSynced = results.every((r) => !r.error)
+      }
+    }
   } catch {
     // fallback
   }
 
+  if (!remoteSynced) markLocalOverride('projects')
+  emitPortfolioDataChange('projects')
   return normalized
 }

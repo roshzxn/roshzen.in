@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import ProfileHeader from './ProfileHeader'
 import LinkCard from './LinkCard'
 import { defaultProfile, defaultLinks, fetchProfile, fetchLinks, recordAnalyticsEvent } from '../lib/supabaseService'
+import { PORTFOLIO_DATA_EVENT } from '../../utils/portfolioEvents'
 import { Shield, Terminal, Lock, Loader2 } from 'lucide-react'
 
 export default function LinkTreePublic() {
@@ -24,6 +25,9 @@ export default function LinkTreePublic() {
       }
     }
     loadData()
+    const syncListener = () => loadData()
+    window.addEventListener(PORTFOLIO_DATA_EVENT, syncListener)
+    return () => window.removeEventListener(PORTFOLIO_DATA_EVENT, syncListener)
   }, [])
 
   const activeLinks = [...links]

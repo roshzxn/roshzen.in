@@ -1,5 +1,11 @@
 import { supabase } from './supabaseClient'
 import { defaultCertificates } from '../../data/certificates'
+import {
+  emitPortfolioDataChange,
+  hasLocalOverride,
+  markLocalOverride,
+  clearLocalOverride,
+} from '../../utils/portfolioEvents'
 
 const STORAGE_KEY = 'roshzen_certificates'
 
@@ -47,19 +53,21 @@ function normalizeCert(item) {
 }
 
 export async function fetchCertificates() {
-  try {
-    const { data, error } = await supabase
-      .from('certificates')
-      .select('*')
-      .order('position', { ascending: true })
+  if (!hasLocalOverride('certificates') && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('certificates')
+        .select('*')
+        .order('position', { ascending: true })
 
-    if (!error && Array.isArray(data)) {
-      const normalized = data.map(normalizeCert)
-      saveLocalCertificates(normalized)
-      return normalized
+      if (!error && Array.isArray(data)) {
+        const normalized = data.map(normalizeCert)
+        saveLocalCertificates(normalized)
+        return normalized
+      }
+    } catch {
+      // Network or table missing fallback
     }
-  } catch {
-    // Network or table missing fallback
   }
 
   const local = getLocalCertificates()
@@ -74,33 +82,39 @@ export async function createCertificate(certPayload) {
 
   // Try Supabase first
   try {
-    const { data: userData } = await supabase.auth.getUser()
-    const { data, error } = await supabase
-      .from('certificates')
-      .insert([
-        {
-          user_id: userData?.user?.id,
-          title: newCert.title,
-          issuer: newCert.issuer,
-          issue_date: newCert.date,
-          credential_id: newCert.credentialId,
-          about: newCert.about,
-          skills: newCert.skills,
-          certificate_image: newCert.certificateImage,
-          view_url: newCert.viewUrl,
-          verify_url: newCert.verifyUrl,
-          is_active: newCert.is_active,
-          featured: newCert.featured,
-          position: newCert.position,
-        },
-      ])
-      .select()
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { data, error } = await supabase
+          .from('certificates')
+          .insert([
+            {
+              user_id: userData.user.id,
+              title: newCert.title,
+              issuer: newCert.issuer,
+              issue_date: newCert.date,
+              credential_id: newCert.credentialId,
+              about: newCert.about,
+              skills: newCert.skills,
+              certificate_image: newCert.certificateImage,
+              view_url: newCert.viewUrl,
+              verify_url: newCert.verifyUrl,
+              is_active: newCert.is_active,
+              featured: newCert.featured,
+              position: newCert.position,
+            },
+          ])
+          .select()
 
-    if (!error && data?.[0]) {
-      const saved = normalizeCert(data[0])
-      const local = getLocalCertificates()
-      saveLocalCertificates([...local, saved])
-      return saved
+        if (!error && data?.[0]) {
+          const saved = normalizeCert(data[0])
+          const local = getLocalCertificates()
+          saveLocalCertificates([...local, saved])
+          clearLocalOverride('certificates')
+          emitPortfolioDataChange('certificates')
+          return saved
+        }
+      }
     }
   } catch {
     // continue to local storage
@@ -110,6 +124,8 @@ export async function createCertificate(certPayload) {
   const local = getLocalCertificates()
   const updated = [...local, newCert]
   saveLocalCertificates(updated)
+  markLocalOverride('certificates')
+  emitPortfolioDataChange('certificates')
   return newCert
 }
 
@@ -120,37 +136,43 @@ export async function updateCertificate(id, updates) {
 
   // Try Supabase
   try {
-    const dbPayload = {
-      updated_at: new Date().toISOString(),
-    }
-    if (updates.title !== undefined) dbPayload.title = updates.title
-    if (updates.issuer !== undefined) dbPayload.issuer = updates.issuer
-    if (updates.date !== undefined) dbPayload.issue_date = updates.date
-    if (updates.credentialId !== undefined) dbPayload.credential_id = updates.credentialId
-    if (updates.about !== undefined) dbPayload.about = updates.about
-    if (updates.skills !== undefined) {
-      dbPayload.skills = Array.isArray(updates.skills)
-        ? updates.skills
-        : updates.skills.split(',').map((s) => s.trim()).filter(Boolean)
-    }
-    if (updates.certificateImage !== undefined) dbPayload.certificate_image = updates.certificateImage
-    if (updates.viewUrl !== undefined) dbPayload.view_url = updates.viewUrl
-    if (updates.verifyUrl !== undefined) dbPayload.verify_url = updates.verifyUrl
-    if (updates.is_active !== undefined) dbPayload.is_active = updates.is_active
-    if (updates.featured !== undefined) dbPayload.featured = updates.featured
-    if (updates.position !== undefined) dbPayload.position = updates.position
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const dbPayload = {
+          updated_at: new Date().toISOString(),
+        }
+        if (updates.title !== undefined) dbPayload.title = updates.title
+        if (updates.issuer !== undefined) dbPayload.issuer = updates.issuer
+        if (updates.date !== undefined) dbPayload.issue_date = updates.date
+        if (updates.credentialId !== undefined) dbPayload.credential_id = updates.credentialId
+        if (updates.about !== undefined) dbPayload.about = updates.about
+        if (updates.skills !== undefined) {
+          dbPayload.skills = Array.isArray(updates.skills)
+            ? updates.skills
+            : updates.skills.split(',').map((s) => s.trim()).filter(Boolean)
+        }
+        if (updates.certificateImage !== undefined) dbPayload.certificate_image = updates.certificateImage
+        if (updates.viewUrl !== undefined) dbPayload.view_url = updates.viewUrl
+        if (updates.verifyUrl !== undefined) dbPayload.verify_url = updates.verifyUrl
+        if (updates.is_active !== undefined) dbPayload.is_active = updates.is_active
+        if (updates.featured !== undefined) dbPayload.featured = updates.featured
+        if (updates.position !== undefined) dbPayload.position = updates.position
 
-    const { data, error } = await supabase
-      .from('certificates')
-      .update(dbPayload)
-      .eq('id', id)
-      .select()
+        const { data, error } = await supabase
+          .from('certificates')
+          .update(dbPayload)
+          .eq('id', id)
+          .select()
 
-    if (!error && data?.[0]) {
-      const saved = normalizeCert(data[0])
-      const updatedList = currentList.map((c) => (c.id === id ? saved : c))
-      saveLocalCertificates(updatedList)
-      return saved
+        if (!error && data?.[0]) {
+          const saved = normalizeCert(data[0])
+          const updatedList = currentList.map((c) => (c.id === id ? saved : c))
+          saveLocalCertificates(updatedList)
+          emitPortfolioDataChange('certificates')
+          return saved
+        }
+      }
     }
   } catch {
     // continue to local
@@ -159,19 +181,30 @@ export async function updateCertificate(id, updates) {
   // Local update
   const updatedList = currentList.map((c) => (c.id === id ? merged : c))
   saveLocalCertificates(updatedList)
+  markLocalOverride('certificates')
+  emitPortfolioDataChange('certificates')
   return merged
 }
 
 export async function deleteCertificate(id) {
+  let remoteDeleted = false
   try {
-    await supabase.from('certificates').delete().eq('id', id)
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const { error } = await supabase.from('certificates').delete().eq('id', id)
+        if (!error) remoteDeleted = true
+      }
+    }
   } catch {
     // continue to local
   }
 
+  if (!remoteDeleted) markLocalOverride('certificates')
   const currentList = getLocalCertificates()
   const updatedList = currentList.filter((c) => c.id !== id)
   saveLocalCertificates(updatedList)
+  emitPortfolioDataChange('certificates')
   return true
 }
 
@@ -183,18 +216,27 @@ export async function reorderCertificates(orderedCerts) {
 
   saveLocalCertificates(normalized)
 
+  let remoteSynced = false
   try {
-    await Promise.all(
-      normalized.map((c) =>
-        supabase
-          .from('certificates')
-          .update({ position: c.position, updated_at: new Date().toISOString() })
-          .eq('id', c.id)
-      )
-    )
+    if (supabase) {
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData?.user?.id) {
+        const results = await Promise.all(
+          normalized.map((c) =>
+            supabase
+              .from('certificates')
+              .update({ position: c.position, updated_at: new Date().toISOString() })
+              .eq('id', c.id)
+          )
+        )
+        remoteSynced = results.every((r) => !r.error)
+      }
+    }
   } catch {
     // silent fallback
   }
 
+  if (!remoteSynced) markLocalOverride('certificates')
+  emitPortfolioDataChange('certificates')
   return normalized
 }

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { soundFX } from './sound'
 
 const TerminalGames = lazy(() =>
   import('./TerminalGames').then((module) => ({ default: module.TerminalGames })),
@@ -86,7 +85,7 @@ const renderComponent = (compKey, onReturnToPrompt) => {
   )
 }
 
-function TypewriterWelcome({ lines, soundEnabled = true }) {
+function TypewriterWelcome({ lines }) {
   const [displayedLines, setDisplayedLines] = useState([''])
   const [currentLineIdx, setCurrentLineIdx] = useState(0)
   const [currentCharIdx, setCurrentCharIdx] = useState(0)
@@ -132,11 +131,6 @@ function TypewriterWelcome({ lines, soundEnabled = true }) {
           return next
         })
         setCurrentCharIdx((c) => c + 1)
-
-        // Mechanical typing audio click on non-space characters
-        if (soundEnabled && currentLineTarget[currentCharIdx] && currentLineTarget[currentCharIdx] !== ' ') {
-          soundFX.playTyping()
-        }
       }, 18)
 
       return () => clearTimeout(timer)
@@ -155,7 +149,7 @@ function TypewriterWelcome({ lines, soundEnabled = true }) {
         setIsFinished(true)
       }
     }
-  }, [currentCharIdx, currentLineIdx, isFinished, lines, soundEnabled])
+  }, [currentCharIdx, currentLineIdx, isFinished, lines])
 
   const linesToRender = isFinished ? lines : displayedLines
 
@@ -178,14 +172,16 @@ function TypewriterWelcome({ lines, soundEnabled = true }) {
   )
 }
 
-function TerminalHistory({ entries, soundEnabled = true, onReturnToPrompt }) {
+function TerminalHistory({ entries, onReturnToPrompt }) {
   return (
     <div className="dt-history" aria-live="polite">
       {entries.map((entry) => {
         if (entry.kind === 'command') {
           return (
             <div className="dt-row dt-row-command" key={entry.id}>
-              <span className="dt-prompt">arun@roshzen:~$</span>
+              <span className={`dt-prompt${entry.isRoot ? ' dt-prompt-root' : ''}`}>
+                {entry.prompt || 'arun@roshzen:~$'}
+              </span>
               <span className="dt-command">{renderCommand(entry.command)}</span>
             </div>
           )
@@ -196,7 +192,6 @@ function TerminalHistory({ entries, soundEnabled = true, onReturnToPrompt }) {
             <TypewriterWelcome
               key={entry.id}
               lines={entry.lines}
-              soundEnabled={soundEnabled}
             />
           )
         }

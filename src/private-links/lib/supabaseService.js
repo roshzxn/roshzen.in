@@ -1,4 +1,8 @@
 import { supabase } from './supabaseClient'
+import { hasLocalOverride } from '../../utils/portfolioEvents'
+
+export const PROFILE_STORAGE_KEY = 'roshzen_profile'
+export const LINKS_STORAGE_KEY = 'roshzen_links'
 
 export const defaultProfile = {
   name: 'Arun Roshan',
@@ -90,56 +94,112 @@ export const defaultLinks = [
   },
 ]
 
-export async function fetchProfile() {
+export function getLocalProfile() {
   try {
-    const { data, error } = await supabase.from('profiles').select('*').single()
-    if (error || !data) return defaultProfile
-    return {
-      name: data.name || defaultProfile.name,
-      username: data.username || defaultProfile.username,
-      bio: data.bio || defaultProfile.bio,
-      avatarUrl: data.avatar_url || defaultProfile.avatarUrl,
-      verified: data.verified ?? true,
-      theme: data.theme || 'cyber-dark',
-      primaryColor: data.primary_color || '#ef4444',
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object') return { ...defaultProfile, ...parsed }
     }
   } catch {
-    return defaultProfile
+    // ignore parse error
+  }
+  return defaultProfile
+}
+
+export function saveLocalProfile(profile) {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile))
+  } catch {
+    // ignore quota error
   }
 }
 
-export async function fetchLinks() {
+export function getLocalLinks() {
   try {
-    const { data, error } = await supabase
-      .from('links')
-      .select('*')
-      .order('position', { ascending: true })
-    if (error || !data || data.length === 0) return defaultLinks
-    return data.map((item) => ({
-      id: item.id,
-      title: item.title,
-      description: item.description,
-      url: item.url,
-      iconName: item.icon || 'Globe',
-      platform: item.platform || 'web',
-      position: item.position || 0,
-      is_active: item.is_active ?? true,
-      color: item.color || '#ef4444',
-    }))
+    const raw = localStorage.getItem(LINKS_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    }
   } catch {
-    return defaultLinks
+    // ignore parse error
   }
+  return defaultLinks
+}
+
+export function saveLocalLinks(links) {
+  try {
+    localStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(links))
+  } catch {
+    // ignore quota error
+  }
+}
+
+export async function fetchProfile() {
+  if (!hasLocalOverride('profile') && supabase) {
+    try {
+      const { data, error } = await supabase.from('profiles').select('*').limit(1).maybeSingle()
+      if (!error && data) {
+        const mapped = {
+          name: data.name || defaultProfile.name,
+          username: data.username || defaultProfile.username,
+          bio: data.bio || defaultProfile.bio,
+          avatarUrl: data.avatar_url || defaultProfile.avatarUrl,
+          verified: data.verified ?? true,
+          theme: data.theme || 'cyber-dark',
+          primaryColor: data.primary_color || '#ef4444',
+        }
+        saveLocalProfile(mapped)
+        return mapped
+      }
+    } catch {
+      // Fallback to local
+    }
+  }
+  return getLocalProfile()
+}
+
+export async function fetchLinks() {
+  if (!hasLocalOverride('links') && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('links')
+        .select('*')
+        .order('position', { ascending: true })
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          url: item.url,
+          iconName: item.icon || 'Globe',
+          platform: item.platform || 'web',
+          position: item.position || 0,
+          is_active: item.is_active ?? true,
+          color: item.color || '#ef4444',
+        }))
+        saveLocalLinks(mapped)
+        return mapped
+      }
+    } catch {
+      // Fallback to local
+    }
+  }
+  return getLocalLinks()
 }
 
 export async function recordAnalyticsEvent(linkId, eventType = 'click') {
   try {
-    await supabase.from('analytics').insert([
-      {
-        link_id: linkId,
-        event_type: eventType,
-        created_at: new Date().toISOString(),
-      },
-    ])
+    if (supabase) {
+      await supabase.from('analytics').insert([
+        {
+          link_id: linkId,
+          event_type: eventType,
+          created_at: new Date().toISOString(),
+        },
+      ])
+    }
   } catch {
     // Ignore analytics error
   }

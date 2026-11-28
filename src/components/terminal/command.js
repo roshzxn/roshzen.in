@@ -1,5 +1,13 @@
 import { projects, socialLinks } from '../../data/portfolio'
 import { defaultCertificates } from '../../data/certificates'
+import { fetchProjects, fetchCustomProjectsEnabled } from '../../private-links/lib/projectService'
+import { fetchCertificates } from '../../private-links/lib/certificateService'
+import {
+  executeAdminOrGodmodeCommand,
+  getAdminSuggestions,
+  GODMODE_BASE_COMMANDS,
+  tokenizeCommand,
+} from './adminCommands'
 import { themeNames } from './theme.js'
 import { vfs } from './vfs.js'
 
@@ -124,16 +132,24 @@ const scrollToSection = (id) => {
 
 export const getCommandSuggestions = () => commandList
 
-export const getDynamicSuggestions = (rawInput) => {
+export const getDynamicSuggestions = (rawInput, isRoot = false) => {
   const input = rawInput.trimStart()
   if (!input) return []
 
   const parts = input.split(/\s+/)
   const cmd = parts[0].toLowerCase()
 
-  // Base command autocomplete
+  // Base command autocomplete (reveal godmode base commands only after root elevation)
   if (parts.length === 1) {
-    return commandList.filter((c) => c.startsWith(cmd))
+    const activeCommands = isRoot
+      ? Array.from(new Set([...commandList, ...GODMODE_BASE_COMMANDS]))
+      : commandList
+    return activeCommands.filter((c) => c.startsWith(cmd))
+  }
+
+  if (isRoot) {
+    const adminSuggestions = getAdminSuggestions(parts)
+    if (adminSuggestions) return adminSuggestions
   }
 
   // Subcommand / Argument Autocomplete
@@ -202,6 +218,103 @@ export const getWelcomeEntry = () =>
     'Try: "typing", "quiz", "status", "neofetch", "projects", "skill react", "ask Tell me about Arun", "theme matrix", or "tictactoe".',
   ])
 
+/**
+ * Async-capable command runner supporting Root Godmode CLI, interactive prompts, and live dynamic services.
+ */
+export const executeCommandAsync = async (rawCommand, context = {}) => {
+  const input = rawCommand.trim()
+  if (!input) return { outputs: [] }
+
+  // Run root/godmode/admin commands first BEFORE legacy aliases override them (e.g. `proj`, `certs`, `links`)
+  const adminResult = await executeAdminOrGodmodeCommand(input, { ...context, requestAuth: true })
+  if (adminResult) {
+    if (context.playSound && !adminResult.sound) context.playSound('enter')
+    return adminResult
+  }
+
+  const tokens = tokenizeCommand(input)
+  const baseCmd = (tokens[0] || '').toLowerCase()
+
+  // Live dynamic `projects` / `portfolio`
+  if (baseCmd === 'projects' || baseCmd === 'portfolio') {
+    const [allProjects, customEnabled] = await Promise.all([
+      fetchProjects(),
+      fetchCustomProjectsEnabled(),
+    ])
+    const visible = (allProjects || []).filter(
+      (p) => p.is_active !== false && (customEnabled || !p.is_custom)
+    )
+    scrollToSection('projects')
+    if (context.playSound) context.playSound('enter')
+    return {
+      outputs: [
+        makeOutput(
+          'list',
+          visible.map(
+            (p, i) => `${i + 1}. ${p.title}${p.is_custom ? ' [Custom]' : ''} - ${p.idea}`
+          )
+        ),
+      ],
+    }
+  }
+
+  // Live dynamic `project <ref>`
+  if (baseCmd === 'project' && tokens.length > 1) {
+    const allProjects = await fetchProjects()
+    const target = tokens.slice(1).join(' ').toLowerCase()
+    const idx = parseInt(target, 10)
+    const found = !isNaN(idx) && idx >= 1 && idx <= allProjects.length
+      ? allProjects[idx - 1]
+      : allProjects.find((p) => p.title.toLowerCase().includes(target))
+    if (context.playSound) context.playSound('enter')
+    if (!found) return { outputs: [makeOutput('error', `Project "${target}" not found.`)] }
+    return {
+      outputs: [
+        makeOutput('output', [
+          `📌 Title: ${found.title}`,
+          `💡 Description: ${found.idea}`,
+          `🛠 Tech Stack: ${(found.stack || found.tech || []).join(', ')}`,
+          `⚡ Status: ${found.is_active !== false ? 'Active / Live' : 'Hidden'}`,
+          `🔗 GitHub: ${found.github || profile.github}`,
+          `🚀 Live Demo / Release: ${found.live || 'https://roshzen.in'}`,
+        ]),
+      ],
+    }
+  }
+
+  // Live dynamic bare `certificates` / `certs`
+  if (baseCmd === 'certificates' || baseCmd === 'certs') {
+    const liveCerts = await fetchCertificates()
+    const active = (liveCerts || []).filter((c) => c.is_active !== false)
+    if (context.playSound) context.playSound('enter')
+    if (active.length > 0) {
+      return {
+        outputs: [
+          makeOutput('output', [
+            '📜 ARUN ROSHAN CERTIFICATIONS',
+            '------------------------------------------------',
+            ...active.map(
+              (c, i) => `${i + 1}. ${c.title} | ${c.issuer || 'Verified'} (${c.date || ''})`
+            ),
+          ]),
+        ],
+      }
+    }
+    return {
+      outputs: [
+        makeOutput('output', [
+          '📜 ARUN ROSHAN CERTIFICATIONS',
+          '------------------------------------------------',
+          'No certifications currently listed.',
+          'Add credentials with "sudo certs add" or via Admin Portal (#admin).',
+        ]),
+      ],
+    }
+  }
+
+  return { outputs: executeCommand(rawCommand, context) }
+}
+
 export const executeCommand = (rawCommand, context = {}) => {
   let input = rawCommand.trim()
   if (!input) return []
@@ -227,8 +340,8 @@ export const executeCommand = (rawCommand, context = {}) => {
   }
 
   const normalized = input.toLowerCase()
-  const parts = input.split(/\s+/)
-  const command = parts[0].toLowerCase()
+  const parts = tokenizeCommand(input)
+  const command = (parts[0] || '').toLowerCase()
   const args = parts.slice(1)
 
   // Sound feedback
@@ -238,18 +351,23 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'open' || command === 'goto' || command === 'visit' || command === 'url') {
     const rawTarget = args.join(' ').trim()
     if (!rawTarget) {
+      const publicItems = [
+        '  open <url>         : Open ANY website URL (e.g. open google.com, open https://x.com)',
+        '  open github        : Open GitHub repository profile',
+        '  open linkedin      : Open LinkedIn professional network',
+        '  open youtube       : Open YouTube channel',
+        '  open instagram     : Open Instagram profile',
+        '  open resume        : Download/view PDF resume',
+      ]
+      if (context.isRoot) {
+        publicItems.push(
+          '  open links         : Open RoshZen LinkHub (#links)',
+          '  open admin         : Open RoshZen Admin Command Center (#admin)'
+        )
+      }
       return [
         makeOutput('header', '⚡ Terminal URL Launcher Usage:'),
-        makeOutput('list', [
-          '  open <url>         : Open ANY website URL (e.g. open google.com, open https://x.com)',
-          '  open github        : Open GitHub repository profile',
-          '  open linkedin      : Open LinkedIn professional network',
-          '  open youtube       : Open YouTube channel',
-          '  open instagram     : Open Instagram profile',
-          '  open links         : Open RoshZen Private LinkHub (/links)',
-          '  open admin         : Open RoshZen Protected Admin (/admin)',
-          '  open resume        : Download/view PDF resume',
-        ]),
+        makeOutput('list', publicItems),
       ]
     }
 
@@ -265,10 +383,12 @@ export const executeCommand = (rawCommand, context = {}) => {
 
     if (target === 'admin') {
       if (typeof window !== 'undefined') {
-        window.history.pushState({}, '', '/admin')
-        window.dispatchEvent(new Event('popstate'))
+        window.location.hash = context.isRoot || context.authUser ? '#admin' : '#login'
       }
-      return [makeOutput('success', '⚡ Navigating to RoshZen Admin Dashboard (/admin)...')]
+      if (!context.isRoot && !context.authUser) {
+        return [makeOutput('success', '🔐 Opening RoshZen Admin Login Gateway (#login)...')]
+      }
+      return [makeOutput('success', '⚡ Opening RoshZen Admin Dashboard (#admin)...')]
     }
 
     if (target === 'login') {
@@ -1002,6 +1122,9 @@ export const executeCommand = (rawCommand, context = {}) => {
   }
 
   if (command === 'id') {
+    if (context.isRoot && !args[0]) {
+      return [makeOutput('output', 'uid=0(rosh) gid=0(root) groups=0(root),27(sudo),100(users),999(docker),roshzen-admin')]
+    }
     const user = args[0] || 'arun'
     return [
       makeOutput(
@@ -1808,25 +1931,35 @@ export const executeCommand = (rawCommand, context = {}) => {
 
   // 34. PRESERVED ORIGINAL COMMANDS
   switch (normalized) {
-    case 'help':
-      return [
-        makeOutput('output', [
-          '⚡ ROSHZEN TERMINAL COMMAND REGISTRY (80+ Commands)',
-          '-------------------------------------------------------',
-          '• Portfolio : whoami | about | skills | skill <name> | projects | project <1-6> | search <topic>',
-          '• Info      : education | experience | contact | social | github | linkedin | resume | certs | hire | whois',
-          '• Analytics : status | visitors | github stats | stats | analytics | devmode | roadmap | timeline',
-          '• VFS Files : pwd | ls | cd | mkdir | touch | rm | rmdir | cp | mv | tree | cat | head | tail | wc | grep | find | chmod | chown',
-          '• Linux CLI : top | ps | kill | df | free | who | w | id | groups | alias | export | printenv | env | diff | sort | uniq | tr | tee | sed | awk | man | which | whereis',
-          '• Network   : ping | curl | wget | nslookup | dig | host | traceroute | netstat | ss | ifconfig | ip | hostname',
-          '• System    : theme <name> | sound on/off | clear | uptime | date | time | uname | sysinfo | calc | echo | version | boot',
-          '• Automated : runall | demo | testall | batch (Run all 40+ commands at once in 1 sequence!)',
-          '• Dev Tools : npm | git | docker | qr | download | toast | music | playlist | weather | ask',
-          '• Fun/Games : typing | quiz | snake | pong | tictactoe | 2048 | neofetch | coffee | joke | quote | motd | matrix | cmatrix | stop | hack | games | 42',
-        ]),
+    case 'help': {
+      const helpLines = [
+        '⚡ ROSHZEN TERMINAL COMMAND REGISTRY (80+ Commands)',
+        '-------------------------------------------------------',
+        '• Portfolio : whoami | about | skills | skill <name> | projects | project <1-6> | search <topic>',
+        '• Info      : education | experience | contact | social | github | linkedin | resume | certs | hire | whois',
+        '• Analytics : status | visitors | github stats | stats | analytics | devmode | roadmap | timeline',
+        '• VFS Files : pwd | ls | cd | mkdir | touch | rm | rmdir | cp | mv | tree | cat | head | tail | wc | grep | find | chmod | chown',
+        '• Linux CLI : top | ps | kill | df | free | who | w | id | groups | alias | export | printenv | env | diff | sort | uniq | tr | tee | sed | awk | man | which | whereis',
+        '• Network   : ping | curl | wget | nslookup | dig | host | traceroute | netstat | ss | ifconfig | ip | hostname',
+        '• System    : theme <name> | sound on/off | clear | uptime | date | time | uname | sysinfo | calc | echo | version | boot',
+        '• Automated : runall | demo | testall | batch (Run all 40+ commands at once in 1 sequence!)',
+        '• Dev Tools : npm | git | docker | qr | download | toast | music | playlist | weather | ask',
+        '• Fun/Games : typing | quiz | snake | pong | tictactoe | 2048 | neofetch | coffee | joke | quote | motd | matrix | cmatrix | stop | hack | games | 42',
       ]
+      if (context.isRoot) {
+        helpLines.splice(
+          7,
+          0,
+          '• Godmode   : godhelp | admin gui | proj | certs | link | inbox | profile | analytics | backup | db | nav | ui | exit | logout'
+        )
+      }
+      return [makeOutput('output', helpLines)]
+    }
 
     case 'whoami':
+      if (context.isRoot) {
+        return [makeOutput('success', 'rosh (uid=0(root) — GODMODE ADMIN SHELL ACTIVE)')]
+      }
       return [makeOutput('success', `${profile.name} - ${profile.role}`)]
 
     case 'about':

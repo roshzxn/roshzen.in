@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -21,6 +21,7 @@ import AdminDashboard from './private-links/components/AdminDashboard'
 import Login from './private-links/components/Login'
 import ProtectedRoute from './private-links/components/ProtectedRoute'
 import { applyPortfolioTheme, getStoredTheme } from './utils/portfolioTheme'
+import { PORTFOLIO_DATA_EVENT, setPendingAdminTab } from './utils/portfolioEvents'
 import { fetchCertificates } from './private-links/lib/certificateService'
 import {
   fetchProjects,
@@ -86,23 +87,24 @@ function App() {
     getStoredCustomProjectsEnabled()
   )
 
-  useEffect(() => {
-    async function loadPortfolioData() {
-      try {
-        const [certs, projs, customFlag] = await Promise.all([
-          fetchCertificates(),
-          fetchProjects(),
-          fetchCustomProjectsEnabled(),
-        ])
-        if (certs && certs.length > 0) setDynamicCertificates(certs)
-        if (projs && projs.length > 0) setDynamicProjects(projs)
-        if (typeof customFlag === 'boolean') setCustomProjectsEnabled(customFlag)
-      } catch {
-        // fallback to initial
-      }
+  const loadPortfolioData = useCallback(async () => {
+    try {
+      const [certs, projs, customFlag] = await Promise.all([
+        fetchCertificates(),
+        fetchProjects(),
+        fetchCustomProjectsEnabled(),
+      ])
+      if (Array.isArray(certs)) setDynamicCertificates(certs)
+      if (Array.isArray(projs) && projs.length > 0) setDynamicProjects(projs)
+      if (typeof customFlag === 'boolean') setCustomProjectsEnabled(customFlag)
+    } catch {
+      // fallback to initial
     }
-    loadPortfolioData()
   }, [])
+
+  useEffect(() => {
+    loadPortfolioData()
+  }, [loadPortfolioData])
 
   useEffect(() => {
     function handleSettingsChange(e: Event) {
@@ -112,11 +114,17 @@ function App() {
       }
     }
 
+    function handleDataChange() {
+      loadPortfolioData()
+    }
+
     window.addEventListener('portfolio-projects-settings-change', handleSettingsChange)
+    window.addEventListener(PORTFOLIO_DATA_EVENT, handleDataChange)
     return () => {
       window.removeEventListener('portfolio-projects-settings-change', handleSettingsChange)
+      window.removeEventListener(PORTFOLIO_DATA_EVENT, handleDataChange)
     }
-  }, [])
+  }, [loadPortfolioData])
 
   useEffect(() => {
     function handleRouteCheck() {
@@ -125,7 +133,19 @@ function App() {
 
       if (hash === '#links' || path === '/links' || path === '/private-links') {
         setRouteMode('links')
-      } else if (hash === '#admin' || path === '/admin' || path === '/private-links/admin') {
+      } else if (
+        hash === '#admin' ||
+        hash.startsWith('#admin/') ||
+        path === '/admin' ||
+        path.startsWith('/admin/') ||
+        path === '/private-links/admin'
+      ) {
+        const subTab = hash.startsWith('#admin/')
+          ? hash.slice('#admin/'.length)
+          : path.startsWith('/admin/')
+          ? path.slice('/admin/'.length)
+          : ''
+        if (subTab) setPendingAdminTab(subTab)
         setRouteMode('admin')
       } else if (hash === '#login' || path === '/login' || path === '/private-links/login') {
         setRouteMode('login')
