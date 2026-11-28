@@ -463,16 +463,8 @@ export const executeCommand = (rawCommand, context = {}) => {
 
   // 2. ASK (AI ASSISTANT - Requirement #9)
   if (command === 'ask' || command === 'chat' || command === 'ai') {
-    // Feature toggle: Deactivated per user request (preserved for instant reactivation)
-    const ENABLE_AI_ASSISTANT = false
-    if (!ENABLE_AI_ASSISTANT) {
-      return [
-        makeOutput(
-          'warning',
-          '🤖 AI Co-Pilot is currently deactivated. Run "help" to explore available terminal commands.'
-        ),
-      ]
-    }
+    // Feature toggle: Enable the AI Co-Pilot (uses /api/chat → Gemini)
+    const ENABLE_AI_ASSISTANT = true
     const question = args.join(' ').replace(/^["']|["']$/g, '')
     if (!question) return [makeOutput('component', ['ai:prompt_picker'])]
     return [makeOutput('component', [`ai:${question}`])]
@@ -486,7 +478,7 @@ export const executeCommand = (rawCommand, context = {}) => {
       (p) =>
         p.title.toLowerCase().includes(query) ||
         p.idea.toLowerCase().includes(query) ||
-        p.tech.some((t) => t.toLowerCase().includes(query))
+        (p.stack || p.tech || []).some((t) => t.toLowerCase().includes(query))
     )
     if (matched.length === 0) {
       return [makeOutput('warning', `No projects found matching "${query}".`)]
@@ -495,7 +487,7 @@ export const executeCommand = (rawCommand, context = {}) => {
       makeOutput('success', `Found ${matched.length} matching project(s):`),
       makeOutput(
         'list',
-        matched.map((p) => `• ${p.title} - ${p.idea} [Tech: ${p.tech.join(', ')}]`)
+        matched.map((p) => `• ${p.title} - ${p.idea} [Tech: ${(p.stack || p.tech || []).join(', ')}]`)
       ),
     ]
   }
