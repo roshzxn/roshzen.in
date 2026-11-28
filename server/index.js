@@ -127,8 +127,19 @@ app.post('/api/contact', (req, res) => {
   return res.status(201).json({ success: true, message: 'Message received! I\'ll get back to you soon.' })
 })
 
-// GET /api/submissions — view all saved submissions (dev use)
-app.get('/api/submissions', (_req, res) => {
+// GET /api/submissions — view all saved submissions (protected by SUBMISSIONS_SECRET)
+app.get('/api/submissions', (req, res) => {
+  const secret = process.env.SUBMISSIONS_SECRET
+  const provided = req.headers['x-submissions-secret'] || req.query.secret
+
+  if (!secret) {
+    // No secret configured — block access in all cases to avoid accidental exposure
+    return res.status(503).json({ error: 'Submissions endpoint is not configured on this server.' })
+  }
+  if (!provided || provided !== secret) {
+    return res.status(401).json({ error: 'Unauthorized. Provide the correct secret via the X-Submissions-Secret header.' })
+  }
+
   res.json(readSubmissions())
 })
 

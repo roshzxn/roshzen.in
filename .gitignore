@@ -29,3 +29,7 @@ Thumbs.db
 .config/
 *.local
 
+
+# CLI & sub-app node_modules
+cli/node_modules/
+links-app/node_modules/
