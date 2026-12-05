@@ -13,6 +13,7 @@ import {
   Award,
 } from 'lucide-react'
 import Reveal from './Reveal'
+import { sanitizeSafeUrl } from '../utils/urlUtils'
 import SectionHeader from './SectionHeader'
 
 export interface CertificateItem {
@@ -160,7 +161,14 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
       {/* Certificates Grid */}
       <div className="grid gap-5 lg:gap-8 lg:grid-cols-2">
         {filteredCerts.map((cert, index) => {
-          const viewCertificateLink = cert.viewUrl || cert.certificateImage || cert.verifyUrl || cert.verification_url
+          const viewCertificateLink = sanitizeSafeUrl(
+            cert.viewUrl || cert.certificateImage || cert.verifyUrl || cert.verification_url,
+            { allowRelative: true }
+          )
+          const verifyLink = sanitizeSafeUrl(cert.verifyUrl || cert.verification_url, {
+            allowRelative: true,
+          })
+          const certImageSrc = sanitizeSafeUrl(cert.certificateImage, { allowRelative: true })
           const credId = cert.credentialId || cert.credential_id
           const certDate = cert.date || cert.issue_date
           const certAbout = cert.about || cert.description
@@ -310,7 +318,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   )}
 
                   {/* Certificate Holographic Preview (Click opens in new tab) */}
-                  {cert.certificateImage && (
+                  {certImageSrc && viewCertificateLink && (
                     <div className="space-y-2">
                       <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                         Certificate Document
@@ -324,7 +332,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                       >
                         <div className="relative h-40 sm:h-52 w-full overflow-hidden">
                           <img
-                            src={cert.certificateImage}
+                            src={certImageSrc}
                             alt={cert.title}
                             loading="lazy"
                             decoding="async"
@@ -364,9 +372,9 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                     </a>
                   )}
 
-                  {cert.verifyUrl || cert.verification_url ? (
+                  {verifyLink ? (
                     <a
-                      href={cert.verifyUrl || cert.verification_url}
+                      href={verifyLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white transition shadow-[0_0_24px_rgba(239,68,68,0.35)] hover:shadow-[0_0_32px_rgba(239,68,68,0.6)] cursor-pointer"

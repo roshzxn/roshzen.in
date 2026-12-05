@@ -3,6 +3,7 @@ import { defaultCertificates } from '../../data/certificates'
 import {
   emitPortfolioDataChange,
   hasLocalOverride,
+  isUuid,
   markLocalOverride,
   clearLocalOverride,
 } from '../../utils/portfolioEvents'
@@ -159,11 +160,32 @@ export async function updateCertificate(id, updates) {
         if (updates.featured !== undefined) dbPayload.featured = updates.featured
         if (updates.position !== undefined) dbPayload.position = updates.position
 
-        const { data, error } = await supabase
-          .from('certificates')
-          .update(dbPayload)
-          .eq('id', id)
-          .select()
+        const { data, error } = isUuid(id)
+          ? await supabase
+              .from('certificates')
+              .update(dbPayload)
+              .eq('id', id)
+              .select()
+          : await supabase
+              .from('certificates')
+              .insert([
+                {
+                  user_id: userData.user.id,
+                  title: merged.title,
+                  issuer: merged.issuer,
+                  issue_date: merged.date,
+                  credential_id: merged.credentialId,
+                  about: merged.about,
+                  skills: merged.skills,
+                  certificate_image: merged.certificateImage,
+                  view_url: merged.viewUrl,
+                  verify_url: merged.verifyUrl,
+                  is_active: merged.is_active,
+                  featured: merged.featured,
+                  position: merged.position,
+                },
+              ])
+              .select()
 
         if (!error && data?.[0]) {
           const saved = normalizeCert(data[0])
@@ -189,7 +211,7 @@ export async function updateCertificate(id, updates) {
 export async function deleteCertificate(id) {
   let remoteDeleted = false
   try {
-    if (supabase) {
+    if (supabase && isUuid(id)) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
         const { error } = await supabase.from('certificates').delete().eq('id', id)
@@ -220,9 +242,10 @@ export async function reorderCertificates(orderedCerts) {
   try {
     if (supabase) {
       const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
+      const remoteCerts = normalized.filter((c) => isUuid(c.id))
+      if (userData?.user?.id && remoteCerts.length === normalized.length && remoteCerts.length > 0) {
         const results = await Promise.all(
-          normalized.map((c) =>
+          remoteCerts.map((c) =>
             supabase
               .from('certificates')
               .update({ position: c.position, updated_at: new Date().toISOString() })

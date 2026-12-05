@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -16,11 +16,12 @@ import Preloader from './components/Preloader'
 import MouseSpotlight from './components/MouseSpotlight'
 
 import { AuthProvider } from './private-links/context/AuthContext'
-import LinkTreePublic from './private-links/components/LinkTreePublic'
-import AdminDashboard from './private-links/components/AdminDashboard'
-import Login from './private-links/components/Login'
-import ProtectedRoute from './private-links/components/ProtectedRoute'
 import { applyPortfolioTheme, getStoredTheme } from './utils/portfolioTheme'
+
+const LinkTreePublic = lazy(() => import('./private-links/components/LinkTreePublic'))
+const AdminDashboard = lazy(() => import('./private-links/components/AdminDashboard'))
+const Login = lazy(() => import('./private-links/components/Login'))
+const ProtectedRoute = lazy(() => import('./private-links/components/ProtectedRoute'))
 import { PORTFOLIO_DATA_EVENT, setPendingAdminTab } from './utils/portfolioEvents'
 import { fetchCertificates } from './private-links/lib/certificateService'
 import {
@@ -64,14 +65,16 @@ function PortfolioMainContent({
   return (
     <>
       <Navbar hasCertificates={hasCertificates} />
-      <Hero heroStats={heroStats} techBadges={techBadges} />
-      <About highlights={profileHighlights} principles={designPrinciples} />
-      <Skills skillGroups={skillGroups} />
-      <Projects projects={activeProjects} />
-      {hasCertificates && <Certificates certificates={dynamicCertificates} />}
-      <Journey journey={journey} />
-      <Services services={services} />
-      <Contact socialLinks={socialLinks} />
+      <main>
+        <Hero heroStats={heroStats} techBadges={techBadges} />
+        <About highlights={profileHighlights} principles={designPrinciples} />
+        <Skills skillGroups={skillGroups} />
+        <Projects projects={activeProjects} />
+        {hasCertificates && <Certificates certificates={dynamicCertificates} />}
+        <Journey journey={journey} />
+        <Services services={services} />
+        <Contact socialLinks={socialLinks} />
+      </main>
       <Footer socialLinks={socialLinks} />
     </>
   )
@@ -167,7 +170,7 @@ function App() {
 
   return (
     <AuthProvider>
-      <main className="relative isolate min-h-screen overflow-hidden bg-[#050505] text-slate-100">
+      <div className="relative isolate min-h-screen overflow-hidden bg-[#050505] text-slate-100">
         {routeMode === 'portfolio' && <Preloader />}
 
         <div className="app-background" aria-hidden="true">
@@ -191,16 +194,42 @@ function App() {
 
         {/* Secret / Private Routing Switch */}
         <div className="relative z-10">
-          {routeMode === 'links' && <LinkTreePublic />}
+          {routeMode === 'links' && (
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#050508] text-xs font-mono text-slate-400">
+                  Loading LinkHub...
+                </div>
+              }
+            >
+              <LinkTreePublic />
+            </Suspense>
+          )}
 
           {routeMode === 'login' && (
-            <Login onLoginSuccess={() => setRouteMode('admin')} />
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#050508] text-xs font-mono text-slate-400">
+                  Loading Login...
+                </div>
+              }
+            >
+              <Login onLoginSuccess={() => setRouteMode('admin')} />
+            </Suspense>
           )}
 
           {routeMode === 'admin' && (
-            <ProtectedRoute onRedirectToLogin={() => setRouteMode('login')}>
-              <AdminDashboard onLogout={() => setRouteMode('links')} />
-            </ProtectedRoute>
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#050508] text-xs font-mono text-slate-400">
+                  Loading Admin Console...
+                </div>
+              }
+            >
+              <ProtectedRoute onRedirectToLogin={() => setRouteMode('login')}>
+                <AdminDashboard onLogout={() => setRouteMode('links')} />
+              </ProtectedRoute>
+            </Suspense>
           )}
 
           {routeMode === 'portfolio' && (
@@ -211,7 +240,7 @@ function App() {
             />
           )}
         </div>
-      </main>
+      </div>
     </AuthProvider>
   )
 }

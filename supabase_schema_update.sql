@@ -6,6 +6,40 @@
 -- Enable UUID extension if not already enabled
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+-- Admin allowlist & helper function
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email TEXT UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Admins can view own admin record" ON public.admin_users;
+CREATE POLICY "Admins can view own admin record"
+  ON public.admin_users FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+INSERT INTO public.admin_users (user_id, email)
+SELECT id, email
+FROM auth.users
+WHERE lower(email) IN ('arunroshan1003@gmail.com', 'admin@roshzen.in')
+ON CONFLICT (user_id) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.admin_users a
+    WHERE a.user_id = auth.uid()
+  );
+$$;
+
 -- Add custom_projects_enabled to profiles table if it exists
 DO $$
 BEGIN
@@ -88,15 +122,18 @@ CREATE POLICY "Public can view active projects"
   ON public.projects FOR SELECT USING (is_active = true);
 
 CREATE POLICY "Public can submit contact inquiries"
-  ON public.contact_submissions FOR INSERT WITH CHECK (true);
+  ON public.contact_submissions FOR INSERT
+  WITH CHECK (char_length(name) > 0 AND char_length(email) > 2 AND char_length(message) > 0);
 
--- Authenticated Admin Policies (Full Access)
+-- Authenticated Admin Policies (Strictly scoped via public.is_admin())
 CREATE POLICY "Admin full access on certificates"
-  ON public.certificates FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  ON public.certificates FOR ALL TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());
 
--- Idempotent policy for public / authenticated projects
 CREATE POLICY "Admin full access on projects"
-  ON public.projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  ON public.projects FOR ALL TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 CREATE POLICY "Admin full access on contact submissions"
-  ON public.contact_submissions FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  ON public.contact_submissions FOR ALL TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());

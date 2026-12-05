@@ -6,7 +6,7 @@ export async function fetchProfile() {
     return defaultProfile
   }
   try {
-    const { data, error } = await supabase.from('profiles').select('*').single()
+    const { data, error } = await supabase.from('profiles').select('*').limit(1).maybeSingle()
     if (error || !data) return defaultProfile
     return {
       name: data.name || defaultProfile.name,
@@ -48,12 +48,14 @@ export async function fetchLinks() {
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function recordAnalyticsEvent(linkId, eventType = 'click') {
-  if (!isSupabaseConfigured) return
+  if (!isSupabaseConfigured || !supabase) return
   try {
     await supabase.from('analytics').insert([
       {
-        link_id: linkId,
+        link_id: typeof linkId === 'string' && UUID_RE.test(linkId) ? linkId : null,
         event_type: eventType,
         created_at: new Date().toISOString(),
       },

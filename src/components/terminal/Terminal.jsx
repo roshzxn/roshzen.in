@@ -71,30 +71,36 @@ function MatrixRain({ active }) {
   )
 }
 
+const BOOT_STEPS = [
+  'RoshZen BIOS v4.2.0 (C) 2026 RoshZen Corp.',
+  'Memory Test: 32768MB OK',
+  'Detecting Hardware: CPU Cores: 8, GPU: WebGL Accelerated',
+  'Loading Kernel Image v6.10.0-custom...',
+  'Mounting Virtual File System (VFS)... OK',
+  'Starting System Daemon & React 19 Engine...',
+  'Initializing RoshZen Hacker Terminal CLI...',
+  'SYSTEM READY.',
+]
+
 function BootSequence({ onComplete }) {
   const [bootLog, setBootLog] = useState([])
+  const onCompleteRef = useRef(onComplete)
 
-  const bootSteps = [
-    'RoshZen BIOS v4.2.0 (C) 2026 RoshZen Corp.',
-    'Memory Test: 32768MB OK',
-    'Detecting Hardware: CPU Cores: 8, GPU: WebGL Accelerated',
-    'Loading Kernel Image v6.10.0-custom...',
-    'Mounting Virtual File System (VFS)... OK',
-    'Starting System Daemon & React 19 Engine...',
-    'Initializing RoshZen Hacker Terminal CLI...',
-    'SYSTEM READY.',
-  ]
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
 
   useEffect(() => {
     let index = 0
     soundFX.playBoot()
     const interval = setInterval(() => {
-      if (index < bootSteps.length) {
-        setBootLog((prev) => [...prev, bootSteps[index]])
+      if (index < BOOT_STEPS.length) {
+        const line = BOOT_STEPS[index]
+        setBootLog((prev) => [...prev, line])
         index++
       } else {
         clearInterval(interval)
-        setTimeout(onComplete, 600)
+        setTimeout(() => onCompleteRef.current?.(), 600)
       }
     }, 280)
     return () => clearInterval(interval)
@@ -187,6 +193,8 @@ function Terminal() {
   }, [])
   const bodyRef = useRef(null)
   const terminalRef = useRef(null)
+  const inputValueRef = useRef(input)
+  inputValueRef.current = input
 
   const handleSetTheme = (newTheme) => {
     setThemeName(newTheme)
@@ -250,10 +258,11 @@ function Terminal() {
   }
 
   const handleInterrupt = useCallback((currentInput) => {
+    const activeValue = currentInput !== undefined ? currentInput : inputValueRef.current
     const cancelledText = interaction?.type === 'password'
       ? '^C'
-      : currentInput
-      ? `${currentInput}^C`
+      : activeValue
+      ? `${activeValue}^C`
       : '^C'
 
     const activePrompt = interaction
@@ -279,7 +288,7 @@ function Terminal() {
   // Central return-to-terminal prompt controller
   const focusTerminalPrompt = useCallback((addSigint = true) => {
     if (addSigint) {
-      handleInterrupt(input)
+      handleInterrupt(inputValueRef.current)
     }
     // Blur any active element inside interactive components or on page
     if (document.activeElement && document.activeElement !== terminalRef.current) {
@@ -294,7 +303,7 @@ function Terminal() {
         behavior: 'smooth',
       })
     }, 40)
-  }, [input, handleInterrupt, soundEnabled])
+  }, [handleInterrupt, soundEnabled])
 
   // Global typing and SIGINT (Ctrl+C) listener
   useEffect(() => {
@@ -326,11 +335,14 @@ function Terminal() {
       // 3. GLOBAL 'T' KEY: Press 't' anywhere on portfolio to automatically scroll to and open terminal typing
       if (!isCtrl && !e.altKey && key === 't') {
         const activeEl = document.activeElement
-        const isExternalInput = activeEl && (
-          activeEl.tagName === 'INPUT' ||
-          activeEl.tagName === 'TEXTAREA' ||
-          activeEl.isContentEditable
-        ) && !terminalRef.current?.contains(activeEl)
+        const activeTag = activeEl?.tagName?.toUpperCase()
+        const isExternalInput =
+          activeEl &&
+          (activeTag === 'INPUT' ||
+            activeTag === 'TEXTAREA' ||
+            activeTag === 'SELECT' ||
+            activeEl.isContentEditable) &&
+          !terminalRef.current?.contains(activeEl)
 
         // Only trigger if user is not typing in an external form and terminal is not already focused
         if (!isExternalInput && !terminalRef.current?.contains(activeEl)) {
@@ -345,7 +357,7 @@ function Terminal() {
       // 4. Regular typing auto-focus
       if (isCtrl || e.altKey || e.metaKey) return
       const targetTag = e.target?.tagName?.toLowerCase()
-      if (targetTag === 'input' || targetTag === 'textarea' || e.target?.isContentEditable) {
+      if (targetTag === 'input' || targetTag === 'textarea' || targetTag === 'select' || e.target?.isContentEditable) {
         if (!terminalRef.current?.contains(e.target)) return
       }
       setFocused(true)
@@ -776,7 +788,21 @@ function Terminal() {
       {/* Terminal Header Bar */}
       <div className="dt-header flex items-center justify-between px-4 py-2.5">
         <div className="dt-window-controls flex items-center gap-2">
-          <span className="dt-control dt-close cursor-pointer" title="Close" />
+          <span
+            className="dt-control dt-close cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (fullscreen) {
+                closeFullscreen()
+              } else {
+                clearTerminal()
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label={fullscreen ? 'Close fullscreen' : 'Clear terminal'}
+            title={fullscreen ? 'Exit fullscreen' : 'Clear terminal'}
+          />
           <span
             className="dt-control dt-minimize dt-minimize-btn cursor-pointer"
             onClick={(e) => { e.stopPropagation(); closeFullscreen() }}

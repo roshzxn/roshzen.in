@@ -37,8 +37,18 @@ function Contact({ socialLinks }: ContactProps) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+    const trimmedName = form.name.trim()
+    const trimmedEmail = form.email.trim()
+    const trimmedMessage = form.message.trim()
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       setErrorMsg('Please complete all required fields.')
+      setStatus('error')
+      return
+    }
+    if (!emailRegex.test(trimmedEmail)) {
+      setErrorMsg('Please enter a valid email address.')
       setStatus('error')
       return
     }
@@ -46,40 +56,49 @@ function Contact({ socialLinks }: ContactProps) {
     setStatus('loading')
     setErrorMsg('')
 
-    try {
-      // Save locally & to database inbox
-      await saveSubmission({
-        name: form.name,
-        email: form.email,
-        projectType: form.projectType,
-        message: form.message,
-      })
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_eo8uktg'
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_mlzrdgm'
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'rhqTqDs_ZjQQv3mBy'
 
-      // Send via EmailJS
-      await emailjs.send(
-        'service_eo8uktg',
-        'template_mlzrdgm',
+    const [inboxResult, emailResult] = await Promise.allSettled([
+      saveSubmission({
+        name: trimmedName,
+        email: trimmedEmail,
+        projectType: form.projectType,
+        message: trimmedMessage,
+      }),
+      emailjs.send(
+        serviceId,
+        templateId,
         {
-          from_name: form.name,
-          from_email: form.email,
+          from_name: trimmedName,
+          from_email: trimmedEmail,
           project_type: form.projectType,
-          message: form.message,
+          message: trimmedMessage,
           to_name: 'Arun',
         },
-        'rhqTqDs_ZjQQv3mBy'
+        publicKey
+      ),
+    ])
+
+    if (emailResult.status === 'rejected') {
+      console.error('EmailJS Error:', emailResult.reason)
+      const savedLocally = inboxResult.status === 'fulfilled'
+      setErrorMsg(
+        savedLocally
+          ? 'Saved to portfolio inbox, but email delivery failed. Please check your connection or email arunroshan1003@gmail.com directly.'
+          : 'Could not send the message. Please check your connection and try again.'
       )
-
-      setStatus('success')
-      setForm(INITIAL)
-
-      setTimeout(() => {
-        setStatus((s) => (s !== 'error' ? 'idle' : s))
-      }, 5000)
-    } catch (error) {
-      console.error('EmailJS Error:', error)
-      setErrorMsg('Could not send the message. Please check your connection and try again.')
       setStatus('error')
+      return
     }
+
+    setStatus('success')
+    setForm(INITIAL)
+
+    setTimeout(() => {
+      setStatus((s) => (s !== 'error' ? 'idle' : s))
+    }, 5000)
   }
 
   return (

@@ -73,11 +73,11 @@ class LLMClient:
             return self._offline_fallback_generator(prompt_text)
 
         headers = {"Content-Type": "application/json"}
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         if self.api_key.startswith(("AQ.", "ya29.")):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
             headers["Authorization"] = f"Bearer {self.api_key}"
         else:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+            headers["x-goog-api-key"] = self.api_key
 
         payload = {
             "contents": [{"parts": [{"text": prompt_text}]}],

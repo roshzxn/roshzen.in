@@ -1,19 +1,102 @@
 """
 ZenithAI Tools Registry
-Provides autonomous capabilities (Web Search, File I/O, Bash Execution, System Info, Math)
+Provides autonomous capabilities (Web Search, File I/O, Safe Command Execution, System Info, Math)
 to the AI Agent.
 """
 
+import ast
 import json
+import math
+import operator
 import os
 import platform
+import re
+import shlex
 import subprocess
 import urllib.parse
 import urllib.request
-import re
-from typing import Any, Dict, List
+from typing import Any, Dict
+
+WORKSPACE_ROOT = os.path.realpath(os.getcwd())
+
+SAFE_COMMANDS = {
+    "ls",
+    "pwd",
+    "echo",
+    "cat",
+    "head",
+    "tail",
+    "wc",
+    "grep",
+    "find",
+    "git",
+    "python3",
+    "python",
+    "node",
+    "npm",
+    "which",
+    "uname",
+    "date",
+}
+
+BLOCKED_BASENAMES = {".env", ".env.local", ".env.production", ".env.development"}
+
+BINARY_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+
+UNARY_OPS = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+MATH_CONSTANTS = {
+    "pi": math.pi,
+    "e": math.e,
+}
+
+
+def _resolve_workspace_path(filepath: str) -> str:
+    """Resolves a path strictly within WORKSPACE_ROOT and blocks secret files."""
+    resolved = os.path.realpath(os.path.join(WORKSPACE_ROOT, filepath))
+    if resolved != WORKSPACE_ROOT and not resolved.startswith(WORKSPACE_ROOT + os.sep):
+        raise PermissionError(f"Access outside workspace is blocked: '{filepath}'")
+
+    rel_parts = os.path.relpath(resolved, WORKSPACE_ROOT).split(os.sep)
+    if ".git" in rel_parts:
+        raise PermissionError("Access to .git metadata is blocked.")
+    if os.path.basename(resolved) in BLOCKED_BASENAMES or os.path.basename(resolved).startswith(".env."):
+        raise PermissionError("Access to .env secret files is blocked.")
+    return resolved
+
+
+def _eval_math_ast(node: ast.AST) -> float:
+    """Evaluates pure arithmetic AST nodes without calling eval()."""
+    if isinstance(node, ast.Expression):
+        return _eval_math_ast(node.body)
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return node.value
+    if isinstance(node, ast.Name) and node.id in MATH_CONSTANTS:
+        return MATH_CONSTANTS[node.id]
+    if isinstance(node, ast.UnaryOp) and type(node.op) in UNARY_OPS:
+        return UNARY_OPS[type(node.op)](_eval_math_ast(node.operand))
+    if isinstance(node, ast.BinOp) and type(node.op) in BINARY_OPS:
+        left = _eval_math_ast(node.left)
+        right = _eval_math_ast(node.right)
+        if isinstance(node.op, ast.Pow) and (abs(right) > 1000 or abs(left) > 100_000):
+            raise ValueError("Exponent or base too large.")
+        return BINARY_OPS[type(node.op)](left, right)
+    raise ValueError(f"Unsupported expression element: {type(node).__name__}")
+
 
 # ─── TOOL IMPLEMENTATIONS ───────────────────────────────────────────────────
+
 
 def tool_web_search(query: str) -> str:
     """Searches the web for recent information, documentation, or news using DuckDuckGo."""
@@ -29,7 +112,6 @@ def tool_web_search(query: str) -> str:
         with urllib.request.urlopen(req, timeout=8) as response:
             html = response.read().decode("utf-8", errors="ignore")
 
-        # Extract snippets and titles
         results = []
         snippets = re.findall(r'<a class="result__snippet[^"]*"[^>]*>(.*?)</a>', html, re.DOTALL)
         titles = re.findall(r'<a class="result__url[^"]*"[^>]*href="([^"]*)"[^>]*>(.*?)</a>', html, re.DOTALL)
@@ -63,33 +145,65 @@ def tool_fetch_url(url: str) -> str:
         with urllib.request.urlopen(req, timeout=10) as response:
             content = response.read().decode("utf-8", errors="ignore")
 
-        # Remove scripts, styles, and tags
         content = re.sub(r"<script[^>]*>.*?</script>", "", content, flags=re.DOTALL | re.IGNORECASE)
         content = re.sub(r"<style[^>]*>.*?</style>", "", content, flags=re.DOTALL | re.IGNORECASE)
         clean_text = re.sub(r"<[^>]+>", " ", content)
         clean_text = re.sub(r"\s+", " ", clean_text).strip()
 
-        # Truncate to first 3000 chars to fit context window
         return clean_text[:3000] + ("..." if len(clean_text) > 3000 else "")
     except Exception as e:
         return f"Failed to fetch URL {url}: {str(e)}"
 
 
 def tool_execute_command(command: str) -> str:
-    """Executes a shell command in the local environment and returns stdout and stderr."""
-    # Safety filter for high-risk commands
-    forbidden = ["rm -rf /", "mkfs", ":(){ :|:& };:", "dd if=/dev/zero"]
-    if any(f in command for f in forbidden):
-        return "Error: Execution blocked for security reasons."
+    """Executes an allowlisted non-shell command safely within the workspace."""
+    if not isinstance(command, str) or not command.strip():
+        return "Error: Command must be a non-empty string."
+
+    if any(token in command for token in (";", "&&", "||", "|", "`", "$(", ">", "<")):
+        return "Error: Shell chaining and redirection operators are not permitted."
+
+    try:
+        argv = shlex.split(command)
+    except ValueError as e:
+        return f"Error parsing command: {str(e)}"
+
+    if not argv or os.path.basename(argv[0]) not in SAFE_COMMANDS:
+        return f"Error: Command '{argv[0] if argv else ''}' is not in the allowed safe command list."
+
+    base_cmd = os.path.basename(argv[0])
+    if base_cmd in {"python", "python3", "node"} and any(
+        a in {"-c", "-e", "--eval", "-p", "--print", "-"} or a.startswith(("-c", "-e"))
+        for a in argv[1:]
+    ):
+        return "Error: Inline code execution flags are not permitted."
+
+    for arg in argv[1:]:
+        normalized = arg.replace("\\", "/")
+        if normalized.startswith("-"):
+            continue
+        if (
+            normalized == ".env"
+            or normalized.startswith(".env.")
+            or "/.env" in normalized
+            or ".git" in normalized.split("/")
+            or ".." in normalized.split("/")
+        ):
+            return f"Error: Access to restricted or parent path '{arg}' is blocked."
+        if os.path.isabs(arg):
+            try:
+                _resolve_workspace_path(arg)
+            except PermissionError as err:
+                return f"Error: {err}"
 
     try:
         result = subprocess.run(
-            command,
-            shell=True,
+            argv,
+            shell=False,
             capture_output=True,
             text=True,
             timeout=30,
-            cwd=os.getcwd(),
+            cwd=WORKSPACE_ROOT,
         )
         output = []
         if result.stdout:
@@ -105,9 +219,9 @@ def tool_execute_command(command: str) -> str:
 
 
 def tool_read_file(filepath: str) -> str:
-    """Reads the contents of a local file."""
+    """Reads the contents of a local file within the workspace."""
     try:
-        path = os.path.abspath(filepath)
+        path = _resolve_workspace_path(filepath)
         if not os.path.exists(path):
             return f"Error: File does not exist at '{filepath}'."
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -118,9 +232,9 @@ def tool_read_file(filepath: str) -> str:
 
 
 def tool_write_file(filepath: str, content: str) -> str:
-    """Creates or overwrites a local file with the specified content."""
+    """Creates or overwrites a local file within the workspace."""
     try:
-        path = os.path.abspath(filepath)
+        path = _resolve_workspace_path(filepath)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
@@ -130,9 +244,9 @@ def tool_write_file(filepath: str, content: str) -> str:
 
 
 def tool_list_directory(directory: str = ".") -> str:
-    """Lists files and folders inside a specified directory path."""
+    """Lists files and folders inside a specified workspace directory path."""
     try:
-        path = os.path.abspath(directory)
+        path = _resolve_workspace_path(directory)
         if not os.path.exists(path):
             return f"Error: Directory '{directory}' does not exist."
         items = os.listdir(path)
@@ -148,15 +262,13 @@ def tool_list_directory(directory: str = ".") -> str:
 
 
 def tool_calculate(expression: str) -> str:
-    """Evaluates a mathematical expression safely."""
-    # Allow only basic math symbols and numbers
-    allowed = set("0123456789+-*/()., %^eEpi ")
-    clean_expr = expression.replace("^", "**").replace("pi", "3.141592653589793")
-    if not all(c in allowed for c in clean_expr):
-        return "Error: Expression contains invalid characters."
+    """Evaluates an arithmetic mathematical expression safely via AST parsing."""
+    if not isinstance(expression, str) or len(expression) > 200:
+        return "Error: Invalid or overly long expression."
+    clean_expr = expression.replace("^", "**").strip()
     try:
-        # Safe eval using limited builtins
-        result = eval(clean_expr, {"__builtins__": None}, {})
+        tree = ast.parse(clean_expr, mode="eval")
+        result = _eval_math_ast(tree)
         return f"Result: {result}"
     except Exception as e:
         return f"Calculation error: {str(e)}"
@@ -192,25 +304,25 @@ AVAILABLE_TOOLS: Dict[str, Dict[str, Any]] = {
     },
     "execute_command": {
         "function": tool_execute_command,
-        "description": "Runs a shell/bash command in the local environment and captures the output.",
-        "parameters": {"command": "The shell command to execute (e.g. 'ls -la', 'python script.py')"},
+        "description": "Runs an allowlisted read-only/dev command safely in the workspace without a shell.",
+        "parameters": {"command": "The command to execute (e.g. 'ls -la', 'git status')"},
     },
     "read_file": {
         "function": tool_read_file,
-        "description": "Reads the entire content of a file from disk.",
-        "parameters": {"filepath": "The relative or absolute file path to read"},
+        "description": "Reads the entire content of a workspace file from disk.",
+        "parameters": {"filepath": "The workspace-relative file path to read"},
     },
     "write_file": {
         "function": tool_write_file,
-        "description": "Creates or updates a file with the provided text content.",
+        "description": "Creates or updates a workspace file with the provided text content.",
         "parameters": {
-            "filepath": "The file path to write to",
+            "filepath": "The workspace-relative file path to write to",
             "content": "The full code or text to write inside the file",
         },
     },
     "list_directory": {
         "function": tool_list_directory,
-        "description": "Lists all files and subdirectories in a directory path.",
+        "description": "Lists all files and subdirectories in a workspace directory path.",
         "parameters": {"directory": "The folder path (defaults to '.')"},
     },
     "calculate": {

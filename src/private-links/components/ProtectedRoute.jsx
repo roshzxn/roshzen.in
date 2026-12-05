@@ -1,8 +1,15 @@
+import { useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Loader2 } from 'lucide-react'
 
 export default function ProtectedRoute({ children, onRedirectToLogin }) {
   const { user, loading } = useAuth()
+
+  useEffect(() => {
+    if (!loading && !user) {
+      onRedirectToLogin?.()
+    }
+  }, [loading, user, onRedirectToLogin])
 
   if (loading) {
     return (
@@ -14,7 +21,6 @@ export default function ProtectedRoute({ children, onRedirectToLogin }) {
   }
 
   if (!user) {
-    onRedirectToLogin?.()
     return null
   }
 

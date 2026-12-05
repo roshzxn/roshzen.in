@@ -2,7 +2,7 @@
 
 > **Welcome to the RoshZen Terminal CLI (`arun@roshzen: ~`)**  
 > A high-performance, cyberpunk developer terminal emulator built into the RoshZen portfolio.  
-> This terminal features **165+ Linux-style utilities, portfolio exploration commands, procedural Web Audio synthesizer, interactive retro games, and an AI Co-Pilot**.
+> This terminal features **80+ Linux-style utilities, portfolio exploration commands, procedural Web Audio synthesizer, interactive retro games, and an AI Co-Pilot**.
 
 ---
 
@@ -13,7 +13,7 @@
 3. [Linux Shell & File System (VFS)](#3-linux-shell--file-system-vfs)
 4. [Networking & Remote Diagnostics](#4-networking--remote-diagnostics)
 5. [Interactive Mini-Apps & Retro Games](#5-interactive-mini-apps--retro-games)
-6. [Visual Effects & Themes (12 Palettes)](#6-visual-effects--themes-12-palettes)
+6. [Visual Effects & Themes (15 Palettes)](#6-visual-effects--themes-15-palettes)
 7. [AI Co-Pilot & Smart Assistant](#7-ai-co-pilot--smart-assistant) 
 8. [Developer Tools, Insights & Metrics](#8-developer-tools-insights--metrics)
 9. [Easter Eggs & Secret Commands](#9-easter-eggs--secret-commands)
@@ -82,17 +82,17 @@ The terminal includes a client-side **Virtual File System (VFS)** with directori
 | `wc` | `wc [-l, -w, -c] <file>` | Counts total lines, words, and characters in a file. | `wc -l about.txt` |
 | `sed` | `sed 's/find/replace/' <file>` | Stream editor simulation for replacing text in files. | `sed 's/bug/feature/' code.js` |
 | `awk` | `awk '{print $1}' <file>` | Pattern scanning and column text processing utility. | `awk '{print $2}' logs.txt` |
-| `tr` | `tr [set1] [set2]` | Translates or transforms character sets (e.g. lowercase to uppercase). | `echo hello \| tr a-z A-Z` |
-| `sort` | `sort [-r] <file>` | Sorts lines of text alphabetically or reverse numerically. | `sort names.txt` |
+| `tr` | `tr [set1] [set2] [text]` | Translates or transforms character sets (e.g. lowercase to uppercase). | `tr 'a-z' 'A-Z' hello` |
+| `sort` | `sort [-r] <file>` | Sorts lines of text alphabetically or reverse alphabetically. | `sort names.txt` |
 | `uniq` | `uniq <file>` | Filters out adjacent duplicate lines from file content. | `uniq records.txt` |
-| `tee` | `tee <file>` | Duplicates standard input to terminal output and a file simultaneously. | `echo test \| tee out.txt` |
+| `tee` | `tee <file> [text]` | Writes text to a VFS file and prints the output to the terminal. | `tee out.txt test output` |
 | `chmod` | `chmod <mode> <file>` | Simulates file permission modification (`755`, `644`, `+x`). | `chmod 755 run.sh` |
 | `chown` | `chown <user:group> <file>` | Simulates file user and group ownership changes. | `chown arun:dev app.js` |
 | `ps` | `ps [aux]` | Lists simulated active processes, PIDs, and memory usage. | `ps aux` |
 | `top` | `top` | Dynamic interactive process monitor with CPU/RAM metrics. | `top` |
 | `kill` | `kill <pid>` | Terminates a simulated background process or daemon. | `kill 1337` |
 | `clear` | `clear` | Clears all prior command output from the terminal buffer. | `clear` |
-| `history` | `history [-c]`, `!n` | Lists previous commands or replays command at index `n`. | `history` |
+| `history` | `history` | Lists previously executed session commands. | `history` |
 | `alias` | `alias [name='cmd']` | Defines or lists custom command aliases. | `alias ll='ls -la'` |
 | `export` | `export KEY=VAL` | Exports custom environment variables into memory. | `export ENV=production` |
 | `printenv` | `printenv [KEY]` | Prints all environment variables or queries a specific key. | `printenv SHELL` |
@@ -130,7 +130,7 @@ The terminal includes a client-side **Virtual File System (VFS)** with directori
 | `whois` | `whois <domain>` | Shows domain registration details, registrar, and creation dates. | `whois roshzen.in` |
 | `weather` | `weather [city]` | Displays live ASCII weather forecasts for specified cities. | `weather Tokyo` |
 | `qr` | `qr <text/url>` | Generates a clean, downloadable interactive SVG QR Code in terminal. | `qr https://roshzen.in` |
-| `url` | `url <link>` | Parses URL components (protocol, hostname, pathname, query params). | `url https://roshzen.in/projects` |
+| `url` | `url <link>` | Alias for `open` — opens a URL or portfolio target in a new browser tab. | `url https://roshzen.in` |
 | `open` | `open <url>`, `visit` | Opens external URLs or social links in a new browser tab. | `open https://github.com` |
 
 ---
@@ -146,26 +146,26 @@ Launch playable retro arcade games and real-time interactive utilities inside th
 | `calc` | `<expression>` | Scientific mathematical evaluator powered by `mathjs` (`sin`, `cos`, `sqrt`, `pi`). |
 | `radio` | `[play\|pause]` | Built-in procedural **432Hz Ambient Lo-Fi Synth** with audio waves and play/pause card. |
 | `lofi` | `beats`, `music` | Alias for built-in Web Audio Lo-Fi synth player. |
-| `games` | `[name]` | Opens the arcade game launcher menu with all 6 games. |
+| `games` | `[name]` | Opens the arcade game launcher menu with all 7 interactive games. |
+| `typing` | `type`, `typer` | Interactive Hacker Speed Typing Challenge with live WPM & accuracy metrics. |
 | `tictactoe` | - | Play **Tic-Tac-Toe** against an AI with real-time win/draw detection. |
 | `snake` | - | Retro **Arcade Snake** with arrow key / WASD controls, food dots, and score tracking. |
 | `pong` | - | 2D **Pong Arcade** against an automated opponent paddle with bounce physics. |
 | `memory` | - | **Memory Flip Card** matching puzzle game. |
 | `2048` | - | Sliding tile **2048 Puzzle** with arrow key controls and score tracker. |
-| `quiz` | `[category]`, `trivia`| 4-choice **Developer Quiz Challenge** testing React, JS, Python, and CS concepts. |
-| `challenge` | - | Algorithmic logic coding challenge with interactive code evaluation. |
+| `quiz` | `[category]`, `trivia`, `challenge` | 4-choice **Developer Quiz Challenge** testing React, JS, Python, and CS concepts. |
 | `hack` | `[target]` | Hollywood cyberpunk **Terminal Breach Simulator** with dynamic progress bars. |
 
 ---
 
-## 6. Visual Effects & Themes (12 Palettes)
+## 6. Visual Effects & Themes (15 Palettes)
 
 Customize the visual appearance and auditory feedback of both the terminal and entire portfolio.
 
 | Command | Syntax / Options | Description |
 | :--- | :--- | :--- |
 | `theme` | `theme <name>` | Switches both terminal and entire portfolio color palette in real time. |
-| `themes` | `themes` | Lists all 12 available color palettes with visual sample badges. |
+| `themes` | `themes` | Lists all 15 available color palettes with sample info. |
 | `matrix` | `matrix rain` | Toggles full-screen falling digital green matrix code canvas overlay. |
 | `crt` | `scanlines`, `retro` | Toggles retro CRT scanlines and curved phosphorescent glow screen filter. |
 | `sound` | `sound [on\|off]` | Toggles mechanical keyboard typing audio sound FX. |
@@ -174,14 +174,17 @@ Customize the visual appearance and auditory feedback of both the terminal and e
 | `welcome` | `welcome` | Replays the realistic typewriter welcome message sequence. |
 | `toast` | `toast <message>` | Spawns a floating glass HUD notification toast with audio chime. |
 
-### Available Theme Palettes
+### Available Theme Palettes (15)
 - `default` / `red` — Authentic RoshZen Red (Native Tailwind v4 OKLCH Crimson)
-- `green` — Matrix Emerald Hacker
-- `blue` — Cyberpunk Neon Cyan
-- `cyber` — Electric Cyber Gold & Yellow
+- `green` — Emerald Neon Hacker Green
+- `blue` — Sky Blue Cyber
+- `amber` — Cyber Amber Gold
+- `purple` — Neon Violet Purple
+- `cyan` — Electric Cyan
+- `cyber` — Electric Cyber Lime & Yellow
 - `matrix` — Ultra-Deep High-Contrast Terminal Green
 - `dracula` — Classic Purple & Pink Dracula Spec
-- `github` — Modern GitHub Dark Dimmed Theme
+- `github` — Modern GitHub Dark Theme
 - `vscode` — Visual Studio Code Dark Modern
 - `nord` — Arctic Ice Blue Nord Theme
 - `synthwave` — 80s Retro Synthwave Violet & Fuchsia
@@ -192,7 +195,7 @@ Customize the visual appearance and auditory feedback of both the terminal and e
 ## 7. AI Co-Pilot & Smart Assistant
 
 The terminal includes an integrated AI Co-Pilot with automated fallback:
-1. **Cloud AI (Online):** Google Gemini 2.0 Flash / 1.5 Flash via Express backend.
+1. **Cloud AI (Online):** Google Gemini 2.5 Flash via Express backend.
 2. **Offline Knowledge Engine (Air-Gapped):** Client-side knowledge engine answering queries about Arun's stack, experience, and contact info without internet.
 
 | Command | Syntax | Description | Example |

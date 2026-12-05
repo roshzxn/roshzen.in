@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient'
 import {
   emitPortfolioDataChange,
   hasLocalOverride,
+  isUuid,
   markLocalOverride,
 } from '../../utils/portfolioEvents'
 
@@ -22,7 +23,7 @@ const defaultSeedSubmissions = [
     id: 'sub-seed-2',
     name: 'Sarah Chen',
     email: 'sarah.c@creativestudios.dev',
-    projectType: 'React app ideas',
+    projectType: 'React app idea',
     message: 'Looking for someone to design a high-converting dark-mode landing page for our SaaS startup. Can you send over your typical timeline and rates?',
     receivedAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
     isRead: true,
@@ -79,68 +80,49 @@ export async function fetchSubmissions() {
     }
   }
 
-  // Also try local express server backend if reachable
-  try {
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001'
-    const res = await fetch(`${apiUrl}/api/submissions`, { signal: AbortSignal.timeout(1000) })
-    if (res.ok) {
-      const serverData = await res.json()
-      if (Array.isArray(serverData) && serverData.length > 0) {
-        const local = getLocalSubmissions()
-        // Merge without duplicates
-        const existingIds = new Set(local.map((s) => s.id))
-        const newItems = serverData
-          .filter((s) => !existingIds.has(s.id))
-          .map((s) => ({
-            id: s.id,
-            name: s.name,
-            email: s.email,
-            projectType: s.projectType || 'General',
-            message: s.message,
-            receivedAt: s.receivedAt || new Date().toISOString(),
-            isRead: false,
-            starred: false,
-          }))
-        const merged = [...newItems, ...local]
-        saveLocalSubmissions(merged)
-        return merged
-      }
-    }
-  } catch {
-    // ignore
-  }
-
+  // Express server /api/submissions requires private server secret and is omitted from client polling.
   return getLocalSubmissions()
 }
 
 export async function saveSubmission(entry) {
+  let submissionId = `sub-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`
+  const receivedAt = new Date().toISOString()
+
+  // Save to Supabase when configured
+  try {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .insert([
+          {
+            name: entry.name || 'Anonymous',
+            email: entry.email || '',
+            project_type: entry.projectType || 'General Inquiry',
+            message: entry.message || '',
+            is_read: false,
+            starred: false,
+          },
+        ])
+        .select('id, created_at')
+        .maybeSingle()
+
+      if (!error && data?.id) {
+        submissionId = data.id
+      }
+    }
+  } catch {
+    // fallback to local inbox storage
+  }
+
   const newSubmission = {
-    id: `sub-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    id: submissionId,
     name: entry.name || 'Anonymous',
     email: entry.email || '',
     projectType: entry.projectType || 'General Inquiry',
     message: entry.message || '',
-    receivedAt: new Date().toISOString(),
+    receivedAt,
     isRead: false,
     starred: false,
-  }
-
-  // Save to Supabase
-  try {
-    if (supabase) {
-      await supabase.from('contact_submissions').insert([
-        {
-          name: newSubmission.name,
-          email: newSubmission.email,
-          project_type: newSubmission.projectType,
-          message: newSubmission.message,
-          is_read: false,
-          starred: false,
-        },
-      ])
-    }
-  } catch {
-    // ignore
   }
 
   const local = getLocalSubmissions()
@@ -153,7 +135,7 @@ export async function saveSubmission(entry) {
 export async function markSubmissionRead(id, isRead = true) {
   let remoteUpdated = false
   try {
-    if (supabase) {
+    if (supabase && isUuid(id)) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
         const { error } = await supabase
@@ -182,7 +164,7 @@ export async function toggleSubmissionStar(id) {
 
   let remoteUpdated = false
   try {
-    if (supabase) {
+    if (supabase && isUuid(id)) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
         const { error } = await supabase
@@ -206,7 +188,7 @@ export async function toggleSubmissionStar(id) {
 export async function deleteSubmission(id) {
   let remoteDeleted = false
   try {
-    if (supabase) {
+    if (supabase && isUuid(id)) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
         const { error } = await supabase.from('contact_submissions').delete().eq('id', id)

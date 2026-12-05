@@ -11,9 +11,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('@paper-design') || id.includes('ogl') || id.includes('mathjs')) {
-              return 'vendor-graphics'
-            }
             if (id.includes('lucide-react')) {
               return 'vendor-lucide'
             }

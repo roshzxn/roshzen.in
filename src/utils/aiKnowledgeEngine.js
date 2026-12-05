@@ -62,9 +62,9 @@ Summary:
 Arun Roshan is a passionate Computer Science Engineering student and developer who blends clean software architecture with modern cyber-tech visuals. He specializes in React.js, Tailwind CSS, JavaScript, and Flutter with Supabase, turning creative concepts into production-ready web and mobile experiences.
 
 Highlights:
-  ✓ Built RoshZen.in — Cyberpunk terminal portfolio with 30+ interactive commands
+  ✓ Built RoshZen.in — Cyberpunk terminal portfolio with 80+ interactive commands
   ✓ Built Love Vault — Secure private couples memory app with Supabase
-  ✓ Building Zenith — Dual-space personal & family finance app in Flutter
+  ✓ Built Zenith — Dual-space personal & family finance app in Kotlin & Jetpack Compose
   ✓ Passionate about responsive UI, audio feedback, and clean code`
   }
 
@@ -84,12 +84,12 @@ Here are some of the coolest commands you can run:
   • \`lofi play\` / \`lofi stop\` — Lo-Fi ambient synth music player
   • \`scanlines\` — Retro CRT cathode monitor scanline filter
   • \`hack nasa\` — Cyber security hacker mainframe simulation
-  • \`qr <label> <url>\` — Generate scannable QR code live
-  • \`game snake\` | \`game tictactoe\` | \`game riddle\` — Interactive terminal games
+  • \`qr <url|target>\` — Generate scannable QR code live
+  • \`snake\` | \`tictactoe\` | \`typing\` | \`2048\` | \`memory\` — Interactive terminal games
   • \`theme <red|amber|green|cyan|matrix>\` — Switch terminal color theme
   • \`matrix\` — Matrix green code rain effect
   • \`contact\` — Open direct messaging box
-  • \`help\` — List all 30+ supported commands!`
+  • \`help\` — List all 80+ supported commands!`
   }
 
   // 4. GENERAL TECH / PROGRAMMING QUESTIONS (React, Supabase, Flutter, Tailwind, etc.)
@@ -103,7 +103,7 @@ In Arun's projects, React powers:
 
   if (query.includes('what is flutter') || query.includes('flutter vs react') || query.includes('explain flutter')) {
     return `📱 Flutter is Google's open-source UI toolkit for building natively compiled, multi-platform applications from a single codebase using Dart.
-Arun uses Flutter (paired with Riverpod and Supabase) in his "Zenith Finance" app to deliver 60+ FPS native animations, cross-platform performance, and custom glassmorphism design.`
+Arun uses Flutter (paired with SQLite, Supabase, and Gemini AI) in his "Study Vault" offline-first academic companion app for fast cross-platform performance and study pack syncing.`
   }
 
   if (query.includes('what is supabase') || query.includes('explain supabase')) {
@@ -139,15 +139,14 @@ Arun uses Supabase for:
   ) {
     return `💰 Zenith — Next-Gen Personal & Family Finance App
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Concept: A modern dual-space financial tracking app solving the tension between individual budgets and collective family spending.
-• Tech Stack: Flutter, Dart, Riverpod 2.0, GoRouter, Hive, Supabase Realtime Backend
+• Concept: A modern dual-space financial tracking app solving personal budgets and shared family spending.
+• Tech Stack: Kotlin, Jetpack Compose, Supabase, Gemini AI
 • GitHub: https://github.com/roshzxn/zenith-app
 • Release: https://github.com/roshzxn/zenith-app/releases/tag/v2.0
 • Key Features:
-  - Space Switcher: Instantly toggle between Personal and Family expense buckets
-  - Biometric authentication & real-time sync across devices
-  - Translucent "Anti-Gravity" dark glassmorphism UI
-  - Real-time transaction splitting and budget insights`
+  - Personal & Family Space Sync in real time
+  - Voice AI Entry (Tamil & English) with TTS readout
+  - Receipt scanning, UPI payment flow & smart budgets`
   }
 
   if (
@@ -155,12 +154,12 @@ Arun uses Supabase for:
     query.includes('studyvault') ||
     query.includes('academic')
   ) {
-    return `📚 Study Vault — Academic Resource Hub
+    return `📚 Study Vault — Offline-First Academic Companion
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Concept: Centralized curriculum and resource distribution hub for university students.
-• Tech Stack: React, Node.js, Express, MongoDB, Tailwind CSS
-• Status: Private / Coming Soon
-• Key Features: Semester archives, curated syllabus guides, and collaborative notes.`
+• Concept: An offline-first academic knowledge hub for organizing lecture slides, notes, and study packs across semesters.
+• Tech Stack: Flutter, Dart, SQLite, Supabase, Gemini AI
+• Status: Active Development (Private Repository)
+• Key Features: Offline-first SQLite & outbox sync, QR peer sharing, and Gemini AI study tutor.`
   }
 
   if (
@@ -184,14 +183,13 @@ Arun uses Supabase for:
     return `⚡ RoshZen Cyber Terminal Portfolio (This Website)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 • URL: https://roshzen.in
-• GitHub: https://github.com/roshzxn/portfolio
-• Tech Stack: React 19, Tailwind CSS v4, Motion, Web Audio API, Canvas Shaders
+• GitHub: https://github.com/roshzxn/roshzen.in
+• Tech Stack: React 19, TypeScript, Tailwind CSS v4, Motion, Web Audio API, Supabase
 • Standout Features:
-  - Fully interactive bash-style terminal with 30+ functional commands
-  - Realistic typewriter welcome animation & mechanical keyboard sound synthesis
-  - Built-in Lo-Fi ambient coding radio synth
-  - Retro CRT scanline phosphor display toggle
-  - Interactive minigames (Snake, TicTacToe, Riddles), QR generator, Hacker simulator
+  - Interactive bash-style terminal with 80+ functional commands
+  - Typewriter welcome animation & mechanical keyboard sound synthesis
+  - Built-in Lo-Fi ambient synth & CRT phosphor scanline mode
+  - Playable minigames (Typing, Snake, Pong, TicTacToe, Memory, 2048, Quiz), QR generator & Hacker simulator
   - AI Co-Pilot integrated into command line`
   }
 

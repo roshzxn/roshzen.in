@@ -13,6 +13,11 @@ export type PortfolioDataScope =
 export const ADMIN_TAB_STORAGE_KEY = 'roshzen_admin_tab'
 export const PORTFOLIO_DATA_EVENT = 'portfolio-data-change'
 const LOCAL_OVERRIDE_PREFIX = 'roshzen_local_override_'
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && UUID_RE.test(value)
+}
 
 export function markLocalOverride(scope: PortfolioDataScope): void {
   if (typeof window === 'undefined') return

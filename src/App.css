@@ -319,7 +319,7 @@
   position: relative;
 }
 
-.red-corner::after {
+.red-corner:not(.project-card):not(.certificate-card)::after {
   content: '';
   position: absolute;
   right: 18px;

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { ArrowUpRight, GitBranch, LockKeyhole, Search, Sparkles } from 'lucide-react'
 import Reveal from './Reveal'
 import SectionHeader from './SectionHeader'
+import { sanitizeSafeUrl } from '../utils/urlUtils'
 import type { Project } from '../types/portfolio'
 
 interface ProjectActionProps {
@@ -11,7 +12,8 @@ interface ProjectActionProps {
 }
 
 function ProjectAction({ href, children, icon: Icon }: ProjectActionProps) {
-  if (!href) {
+  const safeHref = href ? sanitizeSafeUrl(href, { allowRelative: true }) : null
+  if (!safeHref) {
     return (
       <span
         className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-red-500/15 bg-black/20 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-500 select-none"
@@ -25,7 +27,7 @@ function ProjectAction({ href, children, icon: Icon }: ProjectActionProps) {
 
   return (
     <a
-      href={href}
+      href={safeHref}
       target="_blank"
       rel="noreferrer"
       className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs sm:text-sm font-semibold text-red-100 transition duration-200 hover:-translate-y-0.5 hover:bg-red-500 hover:text-white hover:shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.35)]"

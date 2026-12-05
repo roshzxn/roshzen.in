@@ -4,6 +4,7 @@ import {
   clearLocalOverride,
   emitPortfolioDataChange,
   hasLocalOverride,
+  isUuid,
   markLocalOverride,
 } from '../../utils/portfolioEvents'
 
@@ -37,23 +38,20 @@ function setStoredCustomProjectsEnabled(enabled, dispatch = true) {
 }
 
 export async function fetchCustomProjectsEnabled() {
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('custom_projects_enabled')
-          .eq('id', userData.user.id)
-          .maybeSingle()
-        if (!error && data && typeof data.custom_projects_enabled === 'boolean') {
-          setStoredCustomProjectsEnabled(data.custom_projects_enabled, false)
-          return data.custom_projects_enabled
-        }
+  if (!hasLocalOverride('projects') && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('custom_projects_enabled')
+        .limit(1)
+        .maybeSingle()
+      if (!error && data && typeof data.custom_projects_enabled === 'boolean') {
+        setStoredCustomProjectsEnabled(data.custom_projects_enabled, false)
+        return data.custom_projects_enabled
       }
+    } catch {
+      // fallback
     }
-  } catch {
-    // fallback
   }
   return getStoredCustomProjectsEnabled()
 }
@@ -66,13 +64,20 @@ export async function setCustomProjectsEnabled(enabled) {
     if (supabase) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
-        await supabase
+        const { data: currentProfile } = await supabase
           .from('profiles')
-          .update({
-            custom_projects_enabled: boolVal,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', userData.user.id)
+          .select('id')
+          .limit(1)
+          .maybeSingle()
+        if (currentProfile?.id) {
+          await supabase
+            .from('profiles')
+            .update({
+              custom_projects_enabled: boolVal,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', currentProfile.id)
+        }
       }
     }
   } catch {
@@ -270,11 +275,29 @@ export async function updateProject(id, updates) {
         if (updates.is_custom !== undefined) dbPayload.is_custom = Boolean(updates.is_custom)
         if (updates.position !== undefined) dbPayload.position = updates.position
 
-        const { data, error } = await supabase
-          .from('projects')
-          .update(dbPayload)
-          .eq('id', id)
-          .select()
+        const { data, error } = isUuid(id)
+          ? await supabase
+              .from('projects')
+              .update(dbPayload)
+              .eq('id', id)
+              .select()
+          : await supabase
+              .from('projects')
+              .insert([
+                {
+                  user_id: userData.user.id,
+                  title: merged.title,
+                  idea: merged.idea,
+                  stack: merged.stack,
+                  features: merged.features,
+                  github: merged.github,
+                  live: merged.live,
+                  is_active: merged.is_active,
+                  is_custom: merged.is_custom,
+                  position: merged.position,
+                },
+              ])
+              .select()
 
         if (!error && data?.[0]) {
           const saved = normalizeProject(data[0])
@@ -299,7 +322,7 @@ export async function updateProject(id, updates) {
 export async function deleteProject(id) {
   let remoteDeleted = false
   try {
-    if (supabase) {
+    if (supabase && isUuid(id)) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
         const { error } = await supabase.from('projects').delete().eq('id', id)
@@ -330,9 +353,10 @@ export async function reorderProjects(orderedProjects) {
   try {
     if (supabase) {
       const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
+      const remoteProjects = normalized.filter((p) => isUuid(p.id))
+      if (userData?.user?.id && remoteProjects.length === normalized.length && remoteProjects.length > 0) {
         const results = await Promise.all(
-          normalized.map((p) =>
+          remoteProjects.map((p) =>
             supabase
               .from('projects')
               .update({ position: p.position, updated_at: new Date().toISOString() })

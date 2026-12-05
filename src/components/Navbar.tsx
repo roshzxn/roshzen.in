@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { navLinks, socialLinks } from '../data/portfolio'
 import StaggeredMenu from './StaggeredMenu'
 import { THEME_PALETTES, getStoredTheme } from '../utils/portfolioTheme'
@@ -17,9 +17,10 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
     return THEME_PALETTES[current] || THEME_PALETTES.default
   })
 
-  const visibleNavLinks = hasCertificates
-    ? navLinks
-    : navLinks.filter((link) => link.href !== '#certificates')
+  const visibleNavLinks = useMemo(
+    () => (hasCertificates ? navLinks : navLinks.filter((link) => link.href !== '#certificates')),
+    [hasCertificates]
+  )
 
   useEffect(() => {
     const handleThemeChange = (e: Event) => {

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, ExternalLink, GitBranch, Globe2, Mail, MessageSquare, Pause, Play, QrCode, Radio, Send, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Check, CirclePlay, Copy, ExternalLink, GitBranch, Globe2, Mail, Pause, Play, QrCode, Radio, Send, Sparkles } from 'lucide-react'
 import { soundFX } from './sound'
 import { generateKnowledgeResponse } from '../../utils/aiKnowledgeEngine.js'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
 
 // 1. LIVE CLOCK
 export function LiveClock() {
@@ -40,14 +41,10 @@ export function Stopwatch({ action, onReturnToPrompt }) {
   }, [action])
 
   useEffect(() => {
-    let interval = null
-    if (isActive) {
-      interval = setInterval(() => {
-        setSeconds((prev) => prev + 1)
-      }, 1000)
-    } else {
-      clearInterval(interval)
-    }
+    if (!isActive) return undefined
+    const interval = setInterval(() => {
+      setSeconds((prev) => prev + 1)
+    }, 1000)
     return () => clearInterval(interval)
   }, [isActive])
 
@@ -134,17 +131,26 @@ export function FakeHacker({ target = 'NASA' }) {
 
 // 4. REAL QR GENERATOR
 export function QrCodeGenerator({ text, url }) {
-  const targetUrl = url || 'https://github.com/roshzxn'
-  const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(targetUrl)}&color=000000&bgcolor=ffffff`
-  const fallbackQrUrl = `https://chart.googleapis.com/chart?cht=qr&chs=250x250&chl=${encodeURIComponent(targetUrl)}`
+  const targetUrl = sanitizeSafeUrl(url) || 'https://github.com/roshzxn'
+  const primaryQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(targetUrl)}&color=000000&bgcolor=ffffff`
+  const fallbackQrUrl = `https://quickchart.io/qr?size=250&text=${encodeURIComponent(targetUrl)}`
 
-  const [imgSrc, setImgSrc] = useState(qrApiUrl)
+  const [imgSrc, setImgSrc] = useState(primaryQrUrl)
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    setImgSrc(qrApiUrl)
+    setImgSrc(primaryQrUrl)
     setLoading(true)
-  }, [targetUrl])
+    setFailed(false)
+  }, [primaryQrUrl])
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(targetUrl)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
     <div className="my-3 inline-flex flex-col items-center rounded-2xl border border-red-500/30 bg-black/90 p-4 text-center font-mono shadow-xl transition-all hover:border-red-500/60">
@@ -152,26 +158,42 @@ export function QrCodeGenerator({ text, url }) {
         <QrCode size={14} className="text-red-400" />
         <span>SCANNABLE QR CODE: {(text || 'LINK').toUpperCase()}</span>
       </div>
-      
+
       <div className="relative bg-white p-3 rounded-xl shadow-lg border border-slate-200 group min-w-[160px] min-h-[160px] flex items-center justify-center">
-        {loading && (
+        {loading && !failed && (
           <div className="absolute inset-0 flex items-center justify-center bg-white rounded-xl text-xs text-slate-500 font-sans">
             Generating QR...
           </div>
         )}
-        <img
-          src={imgSrc}
-          alt={`Original QR Code for ${text || 'link'}`}
-          className="w-40 h-40 object-contain rounded transition-transform group-hover:scale-105"
-          onLoad={() => setLoading(false)}
-          onError={() => {
-            if (imgSrc !== fallbackQrUrl) {
-              setImgSrc(fallbackQrUrl)
-            } else {
-              setLoading(false)
-            }
-          }}
-        />
+        {failed ? (
+          <div className="flex flex-col items-center justify-center gap-2 text-slate-700 p-2">
+            <QrCode size={28} className="text-slate-400" />
+            <span className="text-[11px] font-sans">QR image offline</span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-[10px] text-white cursor-pointer"
+            >
+              {copied ? <Check size={11} /> : <Copy size={11} />}
+              <span>{copied ? 'Copied' : 'Copy Link'}</span>
+            </button>
+          </div>
+        ) : (
+          <img
+            src={imgSrc}
+            alt={`QR Code for ${text || 'link'}`}
+            className="w-40 h-40 object-contain rounded transition-transform group-hover:scale-105"
+            onLoad={() => setLoading(false)}
+            onError={() => {
+              if (imgSrc !== fallbackQrUrl) {
+                setImgSrc(fallbackQrUrl)
+              } else {
+                setLoading(false)
+                setFailed(true)
+              }
+            }}
+          />
+        )}
       </div>
 
       <div className="mt-2.5 text-[11px] text-slate-400 max-w-[220px]">
@@ -248,14 +270,14 @@ export function InteractiveContactCard({ onReturnToPrompt }) {
         </a>
 
         <a
-          href="https://wa.me/919999999999"
+          href="https://www.youtube.com/@roshzxn"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 text-xs text-slate-200 hover:border-green-500/50 hover:bg-green-500/10 hover:text-white transition-all"
+          className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5 text-xs text-slate-200 hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-white transition-all"
         >
           <span className="flex items-center gap-2">
-            <MessageSquare size={15} className="text-green-400" />
-            <span>WhatsApp Direct</span>
+            <CirclePlay size={15} className="text-rose-400" />
+            <span>YouTube Channel</span>
           </span>
           <ArrowUpRight size={14} className="text-slate-400" />
         </a>
@@ -274,7 +296,7 @@ export function AiChatBox({ question, onReturnToPrompt }) {
   const [customInput, setCustomInput] = useState('')
 
   const SUGGESTED_CHIPS = [
-    '🚀 What are Arun\'s top projects?',
+    "🚀 What are Arun's top projects?",
     '⚡ What is his tech stack & experience?',
     '💼 Is Arun open to full-time or freelance hire?',
     '🧠 Tell me about his Love Vault & Zenith apps',
@@ -285,14 +307,17 @@ export function AiChatBox({ question, onReturnToPrompt }) {
     const cleaned = msg.trim()
     setCurrentQuery(cleaned)
     setLoading(true)
-    soundFX.key?.()
+    soundFX.playTyping()
 
     let answered = false
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001'
     const isLocalhostApi = apiUrl.includes('localhost') || apiUrl.includes('127.0.0.1')
-    const isRemoteClient = typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
+    const isRemoteClient =
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
 
-    // If client is in production (e.g. roshzen.in) and apiUrl is localhost, don't stall waiting for dead localhost
+    // If client is in production and apiUrl is localhost, don't stall waiting for dead localhost
     if (!isRemoteClient || !isLocalhostApi) {
       try {
         const controller = new AbortController()
@@ -320,14 +345,13 @@ export function AiChatBox({ question, onReturnToPrompt }) {
     }
 
     if (!answered) {
-      // Instant intelligent portfolio engine response
       const fallbackResponse = generateKnowledgeResponse(cleaned)
       setResponse(fallbackResponse)
       setProvider('Portfolio Intelligence')
     }
 
     setLoading(false)
-    soundFX.enter?.()
+    soundFX.playEnter()
   }
 
   useEffect(() => {
@@ -593,11 +617,11 @@ export function GitHubCard() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3 text-xs">
         <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center">
           <div className="text-slate-400 text-[10px] uppercase">Core Tech</div>
-          <div className="text-white font-bold mt-0.5">React / Tailwind</div>
+          <div className="text-white font-bold mt-0.5">React / TypeScript</div>
         </div>
         <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center">
           <div className="text-slate-400 text-[10px] uppercase">Mobile</div>
-          <div className="text-white font-bold mt-0.5">Flutter & Dart</div>
+          <div className="text-white font-bold mt-0.5">Kotlin / Flutter</div>
         </div>
         <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center">
           <div className="text-slate-400 text-[10px] uppercase">Backend / DB</div>
@@ -611,7 +635,20 @@ export function GitHubCard() {
 
       <div className="text-[11px] text-slate-400 flex items-center gap-2 pt-1">
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-        <span>Featured projects: <a href="https://github.com/roshzxn/roshzen.in" target="_blank" rel="noreferrer" className="text-slate-300 underline hover:text-white">roshzen.in</a>, <code className="text-slate-300">finance-app</code>, <code className="text-slate-300">ai-agents</code></span>
+        <span>
+          Featured projects:{' '}
+          <a href="https://github.com/roshzxn/roshzen.in" target="_blank" rel="noreferrer" className="text-slate-300 underline hover:text-white">
+            roshzen.in
+          </a>
+          ,{' '}
+          <a href="https://github.com/roshzxn/zenith-app" target="_blank" rel="noreferrer" className="text-slate-300 underline hover:text-white">
+            zenith-app
+          </a>
+          ,{' '}
+          <a href="https://github.com/roshzxn/antigravity-multi-account" target="_blank" rel="noreferrer" className="text-slate-300 underline hover:text-white">
+            antigravity-multi-account
+          </a>
+        </span>
       </div>
     </div>
   )

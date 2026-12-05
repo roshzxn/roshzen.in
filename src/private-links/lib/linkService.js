@@ -10,6 +10,7 @@ import {
   clearLocalOverride,
   emitPortfolioDataChange,
   hasLocalOverride,
+  isUuid,
   markLocalOverride,
 } from '../../utils/portfolioEvents'
 
@@ -119,11 +120,28 @@ export async function updateLink(id, updates) {
         if (updates.is_active !== undefined) payload.is_active = updates.is_active
         if (updates.color !== undefined) payload.color = updates.color
 
-        const { data, error } = await supabase
-          .from('links')
-          .update(payload)
-          .eq('id', id)
-          .select()
+        const { data, error } = isUuid(id)
+          ? await supabase
+              .from('links')
+              .update(payload)
+              .eq('id', id)
+              .select()
+          : await supabase
+              .from('links')
+              .insert([
+                {
+                  user_id: userData.user.id,
+                  title: merged.title,
+                  description: merged.description,
+                  url: merged.url,
+                  icon: merged.iconName,
+                  platform: merged.platform,
+                  position: merged.position,
+                  is_active: merged.is_active,
+                  color: merged.color,
+                },
+              ])
+              .select()
 
         if (!error && data?.[0]) {
           const saved = normalizeLink(data[0])
@@ -146,7 +164,7 @@ export async function updateLink(id, updates) {
 export async function deleteLink(id) {
   let remoteDeleted = false
   try {
-    if (supabase) {
+    if (supabase && isUuid(id)) {
       const { data: userData } = await supabase.auth.getUser()
       if (userData?.user?.id) {
         const { error } = await supabase.from('links').delete().eq('id', id)
@@ -175,9 +193,10 @@ export async function reorderLinks(orderedLinks) {
   try {
     if (supabase) {
       const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
+      const remoteLinks = normalized.filter((l) => isUuid(l.id))
+      if (userData?.user?.id && remoteLinks.length === normalized.length && remoteLinks.length > 0) {
         const results = await Promise.all(
-          normalized.map((l) =>
+          remoteLinks.map((l) =>
             supabase
               .from('links')
               .update({ position: l.position, updated_at: new Date().toISOString() })

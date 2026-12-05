@@ -1,22 +1,49 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 
+const PRELOADER_SEEN_KEY = 'roshzen_preloader_seen'
+
+function shouldShowPreloader() {
+  if (typeof window === 'undefined') return false
+  try {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
+    if (sessionStorage.getItem(PRELOADER_SEEN_KEY) === '1') return false
+  } catch {
+    return false
+  }
+  return true
+}
+
+function markPreloaderSeen() {
+  try {
+    sessionStorage.setItem(PRELOADER_SEEN_KEY, '1')
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function Preloader() {
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(shouldShowPreloader)
   const [count, setCount] = useState(0)
 
-  useEffect(() => {
-    // End preloader slightly after hitting 100
-    const timer = setTimeout(() => setLoading(false), 3800)
-    return () => clearTimeout(timer)
-  }, [])
+  const handleDismiss = () => {
+    markPreloaderSeen()
+    setLoading(false)
+  }
 
   useEffect(() => {
-    if (count >= 100) return
-    const easeOut = count < 40 ? 15 : count < 75 ? 25 : count < 95 ? 40 : 80
-    const timeout = setTimeout(() => setCount(c => Math.min(c + 1, 100)), easeOut)
+    if (!loading) return
+    markPreloaderSeen()
+    const timer = setTimeout(() => setLoading(false), 1450)
+    return () => clearTimeout(timer)
+  }, [loading])
+
+  useEffect(() => {
+    if (!loading || count >= 100) return
+    const easeOut = count < 50 ? 12 : count < 85 ? 16 : 24
+    const timeout = setTimeout(() => setCount((c) => Math.min(c + 4, 100)), easeOut)
     return () => clearTimeout(timeout)
-  }, [count])
+  }, [loading, count])
 
   return (
     <AnimatePresence>
@@ -26,9 +53,9 @@ function Preloader() {
           initial={{ opacity: 1 }}
           exit={{ 
             opacity: 0,
-            scale: 1.15,
-            filter: "blur(10px)",
-            transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1] } 
+            scale: 1.06,
+            filter: "blur(8px)",
+            transition: { duration: 0.45, ease: [0.76, 0, 0.24, 1] } 
           }}
           className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#030303] overflow-hidden"
         >
@@ -145,6 +172,14 @@ function Preloader() {
                 animate={{ opacity: count > 5 && count < 100 ? 1 : 0 }}
               />
             </div>
+
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className="mt-6 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/10 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-white transition cursor-pointer"
+            >
+              Skip Intro →
+            </button>
             
           </div>
         </motion.div>

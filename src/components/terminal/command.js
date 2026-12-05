@@ -2,6 +2,7 @@ import { projects, socialLinks } from '../../data/portfolio'
 import { defaultCertificates } from '../../data/certificates'
 import { fetchProjects, fetchCustomProjectsEnabled } from '../../private-links/lib/projectService'
 import { fetchCertificates } from '../../private-links/lib/certificateService'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import {
   executeAdminOrGodmodeCommand,
   getAdminSuggestions,
@@ -105,10 +106,75 @@ const commandList = [
 
 const makeOutput = (type, lines) => ({ type, lines: Array.isArray(lines) ? lines : [lines] })
 
-const openInNewTab = (url) => {
-  if (typeof window !== 'undefined') {
-    window.open(url, '_blank', 'noopener,noreferrer')
+let cachedEvaluateMath = null
+
+async function loadMathEvaluator() {
+  if (!cachedEvaluateMath) {
+    const mod = await import('mathjs/number')
+    cachedEvaluateMath = mod.evaluate
   }
+  return cachedEvaluateMath
+}
+
+function evaluateBasicFallback(expr) {
+  let pos = 0
+  const skipWs = () => { while (pos < expr.length && /\s/.test(expr[pos])) pos += 1 }
+  const parseExpr = () => {
+    let left = parseTerm()
+    skipWs()
+    while (expr[pos] === '+' || expr[pos] === '-') {
+      const op = expr[pos++]
+      const right = parseTerm()
+      left = op === '+' ? left + right : left - right
+      skipWs()
+    }
+    return left
+  }
+  const parseTerm = () => {
+    let left = parseFactor()
+    skipWs()
+    while (expr[pos] === '*' || expr[pos] === '/' || expr[pos] === '%') {
+      const op = expr[pos++]
+      const right = parseFactor()
+      left = op === '*' ? left * right : op === '/' ? left / right : left % right
+      skipWs()
+    }
+    return left
+  }
+  const parseFactor = () => {
+    skipWs()
+    if (expr[pos] === '-' || expr[pos] === '+') {
+      const sign = expr[pos++] === '-' ? -1 : 1
+      return sign * parseFactor()
+    }
+    if (expr[pos] === '(') {
+      pos += 1
+      const val = parseExpr()
+      skipWs()
+      if (expr[pos] !== ')') throw new Error('Unbalanced parenthesis')
+      pos += 1
+      return val
+    }
+    const match = expr.slice(pos).match(/^(?:\d+(?:\.\d+)?|\.\d+)/)
+    if (!match) throw new Error('Unexpected token')
+    pos += match[0].length
+    return parseFloat(match[0])
+  }
+  const result = parseExpr()
+  skipWs()
+  if (pos !== expr.length) throw new Error('Trailing input')
+  return result
+}
+
+const escapeRegExp = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const openInNewTab = (url) => {
+  const safeUrl = sanitizeSafeUrl(url, { allowRelative: true })
+  if (!safeUrl) return false
+  if (typeof window !== 'undefined') {
+    window.open(safeUrl, '_blank', 'noopener,noreferrer')
+  }
+  return true
 }
 
 const downloadFile = (filename, content, mime = 'text/plain') => {
@@ -235,6 +301,10 @@ export const executeCommandAsync = async (rawCommand, context = {}) => {
   const tokens = tokenizeCommand(input)
   const baseCmd = (tokens[0] || '').toLowerCase()
 
+  if (['calc', 'eval', 'runall', 'demo', 'testall', 'batch', 'suite', 'run-all'].includes(baseCmd)) {
+    await loadMathEvaluator()
+  }
+
   // Live dynamic `projects` / `portfolio`
   if (baseCmd === 'projects' || baseCmd === 'portfolio') {
     const [allProjects, customEnabled] = await Promise.all([
@@ -260,12 +330,18 @@ export const executeCommandAsync = async (rawCommand, context = {}) => {
 
   // Live dynamic `project <ref>`
   if (baseCmd === 'project' && tokens.length > 1) {
-    const allProjects = await fetchProjects()
+    const [allProjects, customEnabled] = await Promise.all([
+      fetchProjects(),
+      fetchCustomProjectsEnabled(),
+    ])
+    const visible = (allProjects || []).filter(
+      (p) => p.is_active !== false && (customEnabled || !p.is_custom)
+    )
     const target = tokens.slice(1).join(' ').toLowerCase()
     const idx = parseInt(target, 10)
-    const found = !isNaN(idx) && idx >= 1 && idx <= allProjects.length
-      ? allProjects[idx - 1]
-      : allProjects.find((p) => p.title.toLowerCase().includes(target))
+    const found = !isNaN(idx) && idx >= 1 && idx <= visible.length
+      ? visible[idx - 1]
+      : visible.find((p) => p.title.toLowerCase().includes(target))
     if (context.playSound) context.playSound('enter')
     if (!found) return { outputs: [makeOutput('error', `Project "${target}" not found.`)] }
     return {
@@ -437,31 +513,30 @@ export const executeCommand = (rawCommand, context = {}) => {
 
     // Format and open ANY general URL typed in terminal
     let formattedUrl = rawTarget
-    if (!/^https?:\/\//i.test(formattedUrl)) {
+    if (!/^https?:\/\//i.test(formattedUrl) && !formattedUrl.startsWith('/')) {
       formattedUrl = 'https://' + formattedUrl
     }
 
-    try {
-      openInNewTab(formattedUrl)
-      return [
-        makeOutput('success', `⚡ Launching URL: ${formattedUrl}`),
-        makeOutput('output', `Opened in a new browser tab.`),
-      ]
-    } catch {
-      return [makeOutput('error', `Failed to open URL "${rawTarget}".`)]
+    const opened = openInNewTab(formattedUrl)
+    if (!opened) {
+      return [makeOutput('error', `Blocked unsafe or invalid URL "${rawTarget}". Only http/https links are allowed.`)]
     }
+    return [
+      makeOutput('success', `⚡ Launching URL: ${formattedUrl}`),
+      makeOutput('output', `Opened in a new browser tab.`),
+    ]
   }
 
   // ZENITH PROJECT COMMAND
   if (command === 'zenith') {
     return [
-      makeOutput('header', '📱 ZENITH - Dual-Space Personal Finance App Architecture'),
+      makeOutput('header', '📱 ZENITH - Dual-Space Personal & Family Finance App'),
       makeOutput('output', [
         '----------------------------------------------------------------------',
-        'Overview      : Zenith solves single vs shared family expense tracking.',
-        'Architecture  : Financial Space Switcher (Private vs Family Space).',
-        'Tech Stack    : Flutter, Dart, Riverpod 2.0, GoRouter, Hive, Supabase.',
-        'Key Features  : Biometric Auth, Realtime Sync, Translucent Anti-Gravity UI.',
+        'Overview      : Smart personal & shared family finance app with dual-space tracking.',
+        'Architecture  : Financial Space Switcher with real-time Supabase sync & AI voice entry.',
+        'Tech Stack    : Kotlin, Jetpack Compose, Supabase, Gemini AI.',
+        'Key Features  : Personal & Family Space Sync, Voice AI Entry (Tamil/English), Receipt Scanning, UPI Flow.',
         'GitHub        : https://github.com/roshzxn/zenith-app',
         'App Release   : https://github.com/roshzxn/zenith-app/releases/tag/v2.0',
         'Status        : v2.0 Release Available on GitHub.',
@@ -473,13 +548,13 @@ export const executeCommand = (rawCommand, context = {}) => {
   // STUDY VAULT PROJECT COMMAND
   if (command === 'studyvault') {
     return [
-      makeOutput('header', '📚 STUDY VAULT - Collaborative Academic Repository'),
+      makeOutput('header', '📚 STUDY VAULT - Offline-First Academic Knowledge Hub'),
       makeOutput('output', [
         '----------------------------------------------------------------------',
-        'Overview      : Academic resource distribution platform for CS students.',
-        'Tech Stack    : React, Node.js, Express, MongoDB, Tailwind CSS.',
-        'Key Features  : Curated syllabus tracking, semester archives, peer sharing.',
-        'Status        : Private / Coming Soon.',
+        'Overview      : Offline-first academic companion & knowledge hub for organizing slides, notes, and study packs.',
+        'Tech Stack    : Flutter, Dart, SQLite, Supabase, Gemini AI.',
+        'Key Features  : Offline-first SQLite & Outbox Sync, QR Peer Sharing, Gemini AI Study Tutor.',
+        'Status        : Active Development (Private Repository).',
         '----------------------------------------------------------------------',
       ]),
     ]
@@ -533,13 +608,16 @@ export const executeCommand = (rawCommand, context = {}) => {
 
   // HIRE / FREELANCE COMMAND
   if (command === 'hire' || command === 'freelance') {
+    if (!context.suppressScroll) scrollToSection('contact')
     return [
       makeOutput('header', '🤝 HIRE ARUN ROSHAN / COLLABORATIONS'),
       makeOutput('output', [
         '----------------------------------------------------------------------',
-        'Status        : Available for Freelance & Frontend Developer Roles',
+        'Status        : 🟢 Available for Freelance & Frontend Developer Roles',
         'Specialization: Custom React Web Apps, LinkHubs, UI Engineering',
         'Direct Email  : arunroshan1003@gmail.com',
+        'GitHub        : https://github.com/roshzxn',
+        'LinkedIn      : https://www.linkedin.com/in/arun-roshan-gj/',
         'Location      : India (Remote Available Worldwide)',
         '----------------------------------------------------------------------',
       ]),
@@ -714,7 +792,7 @@ export const executeCommand = (rawCommand, context = {}) => {
         '👁 Today\'s Visitors : 142 Unique Visitors',
         '📈 Total Visitors   : 5,280 Visits',
         '🌍 Top Countries    : India (68%), US (18%), UK (8%), Germany (6%)',
-        '🔥 Most Viewed Page : #projects (ZenSave & Terminal)',
+        '🔥 Most Viewed Page : #projects (Zenith & Terminal)',
       ]),
     ]
   }
@@ -778,9 +856,9 @@ export const executeCommand = (rawCommand, context = {}) => {
         '         - Built projects in Python, HTML5, CSS3, JavaScript.',
         '         - Started CS Engineering coursework & team projects.',
         '',
-        '📅 2026: React, Modern Portfolio & Flutter Apps',
-        '         - Architected RoshZen Terminal Portfolio & ZenSave.',
-        '         - Built mobile cross-platform apps with Flutter.',
+        '📅 2026: React, Modern Portfolio & Mobile Apps',
+        '         - Architected RoshZen Terminal Portfolio & Zenith Finance App.',
+        '         - Built mobile cross-platform & AI-assisted apps with Flutter & Kotlin.',
       ]),
     ]
   }
@@ -839,7 +917,7 @@ export const executeCommand = (rawCommand, context = {}) => {
   }
 
   // 15. LO-FI CODING MUSIC PLAYER (Ambient Synthesizer)
-  if (command === 'music' || command === 'lofi' || command === 'radio' || command === 'beats') {
+  if (command === 'music' || command === 'lofi' || command === 'radio' || command === 'beats' || command === 'playlist') {
     const action = (args[0] || 'play').toLowerCase()
     return [makeOutput('component', [`lofi:${action}`])]
   }
@@ -1216,7 +1294,9 @@ export const executeCommand = (rawCommand, context = {}) => {
       const rest = args.slice(2).join(' ') || 'HELLO WORLD FROM LINUX'
       return [makeOutput('output', rest.toLowerCase())]
     }
-    return [makeOutput('output', (args.slice(2).join(' ') || fromSet).replace(new RegExp(fromSet, 'g'), toSet))]
+    const text = args.slice(2).join(' ') || fromSet
+    if (!fromSet) return [makeOutput('output', text)]
+    return [makeOutput('output', text.replace(new RegExp(escapeRegExp(fromSet), 'g'), toSet))]
   }
 
   if (command === 'tee') {
@@ -1347,11 +1427,16 @@ export const executeCommand = (rawCommand, context = {}) => {
     if (!match) return [makeOutput('error', 'Invalid sed expression syntax. Example: sed s/foo/bar/g file.txt')]
     const [, findStr, replaceStr, flags] = match
     if (!fileArg) return [makeOutput('error', 'Usage: sed s/find/replace/g <filename>')]
+    if (findStr.length > 100) return [makeOutput('error', 'Search pattern exceeds maximum length (100 chars).')]
     const res = vfs.cat(fileArg)
     if (!res.success) return [makeOutput('error', res.error)]
-    const regex = new RegExp(findStr, flags.includes('g') ? 'g' : '')
-    const modified = res.content.replace(regex, replaceStr)
-    return [makeOutput('output', modified.split('\n'))]
+    try {
+      const regex = new RegExp(escapeRegExp(findStr), flags.includes('g') ? 'g' : '')
+      const modified = res.content.replace(regex, replaceStr)
+      return [makeOutput('output', modified.split('\n'))]
+    } catch {
+      return [makeOutput('error', `Invalid sed pattern: "${findStr}"`)]
+    }
   }
 
   if (command === 'awk') {
@@ -1369,7 +1454,7 @@ export const executeCommand = (rawCommand, context = {}) => {
     return [makeOutput('output', lines)]
   }
 
-  if (['top', 'ps', 'kill', 'ping', 'curl', 'wget', 'history', 'env', 'hostname', 'uname', 'ifconfig', 'ip', 'disk', 'memory'].includes(command)) {
+  if (['top', 'ps', 'kill', 'curl', 'wget', 'history', 'env', 'hostname', 'uname', 'ifconfig', 'ip', 'disk', 'memory'].includes(command)) {
     if (command === 'top' || command === 'ps') {
       return [
         makeOutput('output', [
@@ -1418,9 +1503,6 @@ export const executeCommand = (rawCommand, context = {}) => {
           `<!DOCTYPE html><html><head><title>RoshZen Portfolio</title></head><body><h1>Welcome to RoshZen</h1></body></html>`,
         ]),
       ]
-    }
-    if (command === 'ping') {
-      return [makeOutput('output', 'PING google.com (142.250.190.46): 56 data bytes\n64 bytes from 142.250.190.46: icmp_seq=0 ttl=118 time=14.2 ms')]
     }
     if (command === 'history') {
       return [makeOutput('list', (context.history || []).map((cmd, i) => `${i + 1}  ${cmd}`))]
@@ -1473,7 +1555,6 @@ export const executeCommand = (rawCommand, context = {}) => {
           '• qr instagram / qr ig         → Instagram Profile (instagram.com/rosh.zxn)',
           '• qr youtube   / qr yt         → YouTube Channel (youtube.com/@roshzxn)',
           '• qr email     / qr mail       → Email Contact (arunroshan1003@gmail.com)',
-          '• qr whatsapp  / qr wa         → WhatsApp Contact (+91 9999999999)',
           '• qr resume    / qr cv         → Download Resume PDF',
           '• qr <custom_url>             → Any Custom Link (e.g. qr https://x.com/roshzxn)',
           '-------------------------------------------------------',
@@ -1504,13 +1585,16 @@ export const executeCommand = (rawCommand, context = {}) => {
       url = 'mailto:arunroshan1003@gmail.com'
       label = 'Email Contact'
     } else if (target === 'whatsapp' || target === 'wa') {
-      url = 'https://wa.me/919999999999'
-      label = 'WhatsApp Contact'
+      return [makeOutput('warning', 'Direct WhatsApp QR is disabled for privacy. Try "qr email" or "contact".')]
     } else if (target === 'resume' || target === 'cv') {
       url = 'https://roshzen.in/AR-resume.pdf'
       label = 'Resume PDF'
-    } else if (rawTarget.startsWith('http://') || rawTarget.startsWith('https://')) {
-      url = rawTarget
+    } else if (/^https?:\/\//i.test(rawTarget)) {
+      const safeCustom = sanitizeSafeUrl(rawTarget)
+      if (!safeCustom) {
+        return [makeOutput('error', `Invalid URL for QR code: "${rawTarget}"`)]
+      }
+      url = safeCustom
       label = 'Custom Link'
     } else {
       url = 'https://roshzen.in'
@@ -1567,7 +1651,26 @@ export const executeCommand = (rawCommand, context = {}) => {
         makeOutput('output', [
           '📝 BLOG: Mastering React 19 & Server Components in 2026',
           '-------------------------------------------------------',
-          'React 19 introduces seamless async transitions, compiler optimizations, and cleaner state management without boilerplate boilerplate hooks.',
+          'React 19 introduces seamless async transitions, compiler optimizations, and cleaner state management without boilerplate hooks.',
+          'Tip: Pair lazy route splitting with memoized observers so interactive terminals and animation layers stay at 60 FPS.',
+        ]),
+      ]
+    }
+    if (topic === 'flutter') {
+      return [
+        makeOutput('output', [
+          '📱 BLOG: Offline-First Mobile Apps with Flutter & Outbox Sync',
+          '-------------------------------------------------------',
+          'Reliable student & utility apps never assume an uninterrupted connection. Keep SQLite as your local source of truth and reconcile mutations through an idempotent Supabase outbox queue.',
+        ]),
+      ]
+    }
+    if (topic === 'ai') {
+      return [
+        makeOutput('output', [
+          '🤖 BLOG: AI Agentic Coding with Antigravity',
+          '-------------------------------------------------------',
+          'Structured tool isolation, bounded AST evaluators, and explicit workspace contracts keep AI-assisted developer workflows fast, verifiable, and safe to automate.',
         ]),
       ]
     }
@@ -1576,7 +1679,7 @@ export const executeCommand = (rawCommand, context = {}) => {
         '📰 ROSHZEN TECHNICAL BLOG POSTS',
         '-------------------------------------------------------',
         '1. blog react   - Mastering React 19 & Server Components',
-        '2. blog flutter - Building Fast Cross-Platform Apps',
+        '2. blog flutter - Offline-First Apps with Flutter & SQLite',
         '3. blog ai      - AI Agentic Coding with Antigravity',
       ]),
     ]
@@ -1588,11 +1691,11 @@ export const executeCommand = (rawCommand, context = {}) => {
       makeOutput('output', [
         '🛠 DEVELOPER MODE METRICS',
         '-------------------------------------------------------',
-        '⚛️ React Version   : 19.2.7',
-        '⚡ Vite Version    : 8.1.5',
+        '⚛️ React Version   : 19.3.0',
+        '⚡ Vite Version    : 8.3.2',
         '🎨 TailwindCSS     : v4.3.2',
-        '✨ Motion Version  : v12.42.1',
-        '🟢 Node Environment: production / client',
+        '✨ Motion Version  : v12.43.0',
+        `🟢 Mode            : ${import.meta.env?.MODE || 'production'}`,
       ]),
     ]
   }
@@ -1699,19 +1802,24 @@ export const executeCommand = (rawCommand, context = {}) => {
   }
 
   if (command === 'calc' || command === 'eval') {
-    const expr = args.join(' ')
-    if (!expr) return [makeOutput('error', 'Usage: calc <expression> (e.g. calc 15 * 4, calc Math.sqrt(144))')]
+    const expr = args.join(' ').trim()
+    if (!expr) return [makeOutput('error', 'Usage: calc <expression> (e.g. calc 15 * 4, calc sqrt(144))')]
+    if (expr.length > 200) return [makeOutput('error', 'Calculation expression too long (max 200 chars).')]
     try {
-      const sanitized = expr.replace(/[^0-9+\-*/().%\s^sqrtcointlogpabs]/gi, '')
-      const evaluated = Function(`return (${sanitized.replace(/sqrt/g, 'Math.sqrt')})`)()
-      return [makeOutput('success', `Result: ${evaluated}`)]
+      const normalizedExpr = expr.replace(/\bMath\./g, '')
+      const evaluated = cachedEvaluateMath
+        ? cachedEvaluateMath(normalizedExpr)
+        : evaluateBasicFallback(normalizedExpr)
+      if (typeof evaluated === 'function' || evaluated === undefined) {
+        throw new Error('Unsupported result')
+      }
+      if (typeof evaluated === 'number' && !Number.isFinite(evaluated)) {
+        return [makeOutput('error', `Result is not finite: ${evaluated}`)]
+      }
+      return [makeOutput('success', `Result: ${String(evaluated)}`)]
     } catch {
       return [makeOutput('error', `Invalid calculation expression: "${expr}"`)]
     }
-  }
-
-  if (command === 'echo') {
-    return [makeOutput('output', args.join(' ') || '')]
   }
 
   if (command === 'whois') {
@@ -1730,35 +1838,6 @@ export const executeCommand = (rawCommand, context = {}) => {
     ]
   }
 
-  if (command === 'hire' || command === 'freelance') {
-    scrollToSection('contact')
-    return [
-      makeOutput('success', [
-        '🚀 HIRE ARUN ROSHAN',
-        '-------------------------------------------------------',
-        'Status       : 🟢 OPEN FOR OPPORTUNITIES',
-        'Services     : React Web Apps, Mobile UI, Portfolio Design, Frontend Development',
-        'Email        : arunroshan1003@gmail.com',
-        'GitHub       : https://github.com/roshzxn',
-        'LinkedIn     : https://www.linkedin.com/in/arun-roshan-gj/',
-        'Action       : Scrolling to contact section...',
-      ]),
-    ]
-  }
-
-  if (command === 'music' || command === 'playlist') {
-    return [
-      makeOutput('output', [
-        '🎵 ROSHZEN VIBE CODING PLAYLIST',
-        '-------------------------------------------------------',
-        'Current Track : Synthwave / Lo-Fi Beats for Coding 🎧',
-        'Genre         : Cyberpunk Synthwave & Chillhop',
-        'Favorite      : Midnight City - M83',
-        'Status        : 🟢 Playing in high-focus mode',
-      ]),
-    ]
-  }
-
   if (command === 'games' || command === 'play') {
     return [
       makeOutput('output', [
@@ -1768,7 +1847,9 @@ export const executeCommand = (rawCommand, context = {}) => {
         '• snake     - Classic Snake Arcade Game',
         '• pong      - Retro Pong VS AI',
         '• tictactoe - Tic-Tac-Toe Game',
+        '• memory    - Tech Memory Card Match',
         '• 2048      - 2048 Puzzle Game',
+        '• quiz      - Developer Trivia Challenge',
         '• hack      - Hacking Simulation',
         '-------------------------------------------------------',
         'Type any game name to launch it right inside the terminal!',
@@ -1798,7 +1879,7 @@ export const executeCommand = (rawCommand, context = {}) => {
         'Developer    : Arun Roshan (RoshZen)',
         'Core Tech    : React 19, Vite, Tailwind CSS v4, Motion (Framer)',
         'Icons        : Lucide React',
-        'Shaders/3D   : WebGL 2 / OGL Engine',
+        'Visual FX    : HTML5 Canvas 2D & CSS Spotlight Shaders',
         'Special      : Built with passion & clean software architecture.',
       ]),
     ]
@@ -1912,7 +1993,7 @@ export const executeCommand = (rawCommand, context = {}) => {
     suite.forEach((cmdItem, index) => {
       resultOutputs.push(makeOutput('output', `[${index + 1}/${suite.length}] $ ${cmdItem}`))
       if (cmdItem !== 'runall' && cmdItem !== 'demo') {
-        const cmdRes = executeCommand(cmdItem, context)
+        const cmdRes = executeCommand(cmdItem, { ...context, suppressScroll: true })
         cmdRes.forEach((res) => {
           resultOutputs.push(res)
         })
@@ -1963,16 +2044,16 @@ export const executeCommand = (rawCommand, context = {}) => {
       return [makeOutput('success', `${profile.name} - ${profile.role}`)]
 
     case 'about':
-      scrollToSection('about')
+      if (!context.suppressScroll) scrollToSection('about')
       return [makeOutput('output', profile.about)]
 
     case 'skills':
-      scrollToSection('skills')
+      if (!context.suppressScroll) scrollToSection('skills')
       return [makeOutput('list', profile.skills.map((s) => `• ${s.name} (${s.level}) - ${s.years} Yrs Exp`))]
 
     case 'projects':
     case 'portfolio':
-      scrollToSection('projects')
+      if (!context.suppressScroll) scrollToSection('projects')
       return [makeOutput('list', projects.map((p, i) => `${i + 1}. ${p.title} - ${p.idea}`))]
 
     case 'education':
@@ -1982,7 +2063,7 @@ export const executeCommand = (rawCommand, context = {}) => {
       return [makeOutput('output', profile.experience)]
 
     case 'contact':
-      scrollToSection('contact')
+      if (!context.suppressScroll) scrollToSection('contact')
       return [makeOutput('component', 'contact')]
 
     case 'social':
