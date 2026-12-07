@@ -33,7 +33,12 @@ import {
   clearAllSubmissions,
 } from '../../private-links/lib/submissionService'
 import { supabase, isSupabaseConfigured } from '../../private-links/lib/supabaseClient'
-import { clearLocalOverride, emitPortfolioDataChange, setPendingAdminTab } from '../../utils/portfolioEvents'
+import {
+  clearLocalOverride,
+  emitPortfolioDataChange,
+  navigatePortfolioSection,
+  setPendingAdminTab,
+} from '../../utils/portfolioEvents'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 
 const makeOutput = (type, lines) => ({ type, lines: Array.isArray(lines) ? lines : [lines] })
@@ -246,10 +251,12 @@ function navigateSpa(targetHash) {
 }
 
 function scrollSection(id) {
+  navigatePortfolioSection(id)
   if (typeof document === 'undefined') return false
   const el = document.getElementById(id)
-  if (!el) return false
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   return true
 }
 

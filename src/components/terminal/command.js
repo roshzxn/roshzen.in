@@ -2,6 +2,7 @@ import { projects, socialLinks } from '../../data/portfolio'
 import { defaultCertificates } from '../../data/certificates'
 import { fetchProjects, fetchCustomProjectsEnabled } from '../../private-links/lib/projectService'
 import { fetchCertificates } from '../../private-links/lib/certificateService'
+import { navigatePortfolioSection, switchPortfolioEdition } from '../../utils/portfolioEvents'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import {
   executeAdminOrGodmodeCommand,
@@ -101,7 +102,7 @@ const commandList = [
   'sysinfo', 'calc', 'echo', 'whois', 'hire', 'freelance', 'credits', 'thanks', 'motd', 'version',
   'ifconfig', 'ip', 'hostname', 'disk', 'memory', 'runall', 'demo', 'testall', 'batch', 'suite',
   'roshzen-links', 'links', 'open', 'goto', 'visit', 'url', 'zenith', 'studyvault', 'agm', 'techstack', 'socials', 'hire',
-  'quiz', 'trivia', 'challenge', 'crt', 'lofi', 'github'
+  'quiz', 'trivia', 'challenge', 'crt', 'lofi', 'github', 'switch'
 ]
 
 const makeOutput = (type, lines) => ({ type, lines: Array.isArray(lines) ? lines : [lines] })
@@ -191,8 +192,11 @@ const downloadFile = (filename, content, mime = 'text/plain') => {
 }
 
 const scrollToSection = (id) => {
+  navigatePortfolioSection(id)
   if (typeof document !== 'undefined') {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
   }
 }
 
@@ -224,6 +228,12 @@ export const getDynamicSuggestions = (rawInput, isRoot = false) => {
   if (cmd === 'theme' || cmd === 'themes') {
     const matches = themeNames.filter((t) => t.startsWith(argTyped))
     return matches.map((t) => `${cmd} ${t}`)
+  }
+
+  if (cmd === 'switch') {
+    const targets = ['spiderverse', 'main', 'classic', 'toggle', 'status']
+    const matches = targets.filter((t) => t.startsWith(argTyped))
+    return matches.map((t) => `switch ${t}`)
   }
 
   if (cmd === 'skill') {
@@ -937,18 +947,68 @@ export const executeCommand = (rawCommand, context = {}) => {
     return [makeOutput('success', `📺 CRT Retro Monitor Mode [TOGGLED] - Now ${!context.crtMode ? 'ENABLED' : 'DISABLED'}`)]
   }
 
-  // 16. THEME MANAGER (Requirement #19)
+  if (command === 'switch') {
+    const sub = (args[0] || 'toggle').toLowerCase()
+    const currentEdition =
+      typeof document !== 'undefined' && document.documentElement.dataset.uiEdition === 'spiderverse'
+        ? 'spiderverse'
+        : 'classic'
+
+    if (sub === 'status') {
+      return [
+        makeOutput('output', [
+          `Active Portfolio Edition: ${currentEdition.toUpperCase()} (session-only; resets to Classic Main on refresh)`,
+          'Usage: switch [spiderverse|main|toggle|status]',
+        ]),
+      ]
+    }
+
+    if (['spiderverse', 'sv', 'comic', 'multiverse'].includes(sub)) {
+      if (currentEdition === 'spiderverse') {
+        return [makeOutput('output', 'Already in SPIDER-VERSE EDITION. Try "switch main" to return.')]
+      }
+      switchPortfolioEdition('spiderverse')
+      return [makeOutput('success', '🕷️ Opening Dimensional Rift → Switching to SPIDER-VERSE EDITION...')]
+    }
+
+    if (['main', 'classic', 'default', 'reset'].includes(sub)) {
+      if (currentEdition === 'classic') {
+        return [makeOutput('output', 'Already in CLASSIC MAIN PORTFOLIO. Try "switch spiderverse" to jump dimensions.')]
+      }
+      switchPortfolioEdition('classic')
+      return [makeOutput('success', '⚡ Collapsing Rift → Returning to CLASSIC MAIN PORTFOLIO...')]
+    }
+
+    if (sub === 'toggle') {
+      const next = currentEdition === 'spiderverse' ? 'classic' : 'spiderverse'
+      switchPortfolioEdition(next)
+      return [
+        makeOutput(
+          'success',
+          next === 'spiderverse'
+            ? '🕷️ Opening Dimensional Rift → Switching to SPIDER-VERSE EDITION...'
+            : '⚡ Collapsing Rift → Returning to CLASSIC MAIN PORTFOLIO...'
+        ),
+      ]
+    }
+
+    return [makeOutput('warning', 'Usage: switch [spiderverse|main|toggle|status]')]
+  }
+
   // 16. THEME MANAGER (Requirement #19)
   if (command === 'theme' || command === 'themes') {
     let sub = args[0]?.toLowerCase()
     if (sub === 'set') sub = args[1]?.toLowerCase()
+    const isSpiderverseEdition =
+      typeof document !== 'undefined' && document.documentElement.dataset.uiEdition === 'spiderverse'
+    const defaultTheme = isSpiderverseEdition ? 'spiderverse' : 'default'
 
     if (!sub || sub === 'list' || sub === 'show' || sub === 'all') {
       return [
         makeOutput('header', '🎨 TERMINAL & PORTFOLIO THEMES'),
-        makeOutput('output', `Current Active Theme: "${context.themeName || 'spiderverse'}"`),
+        makeOutput('output', `Current Active Theme: "${context.themeName || defaultTheme}"`),
         makeOutput('list', [
-          '  • spiderverse: Earth-1610 Miles Morales (Default: Crimson + Cyan)',
+          '  • spiderverse: Earth-1610 Miles Morales (Crimson + Cyan)',
           '  • gwen       : Earth-65 Spider-Gwen (Hot Pink + Cyan)',
           '  • 2099       : Earth-928 Spider-Man 2099 (Neon Red + Electric Blue)',
           '  • default    : Signature Cyber Red (Classic)',
@@ -966,16 +1026,23 @@ export const executeCommand = (rawCommand, context = {}) => {
           '  • nord       : Nord Arctic Ice Cyan (#88c0d0)',
           '  • synthwave  : Synthwave Neon Magenta (#ff7edb)',
           '  • tokyo      : Tokyo Night Violet / Blue (#7aa2f7)',
-          '  • reset      : Reset to Spider-Verse (Earth-1610) theme',
+          `  • reset      : Reset to ${isSpiderverseEdition ? 'Spider-Verse (Earth-1610)' : 'Classic Red'} theme`,
           '  • random     : Pick a random theme',
         ]),
-        makeOutput('output', 'Usage: theme <name>  (e.g. "theme spiderverse", "theme gwen", "theme 2099", "theme matrix")'),
+        makeOutput('output', 'Usage: theme <name>  (e.g. "theme default", "theme spiderverse", "theme matrix")'),
       ]
     }
 
     if (sub === 'reset') {
-      context.setTheme('spiderverse')
-      return [makeOutput('success', '✨ Reset to Spider-Verse (Earth-1610) portfolio theme!')]
+      context.setTheme(defaultTheme)
+      return [
+        makeOutput(
+          'success',
+          isSpiderverseEdition
+            ? '✨ Reset to Spider-Verse (Earth-1610) portfolio theme!'
+            : '✨ Reset to Classic Red portfolio theme!'
+        ),
+      ]
     }
 
     if (sub === 'random') {

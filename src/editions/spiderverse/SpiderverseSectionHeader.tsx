@@ -1,4 +1,4 @@
-import Reveal from './Reveal'
+import Reveal from '../../components/Reveal'
 
 interface SectionHeaderProps {
   eyebrow: string
@@ -8,10 +8,10 @@ interface SectionHeaderProps {
 
 function SectionHeader({ eyebrow, title, text }: SectionHeaderProps) {
   return (
-    <Reveal className="mx-auto mb-10 max-w-4xl text-center md:mb-14">
+    <Reveal className="mx-auto mb-8 max-w-4xl text-center md:mb-10">
       <div className="comic-badge px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em]">
         <span className="h-2 w-2 rounded-full bg-[#07060d] animate-pulse" />
-        <span>ISSUE // {eyebrow}</span>
+        <span>{eyebrow}</span>
       </div>
       <div className="mx-auto mt-5 mb-5 flex items-center justify-center gap-1.5">
         <span className="h-1 w-10 bg-[#00f0ff] -skew-x-12" />

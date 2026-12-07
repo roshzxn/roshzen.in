@@ -1,139 +1,30 @@
-import { useState } from 'react'
 import { ArrowUpRight, CheckCircle2, Loader2, Send, XCircle } from 'lucide-react'
-import emailjs from '@emailjs/browser'
-import Reveal from './Reveal'
-import SectionHeader from './SectionHeader'
-import { saveSubmission } from '../private-links/lib/submissionService'
-import { resolveApiBaseUrl } from '../utils/urlUtils'
-import type { SocialLink } from '../types/portfolio'
-
-interface FormState {
-  name: string
-  email: string
-  projectType: string
-  message: string
-}
-
-const INITIAL: FormState = {
-  name: '',
-  email: '',
-  projectType: 'Portfolio website',
-  message: '',
-}
+import Reveal from '../../components/Reveal'
+import SectionHeader from './SpiderverseSectionHeader'
+import { useContactForm } from '../../hooks/useContactForm'
+import type { SocialLink } from '../../types/portfolio'
 
 interface ContactProps {
   socialLinks: SocialLink[]
+  preselectedProjectType?: string
 }
 
-function Contact({ socialLinks }: ContactProps) {
-  const [form, setForm] = useState<FormState>(INITIAL)
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [errorMsg, setErrorMsg] = useState('')
-
-  function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const trimmedName = form.name.trim()
-    const trimmedEmail = form.email.trim()
-    const trimmedMessage = form.message.trim()
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      setErrorMsg('Please complete all required fields.')
-      setStatus('error')
-      return
-    }
-    if (!emailRegex.test(trimmedEmail)) {
-      setErrorMsg('Please enter a valid email address.')
-      setStatus('error')
-      return
-    }
-
-    setStatus('loading')
-    setErrorMsg('')
-
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_eo8uktg'
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_mlzrdgm'
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'rhqTqDs_ZjQQv3mBy'
-
-    const { apiUrl, shouldSkip } = resolveApiBaseUrl(import.meta.env.VITE_API_URL)
-
-    const sendToBackend = async () => {
-      if (shouldSkip) return null
-      const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 3500)
-      try {
-        const res = await fetch(`${apiUrl}/api/contact`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: trimmedName,
-            email: trimmedEmail,
-            projectType: form.projectType,
-            message: trimmedMessage,
-          }),
-          signal: controller.signal,
-        })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      } finally {
-        clearTimeout(timeoutId)
-      }
-    }
-
-    const [inboxResult, emailResult, backendResult] = await Promise.allSettled([
-      saveSubmission({
-        name: trimmedName,
-        email: trimmedEmail,
-        projectType: form.projectType,
-        message: trimmedMessage,
-      }),
-      emailjs.send(
-        serviceId,
-        templateId,
-        {
-          from_name: trimmedName,
-          from_email: trimmedEmail,
-          project_type: form.projectType,
-          message: trimmedMessage,
-          to_name: 'Arun',
-        },
-        publicKey
-      ),
-      sendToBackend(),
-    ])
-
-    if (emailResult.status === 'rejected') {
-      console.error('EmailJS Error:', emailResult.reason)
-      const savedSomewhere =
-        inboxResult.status === 'fulfilled' ||
-        (backendResult.status === 'fulfilled' && backendResult.value !== null)
-      setErrorMsg(
-        savedSomewhere
-          ? 'Saved to portfolio inbox, but email delivery failed. Please check your connection or email arunroshan1003@gmail.com directly.'
-          : 'Could not send the message. Please check your connection and try again.'
-      )
-      setStatus('error')
-      return
-    }
-
-    setStatus('success')
-    setForm(INITIAL)
-
-    setTimeout(() => {
-      setStatus((s) => (s !== 'error' ? 'idle' : s))
-    }, 5000)
-  }
+function Contact({ socialLinks, preselectedProjectType }: ContactProps) {
+  const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm(preselectedProjectType)
 
   return (
-    <section id="contact" className="section-shell py-14 md:py-20 relative z-10">
+    <section id="contact" className="section-shell pt-24 pb-16 sm:pt-26 lg:pt-28 relative z-10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <span className="comic-badge px-3 py-1 font-mono text-xs uppercase tracking-wider">
+          <span>ISSUE #05 // SIGNAL HQ</span>
+        </span>
+        <span className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+          Direct Uplink Ready
+        </span>
+      </div>
+
       <SectionHeader
-        eyebrow="Contact"
+        eyebrow="Signal Transmission"
         title="Have an idea, project, or collaboration? Send a message."
         text="Fill in the form and your message will be sent directly to my inbox. I'll get back to you promptly."
       />

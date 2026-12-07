@@ -12,30 +12,12 @@ import {
   ShieldCheck,
   Award,
 } from 'lucide-react'
-import Reveal from './Reveal'
-import { sanitizeSafeUrl } from '../utils/urlUtils'
-import SectionHeader from './SectionHeader'
+import Reveal from '../../components/Reveal'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
+import SectionHeader from './SpiderverseSectionHeader'
+import type { CertificateItem } from '../../types/portfolio'
 
-export interface CertificateItem {
-  id?: string | number
-  title: string
-  issuer?: string
-  date?: string
-  issue_date?: string
-  credentialId?: string
-  credential_id?: string
-  verifyUrl?: string
-  verification_url?: string
-  viewUrl?: string
-  certificateImage?: string
-  about?: string
-  description?: string
-  skills?: string[]
-  skills_covered?: string[]
-  featured?: boolean
-  is_active?: boolean
-  position?: number
-}
+export type { CertificateItem }
 
 interface CertificatesProps {
   certificates?: CertificateItem[]
@@ -102,10 +84,10 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
   }
 
   return (
-    <section id="certificates" className="section-shell py-14 md:py-20 relative z-10">
+    <section id="certificates" className="section-shell pt-6 pb-14 relative z-10 border-t-2 border-white/10">
       <SectionHeader
-        eyebrow="Certifications"
-        title="Verified credentials, specializations, and professional learning milestones."
+        eyebrow="Verified Badges"
+        title="Verified credentials, specializations, and learning milestones."
         text="Formal coursework, professional specializations, and developer certifications backing my software engineering foundation."
       />
 

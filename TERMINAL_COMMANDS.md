@@ -166,6 +166,7 @@ Customize the visual appearance and auditory feedback of both the terminal and e
 | :--- | :--- | :--- |
 | `theme` | `theme <name>` | Switches both terminal and entire portfolio color palette in real time. |
 | `themes` | `themes` | Lists all 18 available color palettes with sample info. |
+| `switch` | `switch [spiderverse\|main\|toggle\|status]` | Live-switches the entire portfolio UI/UX between Classic Main and Spider-Verse Comic Edition (session-only). |
 | `matrix` | `matrix rain` | Toggles full-screen falling digital green matrix code canvas overlay. |
 | `crt` | `scanlines`, `retro` | Toggles retro CRT scanlines and curved phosphorescent glow screen filter. |
 | `sound` | `sound [on\|off]` | Toggles mechanical keyboard typing audio sound FX. |

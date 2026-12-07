@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react'
 import { ArrowUpRight, GitBranch, LockKeyhole, Search, Sparkles } from 'lucide-react'
-import Reveal from './Reveal'
-import SectionHeader from './SectionHeader'
-import { sanitizeSafeUrl } from '../utils/urlUtils'
-import type { Project } from '../types/portfolio'
+import Reveal from '../../components/Reveal'
+import SectionHeader from './ClassicSectionHeader'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
+import type { Project } from '../../types/portfolio'
 
 interface ProjectActionProps {
   href?: string
@@ -30,7 +30,7 @@ function ProjectAction({ href, children, icon: Icon }: ProjectActionProps) {
       href={safeHref}
       target="_blank"
       rel="noreferrer"
-      className="comic-btn-secondary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold text-white hover:text-[#ffe600]"
+      className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs sm:text-sm font-semibold text-red-100 transition duration-200 hover:-translate-y-0.5 hover:bg-red-500 hover:text-white hover:shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.35)]"
     >
       <Icon size={15} />
       {children}
@@ -97,7 +97,7 @@ function Projects({ projects }: ProjectsProps) {
   }
 
   return (
-    <section id="projects" className="section-shell py-14 md:py-20 relative z-20">
+    <section id="projects" className="section-shell py-20 md:py-28 relative z-20">
       <SectionHeader
         eyebrow="Projects"
         title="Real builds, app concepts, and developer experiments."
@@ -115,10 +115,10 @@ function Projects({ projects }: ProjectsProps) {
                 key={tag}
                 type="button"
                 onClick={() => setSelectedTag(tag)}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-mono uppercase transition-all duration-200 cursor-pointer ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'bg-[#ffe600] text-[#07060d] font-extrabold border-2 border-[#07060d] shadow-[3px_3px_0px_var(--portfolio-accent,#ff1e56)] -skew-x-6 scale-105'
-                    : 'border-2 border-[#00f0ff]/30 bg-[#0c0914] text-slate-200 hover:border-[#00f0ff] hover:text-[#00f0ff]'
+                    ? 'bg-red-500 text-white font-semibold shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)] scale-105'
+                    : 'border border-red-500/20 bg-black/40 text-slate-300 hover:border-red-400/40 hover:text-white'
                 }`}
               >
                 {tag}
@@ -155,7 +155,7 @@ function Projects({ projects }: ProjectsProps) {
           </button>
         </div>
       ) : (
-        <div className="grid gap-6 lg:gap-8 lg:grid-cols-2 p-2 -m-2">
+        <div className="grid gap-6 lg:gap-8 lg:grid-cols-2 p-1">
           {filteredProjects.map((project, index) => (
             <Reveal
               key={project.id || project.title}
@@ -163,7 +163,7 @@ function Projects({ projects }: ProjectsProps) {
               className="relative z-10 transition-[z-index] duration-150 hover:z-40 h-full"
             >
               <article
-                className="project-card red-corner glass-panel group relative z-10 flex h-full flex-col overflow-hidden rounded-2xl p-6 sm:p-7"
+                className="project-card red-corner glass-panel group relative z-10 flex h-full flex-col overflow-hidden rounded-3xl p-6 sm:p-7 transition-[border-color,box-shadow,z-index] duration-300 hover:z-40 hover:border-red-400/50 hover:shadow-[0_16px_40px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.18)] m-0.5"
                 onMouseMove={updateCardGlow}
                 onMouseLeave={resetCardTilt}
                 style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
@@ -171,26 +171,26 @@ function Projects({ projects }: ProjectsProps) {
                 <div className="flex items-start justify-between gap-5">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#00f0ff] font-bold">
-                        ISSUE #{String(index + 1).padStart(2, '0')}
+                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-red-400 tabular-nums">
+                        Project {String(index + 1).padStart(2, '0')}
                       </span>
                       {project.is_custom && (
-                        <span className="inline-flex items-center gap-1 rounded bg-[#ffe600]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#ffe600] border border-[#ffe600]/40">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 font-mono text-[10px] text-purple-300 border border-purple-500/20">
                           Custom
                         </span>
                       )}
                       {project.live && (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300 border border-emerald-400/40">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400 border border-emerald-500/20">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           Live
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 text-2xl sm:text-3xl font-black text-white transition-colors group-hover:text-[#ffe600] chromatic-text">
+                    <h3 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-white transition-colors group-hover:text-red-100 sm:text-3xl">
                       {project.title}
                     </h3>
                   </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-[#00f0ff]/60 bg-[#0c0914] text-[#00f0ff] shadow-[3px_3px_0px_var(--portfolio-accent,#ff1e56)] transition duration-200 group-hover:bg-[#ffe600] group-hover:text-[#07060d] group-hover:border-[#07060d] group-hover:scale-105">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:scale-105 shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.15)]">
                     <ArrowUpRight size={20} />
                   </span>
                 </div>
@@ -205,7 +205,7 @@ function Projects({ projects }: ProjectsProps) {
                     {project.stack?.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-red-400/20 bg-red-500/[0.06] px-3 py-1 text-xs text-slate-200 transition-colors hover:border-red-400/40"
+                        className="rounded-full border border-red-400/20 bg-red-500/[0.06] px-3 py-1 text-xs font-medium text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-red-400/45"
                       >
                         {item}
                       </span>
@@ -218,7 +218,7 @@ function Projects({ projects }: ProjectsProps) {
                     <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-500">
                       Key Highlights
                     </p>
-                    <ul className="mt-2.5 grid gap-2 text-xs sm:text-sm text-slate-300 sm:grid-cols-2 xl:grid-cols-3">
+                    <ul className="mt-2.5 grid gap-2 text-xs sm:text-sm text-slate-300 sm:grid-cols-3">
                       {project.features.map((feature) => (
                         <li key={feature} className="rounded-xl border border-red-400/15 bg-black/40 p-2.5 flex items-center gap-1.5">
                           <Sparkles size={12} className="text-red-400 shrink-0" />

@@ -21,6 +21,10 @@ export interface ThemePalette {
   secondaryRgb?: string
   yellow?: string
   dimension?: string
+  codename?: string
+  universeLabel?: string
+  tagline?: string
+  fxVariant?: 'e1610' | 'e65' | 'e928'
 }
 
 export const THEME_PALETTES: Record<string, ThemePalette> = {
@@ -36,6 +40,10 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
     secondaryRgb: '0, 240, 255',
     yellow: '#ffe600',
     dimension: 'E-1610',
+    codename: 'BROOKLYN // MILES',
+    universeLabel: 'Earth-1610 • Brooklyn',
+    tagline: 'Anyone can wear the mask. Build across dimensions.',
+    fxVariant: 'e1610',
     shades: {
       50: '#fff1f5',
       100: '#ffe4ec',
@@ -63,6 +71,10 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
     secondaryRgb: '34, 211, 238',
     yellow: '#fde047',
     dimension: 'E-65',
+    codename: 'GHOST-SPIDER // GWEN',
+    universeLabel: 'Earth-65 • Neon Canvas',
+    tagline: 'Painterly velocity, sharp UI rhythm, zero noise.',
+    fxVariant: 'e65',
     shades: {
       50: '#fdf2f8',
       100: '#fce7f3',
@@ -90,6 +102,10 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
     secondaryRgb: '56, 189, 248',
     yellow: '#facc15',
     dimension: 'E-928',
+    codename: 'NUEVA YORK // 2099',
+    universeLabel: 'Earth-928 • Spider-Society HQ',
+    tagline: 'Precision systems, clean architecture, canon-grade code.',
+    fxVariant: 'e928',
     shades: {
       50: '#fff1f2',
       100: '#ffe4e6',
@@ -454,16 +470,22 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
 
 export const THEME_NAMES = Object.keys(THEME_PALETTES)
 
+export const SPIDERVERSE_THEME_NAMES = ['spiderverse', 'gwen', '2099'] as const
+
+export function isSpiderverseTheme(themeName: string): boolean {
+  return (SPIDERVERSE_THEME_NAMES as readonly string[]).includes((themeName || '').toLowerCase().trim())
+}
+
 export function getStoredTheme(): string {
   try {
     return (
       localStorage.getItem('roshzen_portfolio_theme') ||
       localStorage.getItem('portfolio-theme') ||
       localStorage.getItem('roshzen_term_theme') ||
-      'spiderverse'
+      'default'
     )
   } catch {
-    return 'spiderverse'
+    return 'default'
   }
 }
 
@@ -477,10 +499,10 @@ export function setStoredTheme(themeName: string): void {
   }
 }
 
-export function applyPortfolioTheme(themeName: string = 'spiderverse'): void {
-  const normalized = (themeName || 'spiderverse').toLowerCase().trim()
-  const palette = THEME_PALETTES[normalized] || THEME_PALETTES.spiderverse
-  const activeName = THEME_PALETTES[normalized] ? normalized : 'spiderverse'
+export function applyPortfolioTheme(themeName: string = 'default'): void {
+  const normalized = (themeName || 'default').toLowerCase().trim()
+  const palette = THEME_PALETTES[normalized] || THEME_PALETTES.default
+  const activeName = THEME_PALETTES[normalized] ? normalized : 'default'
   const root = document.documentElement
 
   // Persist across all unified keys
@@ -498,8 +520,8 @@ export function applyPortfolioTheme(themeName: string = 'spiderverse'): void {
   root.style.setProperty('--portfolio-accent-soft', `rgba(${palette.accentRgb}, 0.18)`)
   root.style.setProperty('--portfolio-accent-glow', `rgba(${palette.accentRgb}, 0.35)`)
   root.style.setProperty('--portfolio-bg-solid', palette.bgSolid)
-  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#120d1d')
-  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0c0914')
+  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#140606')
+  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0b0505')
   root.style.setProperty('--sv-secondary', palette.secondary || '#00f0ff')
   root.style.setProperty('--sv-secondary-rgb', palette.secondaryRgb || palette.glowRgb)
   root.style.setProperty('--sv-yellow', palette.yellow || '#ffe600')

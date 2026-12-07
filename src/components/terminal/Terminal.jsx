@@ -117,7 +117,10 @@ function BootSequence({ onComplete }) {
   )
 }
 
-function Terminal() {
+/**
+ * @param {{ drawerMode?: boolean; isOpen?: boolean; onRequestClose?: () => void }} [props]
+ */
+function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
   const auth = useAuth()
   const [entries, setEntries] = useState(() => [createOutputEntry(getWelcomeEntry())])
   const [input, setInput] = useState('')
@@ -202,8 +205,11 @@ function Terminal() {
   }
 
   useEffect(() => {
-    applyPortfolioTheme(themeName)
-  }, [themeName])
+    if (drawerMode && isOpen) {
+      setFocused(true)
+      setFocusTick((prev) => prev + 1)
+    }
+  }, [drawerMode, isOpen])
 
   useEffect(() => {
     const handleSync = (e) => {
@@ -307,6 +313,8 @@ function Terminal() {
 
   // Global typing and SIGINT (Ctrl+C) listener
   useEffect(() => {
+    if (drawerMode && !isOpen) return undefined
+
     const handleGlobalKeydown = (e) => {
       const isCtrl = e.ctrlKey || e.metaKey
       const key = e.key.toLowerCase()
@@ -322,18 +330,22 @@ function Terminal() {
         }
       }
 
-      // 2. GLOBAL ESCAPE: Abort active wizard/password interaction or return to terminal prompt
+      // 2. GLOBAL ESCAPE: Abort active wizard/password interaction or close drawer
       if (key === 'escape') {
-        if (interaction) {
+        if (fullscreen) {
+          closeFullscreen()
+        } else if (interaction) {
           focusTerminalPrompt(true)
+        } else if (drawerMode && onRequestClose) {
+          onRequestClose()
         } else {
           focusTerminalPrompt(false)
         }
         return
       }
 
-      // 3. GLOBAL 'T' KEY: Press 't' anywhere on portfolio to automatically scroll to and open terminal typing
-      if (!isCtrl && !e.altKey && key === 't') {
+      // 3. GLOBAL 'T' KEY: Press 't' anywhere on standalone portfolio to focus terminal
+      if (!drawerMode && !isCtrl && !e.altKey && key === 't') {
         const activeEl = document.activeElement
         const activeTag = activeEl?.tagName?.toUpperCase()
         const isExternalInput =
@@ -365,7 +377,7 @@ function Terminal() {
 
     window.addEventListener('keydown', handleGlobalKeydown)
     return () => window.removeEventListener('keydown', handleGlobalKeydown)
-  }, [focusTerminalPrompt, interaction])
+  }, [drawerMode, isOpen, fullscreen, closeFullscreen, onRequestClose, focusTerminalPrompt, interaction])
 
   useEffect(() => {
     if (!fullscreen) return
@@ -794,22 +806,31 @@ function Terminal() {
               e.stopPropagation()
               if (fullscreen) {
                 closeFullscreen()
+              } else if (drawerMode && onRequestClose) {
+                onRequestClose()
               } else {
                 clearTerminal()
               }
             }}
             role="button"
             tabIndex={0}
-            aria-label={fullscreen ? 'Close fullscreen' : 'Clear terminal'}
-            title={fullscreen ? 'Exit fullscreen' : 'Clear terminal'}
+            aria-label={fullscreen ? 'Close fullscreen' : drawerMode ? 'Close terminal drawer' : 'Clear terminal'}
+            title={fullscreen ? 'Exit fullscreen' : drawerMode ? 'Close terminal drawer' : 'Clear terminal'}
           />
           <span
             className="dt-control dt-minimize dt-minimize-btn cursor-pointer"
-            onClick={(e) => { e.stopPropagation(); closeFullscreen() }}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (fullscreen) {
+                closeFullscreen()
+              } else if (drawerMode && onRequestClose) {
+                onRequestClose()
+              }
+            }}
             role="button"
             tabIndex={0}
             aria-label="Minimize"
-            title="Minimize"
+            title={drawerMode ? 'Minimize drawer' : 'Minimize'}
           />
           <span
             className="dt-control dt-maximize dt-maximize-btn cursor-pointer"

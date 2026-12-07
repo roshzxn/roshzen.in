@@ -49,6 +49,27 @@ export interface Certificate {
   position?: number
 }
 
+export interface CertificateItem {
+  id?: string | number
+  title: string
+  issuer?: string
+  date?: string
+  issue_date?: string
+  credentialId?: string
+  credential_id?: string
+  verifyUrl?: string
+  verification_url?: string
+  viewUrl?: string
+  certificateImage?: string
+  about?: string
+  description?: string
+  skills?: string[]
+  skills_covered?: string[]
+  featured?: boolean
+  is_active?: boolean
+  position?: number
+}
+
 export interface JourneyItem {
   title: string
   text: string
