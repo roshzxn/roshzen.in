@@ -51,136 +51,127 @@ function Preloader() {
         <motion.div
           key="preloader"
           initial={{ opacity: 1 }}
-          exit={{ 
+          exit={{
             opacity: 0,
-            scale: 1.06,
-            filter: "blur(8px)",
-            transition: { duration: 0.45, ease: [0.76, 0, 0.24, 1] } 
+            scale: 1.08,
+            filter: 'blur(6px)',
+            transition: { duration: 0.42, ease: [0.76, 0, 0.24, 1] },
           }}
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#030303] overflow-hidden"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#07060d] overflow-hidden"
         >
-          {/* Ambient Glowing Orbs Background */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-screen">
-            <motion.div
-              animate={{ 
-                x: ['-10%', '10%', '-10%'],
-                y: ['-10%', '10%', '-10%'],
-                scale: [1, 1.2, 1]
+          {/* Halftone + Dual Chromatic Portal Glow */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div
+              className="absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle, rgba(0,240,255,0.4) 1px, transparent 1.5px), radial-gradient(circle, rgba(255,30,86,0.35) 1px, transparent 1.5px)',
+                backgroundSize: '20px 20px',
+                backgroundPosition: '0 0, 10px 10px',
               }}
-              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-              className="absolute top-1/4 left-1/4 w-[400px] h-[400px] sm:w-[600px] sm:h-[600px] bg-red-600/15 rounded-full blur-[100px]"
             />
             <motion.div
-              animate={{ 
-                x: ['10%', '-10%', '10%'],
-                y: ['10%', '-10%', '10%'],
-                scale: [1.2, 1, 1.2]
+              animate={{
+                x: ['-8%', '8%', '-8%'],
+                y: ['-8%', '8%', '-8%'],
+                scale: [1, 1.18, 1],
               }}
-              transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-              className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] sm:w-[600px] sm:h-[600px] bg-rose-900/20 rounded-full blur-[120px]"
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+              className="absolute top-1/4 left-1/4 w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] bg-[#ff1e56]/20 rounded-full blur-[110px]"
+            />
+            <motion.div
+              animate={{
+                x: ['8%', '-8%', '8%'],
+                y: ['8%', '-8%', '8%'],
+                scale: [1.15, 0.95, 1.15],
+              }}
+              transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+              className="absolute bottom-1/4 right-1/4 w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] bg-[#00f0ff]/20 rounded-full blur-[110px]"
             />
           </div>
 
           <div className="relative z-10 flex flex-col items-center w-full px-6">
-            
-            {/* The Main Circular HUD */}
-            <motion.div 
+            <div className="mb-6 comic-badge px-3.5 py-1 text-xs font-mono uppercase tracking-[0.2em]">
+              <span>EARTH-1610 // PORTAL JUMP</span>
+            </div>
+
+            {/* Dimensional Portal HUD */}
+            <motion.div
               initial={{ scale: 0.8, opacity: 0, rotate: -15 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1] }}
-              className="relative flex flex-col items-center justify-center p-8 sm:p-12"
+              transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }}
+              className="relative flex flex-col items-center justify-center p-8 sm:p-10"
             >
-              
-              {/* Outer Spinning Rings (Sci-Fi HUD Effect) */}
+              {/* Spinning Cyan & Magenta Portal Rings */}
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-                className="absolute -inset-2 sm:-inset-4 border border-white/[0.03] rounded-full"
-                style={{ borderTopColor: 'rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.8)', borderRightColor: 'rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.2)' }}
+                transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+                className="absolute -inset-2 sm:-inset-4 rounded-full border-2 border-dashed border-[#00f0ff]/60"
               />
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-                className="absolute -inset-6 sm:-inset-10 border border-white/[0.02] rounded-full"
-                style={{ borderBottomColor: 'rgba(255, 255, 255, 0.4)', borderLeftColor: 'rgba(255, 255, 255, 0.1)' }}
+                transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+                className="absolute -inset-6 sm:-inset-9 rounded-full border-2 border-[#ff1e56]/45"
+                style={{ borderTopColor: '#ffe600', borderLeftColor: 'transparent' }}
               />
 
-              {/* Central Glassmorphic Core */}
-              <div className="relative flex items-center justify-center w-40 h-40 sm:w-56 sm:h-56 rounded-full bg-black/40 backdrop-blur-2xl border border-white/10 shadow-[0_0_60px_rgba(var(--portfolio-accent-rgb,239,68,68),0.15)] overflow-hidden">
-                
-                {/* Rising Liquid Gradient */}
-                <motion.div 
-                  className="absolute bottom-0 w-full bg-gradient-to-t from-red-600/40 via-red-500/20 to-transparent"
-                  initial={{ height: "0%" }}
+              {/* Central Comic Portal Core */}
+              <div className="relative flex items-center justify-center w-40 h-40 sm:w-52 sm:h-52 rounded-full bg-[#0c0914] border-2 border-[#00f0ff] shadow-[6px_6px_0px_#ff1e56,-4px_-4px_0px_#00f0ff] overflow-hidden">
+                <motion.div
+                  className="absolute bottom-0 w-full bg-gradient-to-t from-[#ff1e56]/55 via-[#00f0ff]/25 to-transparent"
+                  initial={{ height: '0%' }}
                   animate={{ height: `${count}%` }}
-                  transition={{ ease: "linear", duration: 0.1 }}
+                  transition={{ ease: 'linear', duration: 0.1 }}
                 />
-                
-                {/* Core Content */}
+
                 <div className="relative z-10 flex flex-col items-center">
-                  <motion.span 
-                    className="font-mono text-5xl sm:text-7xl font-bold text-white tracking-tighter"
-                    style={{ textShadow: "0 0 30px rgba(255,255,255,0.4)" }}
-                  >
-                    {count}
+                  <motion.span className="font-comic text-5xl sm:text-7xl text-white chromatic-text tracking-wider">
+                    {count}%
                   </motion.span>
-                  <motion.span 
-                    animate={{ opacity: count === 100 ? [1, 0.5, 1] : 1 }}
-                    transition={{ repeat: count === 100 ? Infinity : 0, duration: 1 }}
-                    className="text-red-400 font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] mt-2"
+                  <motion.span
+                    animate={{ opacity: count === 100 ? [1, 0.4, 1] : 1 }}
+                    transition={{ repeat: count === 100 ? Infinity : 0, duration: 0.8 }}
+                    className="text-[#ffe600] font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.26em] mt-1"
                   >
-                    {count === 100 ? 'Unlocked' : 'Loading'}
+                    {count === 100 ? 'DIMENSION LOCKED' : 'OPENING RIFT'}
                   </motion.span>
                 </div>
               </div>
-
             </motion.div>
 
-            {/* Premium Typography Reveal */}
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
+            {/* Comic Title Reveal */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 1, ease: [0.76, 0, 0.24, 1] }}
-              className="mt-16 sm:mt-24 text-center"
+              transition={{ delay: 0.35, duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+              className="mt-10 sm:mt-14 text-center"
             >
-              <h2 className="text-xl sm:text-3xl font-black tracking-[0.4em] sm:tracking-[0.6em] text-white uppercase ml-[0.4em] sm:ml-[0.6em]" style={{ textShadow: "0 10px 30px rgba(var(--portfolio-accent-rgb,239,68,68),0.3)" }}>
+              <h2 className="text-2xl sm:text-4xl font-black tracking-[0.28em] text-white uppercase chromatic-text">
                 Arun Roshan
               </h2>
-              <div className="flex items-center justify-center gap-4 mt-4">
-                <div className="h-px w-8 bg-gradient-to-r from-transparent to-red-500/50" />
-                <p className="font-mono text-[9px] sm:text-[10px] tracking-[0.3em] text-slate-400 uppercase">
-                  Interactive Portfolio
-                </p>
-                <div className="h-px w-8 bg-gradient-to-l from-transparent to-red-500/50" />
-              </div>
+              <p className="mt-3 font-mono text-[10px] sm:text-xs tracking-[0.28em] text-[#00f0ff] uppercase">
+                RoshZen.exe • Across the Portfolio-Verse
+              </p>
             </motion.div>
 
-            {/* Sleek Loading Bar */}
-            <div className="w-full max-w-[240px] sm:max-w-xs h-[2px] bg-white/[0.05] mt-12 rounded-full overflow-hidden relative">
-              <motion.div 
-                className="absolute top-0 left-0 h-full bg-gradient-to-r from-red-600 via-red-400 to-white"
+            {/* Comic Progress Bar */}
+            <div className="w-full max-w-[260px] sm:max-w-xs h-2 bg-[#120d1d] border border-white/25 mt-8 overflow-hidden relative shadow-[3px_3px_0px_#ff1e56]">
+              <motion.div
+                className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#00f0ff] via-[#ff1e56] to-[#ffe600]"
                 style={{ width: `${count}%` }}
-                initial={{ width: "0%" }}
+                initial={{ width: '0%' }}
                 animate={{ width: `${count}%` }}
-                transition={{ ease: "linear", duration: 0.1 }}
-              />
-              {/* Laser flare on the tip of the loading bar */}
-              <motion.div 
-                className="absolute top-1/2 -translate-y-1/2 w-12 h-[6px] bg-white/60 blur-[3px] rounded-full"
-                style={{ left: `calc(${count}% - 48px)` }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: count > 5 && count < 100 ? 1 : 0 }}
+                transition={{ ease: 'linear', duration: 0.1 }}
               />
             </div>
 
             <button
               type="button"
               onClick={handleDismiss}
-              className="mt-6 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/10 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-white transition cursor-pointer"
+              className="mt-6 px-4 py-1.5 border-2 border-[#00f0ff]/70 bg-[#120d1d] hover:bg-[#ff1e56] hover:border-white font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white shadow-[3px_3px_0px_#ff1e56] transition cursor-pointer"
             >
-              Skip Intro →
+              Skip Portal Jump →
             </button>
-            
           </div>
         </motion.div>
       )}

@@ -6,12 +6,15 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "vite",
+    "dev:mobile": "vite --host",
     "server": "node server/index.js",
     "dev:all": "concurrently -n frontend,backend -c cyan,green \"vite\" \"node server/index.js\"",
+    "dev:all:mobile": "concurrently -n frontend,backend -c cyan,green \"vite --host\" \"node server/index.js\"",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "preview": "vite preview",
+    "preview:mobile": "vite preview --host",
     "chat": "node chat.js"
   },
   "dependencies": {

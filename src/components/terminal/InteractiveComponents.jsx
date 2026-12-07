@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, CirclePlay, Copy, ExternalLink, GitBranch, Globe2, Mail, Pause, Play, QrCode, Radio, Send, Sparkles } from 'lucide-react'
 import { soundFX } from './sound'
 import { generateKnowledgeResponse } from '../../utils/aiKnowledgeEngine.js'
-import { sanitizeSafeUrl } from '../../utils/urlUtils'
+import { resolveApiBaseUrl, sanitizeSafeUrl } from '../../utils/urlUtils'
 
 // 1. LIVE CLOCK
 export function LiveClock() {
@@ -310,15 +310,10 @@ export function AiChatBox({ question, onReturnToPrompt }) {
     soundFX.playTyping()
 
     let answered = false
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001'
-    const isLocalhostApi = apiUrl.includes('localhost') || apiUrl.includes('127.0.0.1')
-    const isRemoteClient =
-      typeof window !== 'undefined' &&
-      window.location.hostname !== 'localhost' &&
-      window.location.hostname !== '127.0.0.1'
+    const { apiUrl, shouldSkip } = resolveApiBaseUrl(import.meta.env.VITE_API_URL)
 
     // If client is in production and apiUrl is localhost, don't stall waiting for dead localhost
-    if (!isRemoteClient || !isLocalhostApi) {
+    if (!shouldSkip) {
       try {
         const controller = new AbortController()
         const timeoutId = setTimeout(() => controller.abort(), 3500)

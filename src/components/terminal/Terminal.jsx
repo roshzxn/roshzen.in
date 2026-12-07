@@ -386,7 +386,7 @@ function Terminal() {
     }
   }, [fullscreen, closeFullscreen])
 
-  const theme = terminalThemes[themeName] || terminalThemes.default
+  const theme = terminalThemes[themeName] || terminalThemes.spiderverse
 
   const lastTabPrefixRef = useRef(null)
 

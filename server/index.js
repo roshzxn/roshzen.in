@@ -28,13 +28,28 @@ const allowedOrigins = process.env.FRONTEND_URL
   ? process.env.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
   : DEFAULT_ALLOWED_ORIGINS
 
+// Matches https://roshzen.in and any subdomain such as https://spiderverse.roshzen.in
+const ROSHZEN_SUBDOMAIN_PATTERN = /^https:\/\/([a-z0-9-]+\.)*roshzen\.in$/i
+// Matches local Wi-Fi RFC1918 dev/preview origins on ports 5173 or 4173 for mobile testing
+const LAN_DEV_ORIGIN_PATTERN =
+  /^http:\/\/(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|[a-z0-9-]+\.local):(5173|4173)$/i
+
+function isAllowedOrigin(origin) {
+  // Allow same-origin / server-to-server requests with no Origin header
+  if (!origin) return true
+  if (allowedOrigins.includes(origin)) return true
+  if (!process.env.FRONTEND_URL && (ROSHZEN_SUBDOMAIN_PATTERN.test(origin) || LAN_DEV_ORIGIN_PATTERN.test(origin))) {
+    return true
+  }
+  return false
+}
+
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.disable('x-powered-by')
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow same-origin / server-to-server requests with no Origin header
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true)
       }
       return callback(new Error('Origin not allowed by CORS'))

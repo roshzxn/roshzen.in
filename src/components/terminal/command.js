@@ -946,10 +946,13 @@ export const executeCommand = (rawCommand, context = {}) => {
     if (!sub || sub === 'list' || sub === 'show' || sub === 'all') {
       return [
         makeOutput('header', '🎨 TERMINAL & PORTFOLIO THEMES'),
-        makeOutput('output', `Current Active Theme: "${context.themeName || 'default'}"`),
+        makeOutput('output', `Current Active Theme: "${context.themeName || 'spiderverse'}"`),
         makeOutput('list', [
-          '  • default    : Signature Cyber Red (Original)',
-          '  • red        : Signature Cyber Red (Original)',
+          '  • spiderverse: Earth-1610 Miles Morales (Default: Crimson + Cyan)',
+          '  • gwen       : Earth-65 Spider-Gwen (Hot Pink + Cyan)',
+          '  • 2099       : Earth-928 Spider-Man 2099 (Neon Red + Electric Blue)',
+          '  • default    : Signature Cyber Red (Classic)',
+          '  • red        : Signature Cyber Red (Classic)',
           '  • green      : Emerald Neon Green (#22c55e)',
           '  • blue       : Sky Blue Cyber (#38bdf8)',
           '  • amber      : Cyber Amber Gold (#f59e0b)',
@@ -963,16 +966,16 @@ export const executeCommand = (rawCommand, context = {}) => {
           '  • nord       : Nord Arctic Ice Cyan (#88c0d0)',
           '  • synthwave  : Synthwave Neon Magenta (#ff7edb)',
           '  • tokyo      : Tokyo Night Violet / Blue (#7aa2f7)',
-          '  • reset      : Reset to original Red theme',
+          '  • reset      : Reset to Spider-Verse (Earth-1610) theme',
           '  • random     : Pick a random theme',
         ]),
-        makeOutput('output', 'Usage: theme <name>  (e.g. "theme red", "theme default", "theme matrix")'),
+        makeOutput('output', 'Usage: theme <name>  (e.g. "theme spiderverse", "theme gwen", "theme 2099", "theme matrix")'),
       ]
     }
 
     if (sub === 'reset') {
-      context.setTheme('default')
-      return [makeOutput('success', '✨ Reset to original Red portfolio theme!')]
+      context.setTheme('spiderverse')
+      return [makeOutput('success', '✨ Reset to Spider-Verse (Earth-1610) portfolio theme!')]
     }
 
     if (sub === 'random') {

@@ -1,25 +1,40 @@
 @import 'tailwindcss';
 
 :root {
-  --portfolio-accent: #ef4444;
-  --portfolio-accent-rgb: 239, 68, 68;
-  --portfolio-accent-glow-rgb: 220, 38, 38;
-  --portfolio-accent-light-rgb: 248, 113, 113;
-  --portfolio-accent-soft: rgba(239, 68, 68, 0.18);
-  --portfolio-accent-glow: rgba(239, 68, 68, 0.35);
-  --portfolio-bg-solid: #07080c;
-  --portfolio-card-bg: #140606;
-  --portfolio-node-bg: #0b0505;
+  --portfolio-accent: #ff1e56;
+  --portfolio-accent-rgb: 255, 30, 86;
+  --portfolio-accent-glow-rgb: 0, 240, 255;
+  --portfolio-accent-light-rgb: 255, 117, 151;
+  --portfolio-accent-soft: rgba(255, 30, 86, 0.18);
+  --portfolio-accent-glow: rgba(0, 240, 255, 0.35);
+  --portfolio-bg-solid: #07060d;
+  --portfolio-card-bg: #120d1d;
+  --portfolio-node-bg: #0c0914;
+  --sv-secondary: #00f0ff;
+  --sv-secondary-rgb: 0, 240, 255;
+  --sv-yellow: #ffe600;
 
   font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Space Grotesk', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
   color: #f8fafc;
-  background: #050505;
+  background: #07060d;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+}
+
+.font-comic {
+  font-family: 'Bangers', 'Syne', sans-serif;
+  letter-spacing: 0.06em;
 }
 
 html {
@@ -58,20 +73,20 @@ a {
 }
 
 ::-webkit-scrollbar-track {
-  background: #050505;
-  border-left: 1px solid rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.12);
+  background: #07060d;
+  border-left: 1px solid rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.25);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--color-red-600, #dc2626) 0%, var(--portfolio-accent, #ef4444) 50%, var(--color-red-800, #991b1b) 100%);
-  border-radius: 9999px;
-  border: 2px solid #050505;
-  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.2), 0 0 10px rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.5);
+  background: linear-gradient(180deg, var(--sv-secondary, #00f0ff) 0%, var(--portfolio-accent, #ff1e56) 65%, var(--sv-yellow, #ffe600) 100%);
+  border-radius: 0;
+  border: 1px solid #07060d;
+  box-shadow: 0 0 10px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.6);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--color-red-400, #f97316) 0%, var(--portfolio-accent, #ef4444) 50%, var(--color-red-600, #dc2626) 100%);
-  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.4), 0 0 15px rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.9);
+  background: linear-gradient(180deg, var(--sv-yellow, #ffe600) 0%, var(--portfolio-accent, #ff1e56) 50%, var(--sv-secondary, #00f0ff) 100%);
+  box-shadow: 0 0 15px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.9);
 }
 
 /* Firefox custom scrollbar styling */

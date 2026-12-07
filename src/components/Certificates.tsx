@@ -102,7 +102,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
   }
 
   return (
-    <section id="certificates" className="section-shell py-16 md:py-28 relative z-10">
+    <section id="certificates" className="section-shell py-14 md:py-20 relative z-10">
       <SectionHeader
         eyebrow="Certifications"
         title="Verified credentials, specializations, and professional learning milestones."
@@ -137,10 +137,10 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   key={issuer}
                   type="button"
                   onClick={() => setSelectedIssuer(issuer)}
-                  className={`px-3 py-1.5 rounded-full font-mono text-xs transition border cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1.5 rounded-md font-mono text-xs uppercase transition border cursor-pointer flex items-center gap-1.5 shrink-0 ${
                     selectedIssuer === issuer
-                      ? 'bg-red-500 text-white border-red-400 shadow-[0_0_20px_rgba(239,68,68,0.35)] font-bold'
-                      : 'bg-black/30 border-red-400/15 text-slate-300 hover:border-red-400/40 hover:text-white'
+                      ? 'bg-[#ffe600] text-[#07060d] border-[#07060d] shadow-[3px_3px_0px_var(--portfolio-accent,#ff1e56)] font-extrabold -skew-x-6'
+                      : 'bg-[#0c0914] border-[#00f0ff]/30 text-slate-300 hover:border-[#00f0ff] hover:text-[#00f0ff]'
                   }`}
                 >
                   <span>{issuer}</span>
@@ -159,7 +159,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
       </div>
 
       {/* Certificates Grid */}
-      <div className="grid gap-5 lg:gap-8 lg:grid-cols-2">
+      <div className="grid gap-6 lg:gap-8 lg:grid-cols-2 p-2 -m-2">
         {filteredCerts.map((cert, index) => {
           const viewCertificateLink = sanitizeSafeUrl(
             cert.viewUrl || cert.certificateImage || cert.verifyUrl || cert.verification_url,
@@ -183,7 +183,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
               <article
                 onMouseMove={updateCardGlow}
                 onMouseLeave={resetCardTilt}
-                className="certificate-card red-corner glass-panel group relative z-10 flex h-full flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 transition-[border-color,box-shadow,z-index] duration-300 hover:z-40 hover:border-red-400/45 border border-red-400/15 bg-black/40"
+                className="certificate-card red-corner glass-panel group relative z-10 flex h-full flex-col justify-between overflow-hidden rounded-2xl p-5 sm:p-6 md:p-7"
                 style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
               >
                 <div className="relative z-10 space-y-4 sm:space-y-6">

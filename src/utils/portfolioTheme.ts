@@ -17,9 +17,94 @@ export interface ThemePalette {
   nodeBg: string
   shades: Record<number, string>
   menuColors: string[]
+  secondary?: string
+  secondaryRgb?: string
+  yellow?: string
+  dimension?: string
 }
 
 export const THEME_PALETTES: Record<string, ThemePalette> = {
+  spiderverse: {
+    accent: '#ff1e56',
+    accentRgb: '255, 30, 86',
+    glowRgb: '0, 240, 255',
+    lightRgb: '255, 117, 151',
+    bgSolid: '#07060d',
+    cardBg: '#120d1d',
+    nodeBg: '#0c0914',
+    secondary: '#00f0ff',
+    secondaryRgb: '0, 240, 255',
+    yellow: '#ffe600',
+    dimension: 'E-1610',
+    shades: {
+      50: '#fff1f5',
+      100: '#ffe4ec',
+      200: '#fecdd9',
+      300: '#fda4bb',
+      400: '#fb5682',
+      500: '#ff1e56',
+      600: '#e11d48',
+      700: '#be123c',
+      800: '#9f1239',
+      900: '#5b0b25',
+      950: '#160714',
+    },
+    menuColors: ['#07060d', '#1d0b24', '#ff1e56'],
+  },
+  gwen: {
+    accent: '#ff2e93',
+    accentRgb: '255, 46, 147',
+    glowRgb: '34, 211, 238',
+    lightRgb: '249, 168, 212',
+    bgSolid: '#090614',
+    cardBg: '#180f2c',
+    nodeBg: '#100a1f',
+    secondary: '#22d3ee',
+    secondaryRgb: '34, 211, 238',
+    yellow: '#fde047',
+    dimension: 'E-65',
+    shades: {
+      50: '#fdf2f8',
+      100: '#fce7f3',
+      200: '#fbcfe8',
+      300: '#f9a8d4',
+      400: '#f472b6',
+      500: '#ff2e93',
+      600: '#db2777',
+      700: '#be185d',
+      800: '#831843',
+      900: '#4a0d36',
+      950: '#19061c',
+    },
+    menuColors: ['#090614', '#261447', '#ff2e93'],
+  },
+  '2099': {
+    accent: '#ff003c',
+    accentRgb: '255, 0, 60',
+    glowRgb: '14, 165, 233',
+    lightRgb: '252, 165, 165',
+    bgSolid: '#050914',
+    cardBg: '#0b1226',
+    nodeBg: '#070d1c',
+    secondary: '#38bdf8',
+    secondaryRgb: '56, 189, 248',
+    yellow: '#facc15',
+    dimension: 'E-928',
+    shades: {
+      50: '#fff1f2',
+      100: '#ffe4e6',
+      200: '#fecdd3',
+      300: '#fda4af',
+      400: '#fb7185',
+      500: '#ff003c',
+      600: '#e11d48',
+      700: '#be123c',
+      800: '#881337',
+      900: '#4c0519',
+      950: '#0a0f24',
+    },
+    menuColors: ['#050914', '#0f1c3f', '#ff003c'],
+  },
   default: {
     accent: '#ef4444',
     accentRgb: '239, 68, 68',
@@ -375,10 +460,10 @@ export function getStoredTheme(): string {
       localStorage.getItem('roshzen_portfolio_theme') ||
       localStorage.getItem('portfolio-theme') ||
       localStorage.getItem('roshzen_term_theme') ||
-      'default'
+      'spiderverse'
     )
   } catch {
-    return 'default'
+    return 'spiderverse'
   }
 }
 
@@ -392,10 +477,10 @@ export function setStoredTheme(themeName: string): void {
   }
 }
 
-export function applyPortfolioTheme(themeName: string = 'default'): void {
-  const normalized = (themeName || 'default').toLowerCase().trim()
-  const palette = THEME_PALETTES[normalized] || THEME_PALETTES.default
-  const activeName = THEME_PALETTES[normalized] ? normalized : 'default'
+export function applyPortfolioTheme(themeName: string = 'spiderverse'): void {
+  const normalized = (themeName || 'spiderverse').toLowerCase().trim()
+  const palette = THEME_PALETTES[normalized] || THEME_PALETTES.spiderverse
+  const activeName = THEME_PALETTES[normalized] ? normalized : 'spiderverse'
   const root = document.documentElement
 
   // Persist across all unified keys
@@ -413,8 +498,11 @@ export function applyPortfolioTheme(themeName: string = 'default'): void {
   root.style.setProperty('--portfolio-accent-soft', `rgba(${palette.accentRgb}, 0.18)`)
   root.style.setProperty('--portfolio-accent-glow', `rgba(${palette.accentRgb}, 0.35)`)
   root.style.setProperty('--portfolio-bg-solid', palette.bgSolid)
-  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#140606')
-  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0b0505')
+  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#120d1d')
+  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0c0914')
+  root.style.setProperty('--sv-secondary', palette.secondary || '#00f0ff')
+  root.style.setProperty('--sv-secondary-rgb', palette.secondaryRgb || palette.glowRgb)
+  root.style.setProperty('--sv-yellow', palette.yellow || '#ffe600')
 
   if (isRedTheme) {
     const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]

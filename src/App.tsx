@@ -170,19 +170,19 @@ function App() {
 
   return (
     <AuthProvider>
-      <div className="relative isolate min-h-screen overflow-hidden bg-[#050505] text-slate-100">
+      <div className="relative isolate min-h-screen overflow-x-clip bg-[var(--portfolio-bg-solid,#07060d)] text-slate-100">
         {routeMode === 'portfolio' && <Preloader />}
 
         <div className="app-background" aria-hidden="true">
           <div className="site-backdrop" />
           <div className="tech-grid" />
           <div className="binary-field">
-            <span>01001100 10110010 00110101 11001010</span>
-            <span>10100101 01101001 11010011 00011100</span>
-            <span>00111010 11100100 01010111 10010001</span>
-            <span>11001001 00010111 10110100 01101010</span>
-            <span>01110100 10011011 01001010 11100001</span>
-            <span>10010110 01100101 00101110 11010100</span>
+            <span>EARTH-1610 // MILES // DIMENSION SYNC</span>
+            <span>E-65 // SPIDER-GWEN // MULTIVERSE</span>
+            <span>ROSHZEN.EXE // ANYONE CAN WEAR THE MASK</span>
+            <span>E-928 // NUEVA YORK // ANOMALY DETECTED</span>
+            <span>THWIP! // PORTAL OVERRIDE // ACTIVE</span>
+            <span>CODE • DESIGN • MULTIVERSE // E-1610</span>
           </div>
           <div className="scanline" />
         </div>

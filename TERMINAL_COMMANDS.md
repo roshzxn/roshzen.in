@@ -13,7 +13,7 @@
 3. [Linux Shell & File System (VFS)](#3-linux-shell--file-system-vfs)
 4. [Networking & Remote Diagnostics](#4-networking--remote-diagnostics)
 5. [Interactive Mini-Apps & Retro Games](#5-interactive-mini-apps--retro-games)
-6. [Visual Effects & Themes (15 Palettes)](#6-visual-effects--themes-15-palettes)
+6. [Visual Effects & Themes (18 Palettes)](#6-visual-effects--themes-18-palettes)
 7. [AI Co-Pilot & Smart Assistant](#7-ai-co-pilot--smart-assistant) 
 8. [Developer Tools, Insights & Metrics](#8-developer-tools-insights--metrics)
 9. [Easter Eggs & Secret Commands](#9-easter-eggs--secret-commands)
@@ -158,14 +158,14 @@ Launch playable retro arcade games and real-time interactive utilities inside th
 
 ---
 
-## 6. Visual Effects & Themes (15 Palettes)
+## 6. Visual Effects & Themes (18 Palettes)
 
 Customize the visual appearance and auditory feedback of both the terminal and entire portfolio.
 
 | Command | Syntax / Options | Description |
 | :--- | :--- | :--- |
 | `theme` | `theme <name>` | Switches both terminal and entire portfolio color palette in real time. |
-| `themes` | `themes` | Lists all 15 available color palettes with sample info. |
+| `themes` | `themes` | Lists all 18 available color palettes with sample info. |
 | `matrix` | `matrix rain` | Toggles full-screen falling digital green matrix code canvas overlay. |
 | `crt` | `scanlines`, `retro` | Toggles retro CRT scanlines and curved phosphorescent glow screen filter. |
 | `sound` | `sound [on\|off]` | Toggles mechanical keyboard typing audio sound FX. |
@@ -174,7 +174,10 @@ Customize the visual appearance and auditory feedback of both the terminal and e
 | `welcome` | `welcome` | Replays the realistic typewriter welcome message sequence. |
 | `toast` | `toast <message>` | Spawns a floating glass HUD notification toast with audio chime. |
 
-### Available Theme Palettes (15)
+### Available Theme Palettes (18)
+- `spiderverse` — Earth-1610 Miles Morales (Default: Deep Ink, Hot Crimson & Electric Cyan)
+- `gwen` — Earth-65 Spider-Gwen (Midnight Indigo, Hot Pink & Cyan)
+- `2099` — Earth-928 Spider-Man 2099 (Cyber Midnight, Neon Red & Electric Blue)
 - `default` / `red` — Authentic RoshZen Red (Native Tailwind v4 OKLCH Crimson)
 - `green` — Emerald Neon Hacker Green
 - `blue` — Sky Blue Cyber

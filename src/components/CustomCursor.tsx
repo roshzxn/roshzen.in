@@ -3,10 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 const interactiveSelector =
   'a, button, input, textarea, select, .glass-panel, .project-card, .skill-card, .service-card, .journey-card'
 
+const COMIC_WORDS = ['THWIP!', 'ZAP!', 'SNAP!', 'GLITCH!', 'POW!']
+
 interface Ripple {
   id: string
   x: number
   y: number
+  word: string
 }
 
 function CustomCursor() {
@@ -52,10 +55,11 @@ function CustomCursor() {
 
     const click = (event: PointerEvent) => {
       const id = `${event.clientX}-${event.clientY}-${Date.now()}`
-      setRipples((items) => [...items, { id, x: event.clientX, y: event.clientY }])
+      const word = COMIC_WORDS[Math.floor(Math.random() * COMIC_WORDS.length)]
+      setRipples((items) => [...items, { id, x: event.clientX, y: event.clientY, word }])
       window.setTimeout(() => {
         setRipples((items) => items.filter((item) => item.id !== id))
-      }, 620)
+      }, 650)
     }
 
     const animate = () => {
@@ -92,11 +96,18 @@ function CustomCursor() {
       <span ref={dotRef} className={`cursor-dot ${active ? 'is-active' : ''}`} />
       <span ref={ringRef} className={`cursor-ring ${active ? 'is-active' : ''}`} />
       {ripples.map((ripple) => (
-        <span
-          key={ripple.id}
-          className="cursor-ripple"
-          style={{ left: ripple.x, top: ripple.y }}
-        />
+        <span key={ripple.id}>
+          <span
+            className="cursor-ripple"
+            style={{ left: ripple.x, top: ripple.y }}
+          />
+          <span
+            className="cursor-burst"
+            style={{ left: ripple.x, top: ripple.y }}
+          >
+            {ripple.word}
+          </span>
+        </span>
       ))}
     </div>
   )
