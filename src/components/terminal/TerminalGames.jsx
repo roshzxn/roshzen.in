@@ -1,6 +1,29 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { soundFX } from './sound'
 
+const ExitPromptButton = ({ onReturnToPrompt, className = '' }) => {
+  if (!onReturnToPrompt) return null
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        onReturnToPrompt(true)
+      }}
+      className={
+        className ||
+        'px-2 py-0.5 rounded text-[10px] font-mono border border-slate-700/80 bg-slate-900/80 text-slate-300 hover:text-white hover:border-red-500/50 hover:bg-red-500/10 transition-all flex items-center gap-1 cursor-pointer'
+      }
+      title="Exit to prompt (Ctrl+C)"
+    >
+      <span>Exit</span>
+      <kbd className="px-1 py-0.2 rounded bg-black/60 text-[9px] text-red-400 border border-slate-800">
+        Ctrl+C
+      </kbd>
+    </button>
+  )
+}
+
 // 1. TIC TAC TOE GAME
 export function TicTacToeGame({ onReturnToPrompt }) {
   const [board, setBoard] = useState(Array(9).fill(null))
@@ -11,9 +34,9 @@ export function TicTacToeGame({ onReturnToPrompt }) {
     const lines = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
       [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6]
+      [0, 4, 8], [2, 4, 6],
     ]
-    for (let [a, b, c] of lines) {
+    for (const [a, b, c] of lines) {
       if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
         return squares[a]
       }
@@ -68,19 +91,13 @@ export function TicTacToeGame({ onReturnToPrompt }) {
         <span>🎮 TIC TAC TOE</span>
         <div className="flex items-center gap-2">
           <span className="text-slate-300 text-[11px]">
-            Player: <strong className="text-cyan-400">{score.player}</strong> | AI: <strong className="text-red-400">{score.ai}</strong>
+            Player: <strong className="text-cyan-400">{score.player}</strong> | AI:{' '}
+            <strong className="text-red-400">{score.ai}</strong>
           </span>
-          {onReturnToPrompt && (
-            <button
-              type="button"
-              onClick={() => onReturnToPrompt(true)}
-              className="px-2 py-0.5 rounded text-[10px] font-mono border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 hover:text-white hover:bg-cyan-500/20 transition-all flex items-center gap-1 cursor-pointer"
-              title="Exit to prompt (Ctrl+C)"
-            >
-              <span>Exit</span>
-              <kbd className="px-1 py-0.2 rounded bg-black/60 text-[9px] text-cyan-400 border border-cyan-500/40">Ctrl+C</kbd>
-            </button>
-          )}
+          <ExitPromptButton
+            onReturnToPrompt={onReturnToPrompt}
+            className="px-2 py-0.5 rounded text-[10px] font-mono border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 hover:text-white hover:bg-cyan-500/20 transition-all flex items-center gap-1 cursor-pointer"
+          />
         </div>
       </div>
 
@@ -88,6 +105,7 @@ export function TicTacToeGame({ onReturnToPrompt }) {
         {board.map((cell, idx) => (
           <button
             key={idx}
+            type="button"
             onClick={(e) => handleClick(e, idx)}
             className={`flex items-center justify-center border text-xl font-black rounded-xl transition-all cursor-pointer select-none ${
               cell === 'X'
@@ -116,6 +134,7 @@ export function TicTacToeGame({ onReturnToPrompt }) {
 
       <div className="mt-3 flex justify-center">
         <button
+          type="button"
           onClick={resetGame}
           className="text-xs bg-cyan-500/20 text-cyan-300 px-4 py-1.5 rounded-lg border border-cyan-500/40 hover:bg-cyan-500/30 transition-all cursor-pointer font-bold"
         >
@@ -126,100 +145,132 @@ export function TicTacToeGame({ onReturnToPrompt }) {
   )
 }
 
-// 2. SNAKE GAME WITH TOUCH/KEYBOARD CONTROLS
-export function SnakeGame({ onReturnToPrompt }) {
-  const [snake, setSnake] = useState([[2, 2], [2, 1]])
-  const [food, setFood] = useState([5, 5])
-  const [dir, setDir] = useState([0, 1])
-  const [gameOver, setGameOver] = useState(false)
-  const [score, setScore] = useState(0)
-
-  useEffect(() => {
-    if (gameOver) return
-    const handleKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-        e.preventDefault()
-        setGameOver(true)
-        onReturnToPrompt?.(true)
-        return
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        setGameOver(true)
-        onReturnToPrompt?.(false)
-        return
-      }
-      const key = e.key.toLowerCase()
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 's', 'a', 'd'].includes(key)) {
-        e.preventDefault()
-        e.stopPropagation()
-      }
-      if ((key === 'arrowup' || key === 'w') && dir[0] !== 1) setDir([-1, 0])
-      if ((key === 'arrowdown' || key === 's') && dir[0] !== -1) setDir([1, 0])
-      if ((key === 'arrowleft' || key === 'a') && dir[1] !== 1) setDir([0, -1])
-      if ((key === 'arrowright' || key === 'd') && dir[1] !== -1) setDir([0, 1])
+// 2. SNAKE GAME WITH SCOPED KEYBOARD & TOUCH CONTROLS
+function getRandomEmptyCell(snakeCells) {
+  const occupied = new Set(snakeCells.map(([r, c]) => `${r},${c}`))
+  const free = []
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      if (!occupied.has(`${r},${c}`)) free.push([r, c])
     }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [dir, gameOver, onReturnToPrompt])
+  }
+  if (free.length === 0) return null
+  return free[Math.floor(Math.random() * free.length)]
+}
+
+const createInitialSnakeState = () => ({
+  snake: [[2, 2], [2, 1]],
+  food: [5, 5],
+  dir: [0, 1],
+  score: 0,
+  gameOver: false,
+})
+
+export function SnakeGame({ onReturnToPrompt }) {
+  const [game, setGame] = useState(createInitialSnakeState)
+  const containerRef = useRef(null)
 
   useEffect(() => {
-    if (gameOver) return
+    containerRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    if (game.gameOver) return undefined
     const interval = setInterval(() => {
-      setSnake((prevSnake) => {
-        const head = [prevSnake[0][0] + dir[0], prevSnake[0][1] + dir[1]]
+      setGame((prev) => {
+        if (prev.gameOver) return prev
+        const head = [prev.snake[0][0] + prev.dir[0], prev.snake[0][1] + prev.dir[1]]
         if (head[0] < 0 || head[0] >= 10 || head[1] < 0 || head[1] >= 10) {
-          setGameOver(true)
-          return prevSnake
+          return { ...prev, gameOver: true }
         }
-        if (prevSnake.some(([r, c]) => r === head[0] && c === head[1])) {
-          setGameOver(true)
-          return prevSnake
+        const ateFood = head[0] === prev.food[0] && head[1] === prev.food[1]
+        const bodyToCheck = ateFood ? prev.snake : prev.snake.slice(0, -1)
+        if (bodyToCheck.some(([r, c]) => r === head[0] && c === head[1])) {
+          return { ...prev, gameOver: true }
         }
 
-        const newSnake = [head, ...prevSnake]
-        if (head[0] === food[0] && head[1] === food[1]) {
-          setScore((s) => s + 10)
-          setFood([Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)])
-        } else {
+        const newSnake = [head, ...prev.snake]
+        if (!ateFood) {
           newSnake.pop()
+          return { ...prev, snake: newSnake }
         }
-        return newSnake
+
+        const nextFood = getRandomEmptyCell(newSnake)
+        return {
+          ...prev,
+          snake: newSnake,
+          score: prev.score + 10,
+          food: nextFood || prev.food,
+          gameOver: nextFood === null,
+        }
       })
     }, 220)
     return () => clearInterval(interval)
-  }, [dir, food, gameOver])
+  }, [game.gameOver])
+
+  const applyDirection = (nextDir) => {
+    setGame((prev) => {
+      if (prev.gameOver) return prev
+      if (nextDir[0] === -prev.dir[0] && nextDir[1] === -prev.dir[1]) return prev
+      return { ...prev, dir: nextDir }
+    })
+  }
+
+  const handleKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault()
+      e.stopPropagation()
+      setGame((prev) => ({ ...prev, gameOver: true }))
+      onReturnToPrompt?.(true)
+      return
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      setGame((prev) => ({ ...prev, gameOver: true }))
+      onReturnToPrompt?.(false)
+      return
+    }
+    if (game.gameOver) return
+    const key = e.key.toLowerCase()
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 's', 'a', 'd'].includes(key)) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    if (key === 'arrowup' || key === 'w') applyDirection([-1, 0])
+    if (key === 'arrowdown' || key === 's') applyDirection([1, 0])
+    if (key === 'arrowleft' || key === 'a') applyDirection([0, -1])
+    if (key === 'arrowright' || key === 'd') applyDirection([0, 1])
+  }
 
   const changeDir = (e, d) => {
     e.stopPropagation()
-    if (d[0] !== -dir[0] && d[1] !== -dir[1]) setDir(d)
+    applyDirection(d)
+    containerRef.current?.focus()
   }
 
   const restart = (e) => {
     if (e) e.stopPropagation()
-    setSnake([[2, 2], [2, 1]])
-    setDir([0, 1])
-    setScore(0)
-    setGameOver(false)
+    setGame(createInitialSnakeState())
+    containerRef.current?.focus()
   }
 
   return (
-    <div className="my-3 inline-block rounded-2xl border border-emerald-500/40 bg-black/95 p-4 font-mono shadow-2xl">
+    <div
+      ref={containerRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onClick={() => containerRef.current?.focus()}
+      className="my-3 inline-block rounded-2xl border border-emerald-500/40 bg-black/95 p-4 font-mono shadow-2xl outline-none focus:border-emerald-400"
+    >
       <div className="flex justify-between items-center text-xs font-bold text-emerald-400 mb-2 gap-3">
         <span>🐍 SNAKE GAME</span>
         <div className="flex items-center gap-2">
-          <span>Score: {score}</span>
-          {onReturnToPrompt && (
-            <button
-              type="button"
-              onClick={() => onReturnToPrompt(true)}
-              className="px-2 py-0.5 rounded text-[10px] font-mono border border-emerald-500/30 bg-emerald-950/40 text-emerald-300 hover:text-white hover:bg-emerald-500/20 transition-all flex items-center gap-1 cursor-pointer"
-              title="Exit game & return to prompt (Ctrl+C)"
-            >
-              <span>Exit</span>
-              <kbd className="px-1 py-0.2 rounded bg-black/60 text-[9px] text-emerald-400 border border-emerald-500/30">Ctrl+C</kbd>
-            </button>
-          )}
+          <span>Score: {game.score}</span>
+          <ExitPromptButton
+            onReturnToPrompt={onReturnToPrompt}
+            className="px-2 py-0.5 rounded text-[10px] font-mono border border-emerald-500/30 bg-emerald-950/40 text-emerald-300 hover:text-white hover:bg-emerald-500/20 transition-all flex items-center gap-1 cursor-pointer"
+          />
         </div>
       </div>
 
@@ -227,8 +278,8 @@ export function SnakeGame({ onReturnToPrompt }) {
         {Array.from({ length: 100 }).map((_, idx) => {
           const r = Math.floor(idx / 10)
           const c = idx % 10
-          const isSnake = snake.some(([sr, sc]) => sr === r && sc === c)
-          const isFood = food[0] === r && food[1] === c
+          const isSnake = game.snake.some(([sr, sc]) => sr === r && sc === c)
+          const isFood = game.food[0] === r && game.food[1] === c
           return (
             <div
               key={idx}
@@ -240,20 +291,19 @@ export function SnakeGame({ onReturnToPrompt }) {
         })}
       </div>
 
-      {/* Direction Buttons */}
       <div className="mt-3 flex flex-col items-center gap-1">
-        <button onClick={(e) => changeDir(e, [-1, 0])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700">▲</button>
+        <button type="button" onClick={(e) => changeDir(e, [-1, 0])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 cursor-pointer">▲</button>
         <div className="flex gap-2">
-          <button onClick={(e) => changeDir(e, [0, -1])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700">◀</button>
-          <button onClick={(e) => changeDir(e, [1, 0])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700">▼</button>
-          <button onClick={(e) => changeDir(e, [0, 1])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700">▶</button>
+          <button type="button" onClick={(e) => changeDir(e, [0, -1])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 cursor-pointer">◀</button>
+          <button type="button" onClick={(e) => changeDir(e, [1, 0])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 cursor-pointer">▼</button>
+          <button type="button" onClick={(e) => changeDir(e, [0, 1])} className="px-3 py-1 bg-slate-800 text-xs rounded hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 cursor-pointer">▶</button>
         </div>
       </div>
 
-      {gameOver && <div className="mt-2 text-center text-xs text-red-400 font-bold">💀 Game Over! Final Score: {score}</div>}
+      {game.gameOver && <div className="mt-2 text-center text-xs text-red-400 font-bold">💀 Game Over! Final Score: {game.score}</div>}
       <div className="mt-2 flex justify-center">
-        <button onClick={restart} className="text-xs bg-emerald-500/20 text-emerald-300 px-4 py-1 rounded-md border border-emerald-500/40 cursor-pointer font-bold">
-          {gameOver ? 'Try Again' : 'Reset'}
+        <button type="button" onClick={restart} className="text-xs bg-emerald-500/20 text-emerald-300 px-4 py-1 rounded-md border border-emerald-500/40 cursor-pointer font-bold">
+          {game.gameOver ? 'Try Again' : 'Reset'}
         </button>
       </div>
     </div>
@@ -262,106 +312,146 @@ export function SnakeGame({ onReturnToPrompt }) {
 
 // 3. RETRO PONG GAME
 export function PongGame({ onReturnToPrompt }) {
-  const [playerY, setPlayerY] = useState(40)
-  const [aiY, setAiY] = useState(40)
-  const [ball, setBall] = useState({ x: 50, y: 50, dx: 3, dy: 2 })
-  const [score, setScore] = useState({ player: 0, ai: 0 })
+  const [game, setGame] = useState({
+    playerY: 40,
+    aiY: 40,
+    ball: { x: 50, y: 50, dx: 3, dy: 2 },
+    score: { player: 0, ai: 0 },
+  })
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    containerRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setBall((prev) => {
-        let { x, y, dx, dy } = prev
-        let newX = x + dx
-        let newY = y + dy
+      setGame((prev) => {
+        let { x, y, dx, dy } = prev.ball
+        const newX = x + dx
+        const newY = y + dy
 
         if (newY <= 5 || newY >= 95) dy = -dy
 
-        // Player paddle collision
-        if (newX <= 10 && newY >= playerY && newY <= playerY + 25) {
-          dx = Math.abs(dx) + 0.2
+        if (newX <= 10 && newY >= prev.playerY && newY <= prev.playerY + 25) {
+          dx = Math.min(7, Math.abs(dx) + 0.2)
         }
-        // AI paddle collision
-        if (newX >= 90 && newY >= aiY && newY <= aiY + 25) {
-          dx = -Math.abs(dx) - 0.2
+        if (newX >= 90 && newY >= prev.aiY && newY <= prev.aiY + 25) {
+          dx = -Math.min(7, Math.abs(dx) + 0.2)
         }
 
-        // Score check
         if (newX <= 0) {
-          setScore((s) => ({ ...s, ai: s.ai + 1 }))
-          return { x: 50, y: 50, dx: 3, dy: (Math.random() > 0.5 ? 2 : -2) }
+          return {
+            ...prev,
+            ball: { x: 50, y: 50, dx: 3, dy: Math.random() > 0.5 ? 2 : -2 },
+            score: { ...prev.score, ai: prev.score.ai + 1 },
+          }
         }
         if (newX >= 100) {
-          setScore((s) => ({ ...s, player: s.player + 1 }))
-          return { x: 50, y: 50, dx: -3, dy: (Math.random() > 0.5 ? 2 : -2) }
+          return {
+            ...prev,
+            ball: { x: 50, y: 50, dx: -3, dy: Math.random() > 0.5 ? 2 : -2 },
+            score: { ...prev.score, player: prev.score.player + 1 },
+          }
         }
 
-        // AI movement
-        setAiY((prevAi) => Math.max(0, Math.min(75, prevAi + (newY - prevAi - 12) * 0.15)))
+        const nextAiY = Math.max(0, Math.min(75, prev.aiY + (newY - prev.aiY - 12) * 0.15))
 
-        return { x: newX, y: newY, dx, dy }
+        return {
+          ...prev,
+          aiY: nextAiY,
+          ball: { x: newX, y: newY, dx, dy },
+        }
       })
     }, 45)
 
     return () => clearInterval(interval)
-  }, [playerY, aiY])
+  }, [])
 
   const movePlayer = (e, delta) => {
-    e.stopPropagation()
-    setPlayerY((prev) => Math.max(0, Math.min(75, prev + delta)))
+    if (e) e.stopPropagation()
+    setGame((prev) => ({
+      ...prev,
+      playerY: Math.max(0, Math.min(75, prev.playerY + delta)),
+    }))
+  }
+
+  const handleKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault()
+      e.stopPropagation()
+      onReturnToPrompt?.(true)
+      return
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      onReturnToPrompt?.(false)
+      return
+    }
+    const key = e.key.toLowerCase()
+    if (key === 'arrowup' || key === 'w') {
+      e.preventDefault()
+      e.stopPropagation()
+      movePlayer(null, -12)
+    } else if (key === 'arrowdown' || key === 's') {
+      e.preventDefault()
+      e.stopPropagation()
+      movePlayer(null, 12)
+    }
   }
 
   return (
-    <div className="my-3 inline-block rounded-2xl border border-indigo-500/40 bg-black/95 p-4 font-mono shadow-2xl">
+    <div
+      ref={containerRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onClick={() => containerRef.current?.focus()}
+      className="my-3 inline-block rounded-2xl border border-indigo-500/40 bg-black/95 p-4 font-mono shadow-2xl outline-none focus:border-indigo-400"
+    >
       <div className="flex justify-between items-center text-xs font-bold text-indigo-400 mb-2 gap-3">
-        <span>🏓 PONG (You: {score.player} | CPU: {score.ai})</span>
-        {onReturnToPrompt && (
-          <button
-            type="button"
-            onClick={() => onReturnToPrompt(true)}
-            className="px-2 py-0.5 rounded text-[10px] font-mono border border-indigo-500/40 bg-indigo-950/40 text-indigo-300 hover:text-white hover:bg-indigo-500/20 transition-all flex items-center gap-1 cursor-pointer"
-            title="Exit to prompt (Ctrl+C)"
-          >
-            <span>Exit</span>
-            <kbd className="px-1 py-0.2 rounded bg-black/60 text-[9px] text-indigo-400 border border-indigo-500/40">Ctrl+C</kbd>
-          </button>
-        )}
+        <span>🏓 PONG (You: {game.score.player} | CPU: {game.score.ai})</span>
+        <ExitPromptButton
+          onReturnToPrompt={onReturnToPrompt}
+          className="px-2 py-0.5 rounded text-[10px] font-mono border border-indigo-500/40 bg-indigo-950/40 text-indigo-300 hover:text-white hover:bg-indigo-500/20 transition-all flex items-center gap-1 cursor-pointer"
+        />
       </div>
 
       <div className="relative w-56 h-36 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden mx-auto">
         <div className="absolute left-1/2 top-0 bottom-0 border-r border-dashed border-slate-800" />
-        {/* Player Paddle */}
-        <div className="absolute left-1.5 w-2 bg-indigo-400 rounded-sm shadow-[0_0_8px_#818cf8]" style={{ top: `${playerY}%`, height: '25%' }} />
-        {/* AI Paddle */}
-        <div className="absolute right-1.5 w-2 bg-rose-500 rounded-sm shadow-[0_0_8px_#f43f5e]" style={{ top: `${aiY}%`, height: '25%' }} />
-        {/* Ball */}
-        <div className="absolute w-3 h-3 bg-white rounded-full shadow-[0_0_10px_#ffffff]" style={{ left: `${ball.x}%`, top: `${ball.y}%` }} />
+        <div className="absolute left-1.5 w-2 bg-indigo-400 rounded-sm shadow-[0_0_8px_#818cf8]" style={{ top: `${game.playerY}%`, height: '25%' }} />
+        <div className="absolute right-1.5 w-2 bg-rose-500 rounded-sm shadow-[0_0_8px_#f43f5e]" style={{ top: `${game.aiY}%`, height: '25%' }} />
+        <div className="absolute w-3 h-3 bg-white rounded-full shadow-[0_0_10px_#ffffff]" style={{ left: `${game.ball.x}%`, top: `${game.ball.y}%` }} />
       </div>
 
       <div className="mt-3 flex justify-center gap-3">
-        <button onClick={(e) => movePlayer(e, -15)} className="px-4 py-1 bg-slate-800 text-xs rounded hover:bg-indigo-500/20 text-indigo-300 border border-slate-700 font-bold">▲ Move Up</button>
-        <button onClick={(e) => movePlayer(e, 15)} className="px-4 py-1 bg-slate-800 text-xs rounded hover:bg-indigo-500/20 text-indigo-300 border border-slate-700 font-bold">▼ Move Down</button>
+        <button type="button" onClick={(e) => movePlayer(e, -15)} className="px-4 py-1 bg-slate-800 text-xs rounded hover:bg-indigo-500/20 text-indigo-300 border border-slate-700 font-bold cursor-pointer">▲ Move Up</button>
+        <button type="button" onClick={(e) => movePlayer(e, 15)} className="px-4 py-1 bg-slate-800 text-xs rounded hover:bg-indigo-500/20 text-indigo-300 border border-slate-700 font-bold cursor-pointer">▼ Move Down</button>
       </div>
     </div>
   )
 }
 
 // 4. MEMORY CARD MATCHING GAME
-export function MemoryGame() {
-  const icons = ['⚛️', '🐍', '🚀', '💻', '⚡', '🎮', '🔥', '🎨']
+const MEMORY_ICONS = ['⚛️', '🐍', '🚀', '💻', '⚡', '🎮', '🔥', '🎨']
+
+export function MemoryGame({ onReturnToPrompt }) {
   const [cards, setCards] = useState([])
   const [flipped, setFlipped] = useState([])
   const [matched, setMatched] = useState([])
 
-  const initGame = () => {
-    const deck = [...icons, ...icons].sort(() => Math.random() - 0.5).map((val, id) => ({ id, val }))
+  const initGame = useCallback(() => {
+    const deck = [...MEMORY_ICONS, ...MEMORY_ICONS]
+      .sort(() => Math.random() - 0.5)
+      .map((val, id) => ({ id, val }))
     setCards(deck)
     setFlipped([])
     setMatched([])
-  }
+  }, [])
 
   useEffect(() => {
     initGame()
-  }, [])
+  }, [initGame])
 
   const handleCardClick = (e, idx) => {
     e.stopPropagation()
@@ -383,8 +473,9 @@ export function MemoryGame() {
 
   return (
     <div className="my-3 inline-block rounded-2xl border border-purple-500/40 bg-black/95 p-4 font-mono shadow-2xl">
-      <div className="flex justify-between items-center text-xs font-bold text-purple-400 mb-2">
+      <div className="flex justify-between items-center text-xs font-bold text-purple-400 mb-2 gap-3">
         <span>🃏 MEMORY MATCH ({matched.length / 2}/8 Pairs)</span>
+        <ExitPromptButton onReturnToPrompt={onReturnToPrompt} />
       </div>
 
       <div className="grid grid-cols-4 gap-1.5 w-48 h-48 mx-auto">
@@ -392,7 +483,8 @@ export function MemoryGame() {
           const isOpen = flipped.includes(idx) || matched.includes(idx)
           return (
             <button
-              key={idx}
+              key={card.id}
+              type="button"
               onClick={(e) => handleCardClick(e, idx)}
               className={`flex items-center justify-center text-base rounded-xl border transition-all cursor-pointer ${
                 isOpen ? 'bg-purple-950/80 border-purple-400 shadow-[0_0_10px_rgba(192,132,252,0.4)]' : 'bg-slate-900 border-slate-700 hover:border-purple-500/50'
@@ -405,7 +497,7 @@ export function MemoryGame() {
       </div>
 
       <div className="mt-3 flex justify-center">
-        <button onClick={initGame} className="text-xs bg-purple-500/20 text-purple-300 px-4 py-1.5 rounded-lg border border-purple-500/40 hover:bg-purple-500/30 transition-all cursor-pointer font-bold">
+        <button type="button" onClick={initGame} className="text-xs bg-purple-500/20 text-purple-300 px-4 py-1.5 rounded-lg border border-purple-500/40 hover:bg-purple-500/30 transition-all cursor-pointer font-bold">
           Shuffle Deck
         </button>
       </div>
@@ -414,96 +506,161 @@ export function MemoryGame() {
 }
 
 // 5. 2048 TILE GAME
-export function Game2048() {
-  const [grid, setGrid] = useState([
-    [0, 2, 0, 0],
-    [0, 0, 4, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-  ])
-  const [score, setScore] = useState(6)
+const INITIAL_2048_GRID = [
+  [0, 2, 0, 0],
+  [0, 0, 4, 0],
+  [0, 0, 0, 0],
+  [0, 0, 0, 0],
+]
 
-  const slideLeft = (row) => {
-    let arr = row.filter((val) => val !== 0)
-    for (let i = 0; i < arr.length - 1; i++) {
-      if (arr[i] === arr[i + 1]) {
-        arr[i] *= 2
-        setScore((s) => s + arr[i])
-        arr[i + 1] = 0
-      }
+function slideRowLeft(row) {
+  let scoreDelta = 0
+  let arr = row.filter((val) => val !== 0)
+  for (let i = 0; i < arr.length - 1; i++) {
+    if (arr[i] === arr[i + 1]) {
+      arr[i] *= 2
+      scoreDelta += arr[i]
+      arr[i + 1] = 0
     }
-    arr = arr.filter((val) => val !== 0)
-    while (arr.length < 4) arr.push(0)
-    return arr
   }
+  arr = arr.filter((val) => val !== 0)
+  while (arr.length < 4) arr.push(0)
+  return { row: arr, scoreDelta }
+}
 
-  const move = (e, dir) => {
+function transposeGrid(matrix) {
+  return matrix[0].map((_, colIndex) => matrix.map((row) => row[colIndex]))
+}
+
+function gridsEqual(a, b) {
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (a[r][c] !== b[r][c]) return false
+    }
+  }
+  return true
+}
+
+function is2048GameOver(grid) {
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (grid[r][c] === 0) return false
+      if (r < 3 && grid[r][c] === grid[r + 1][c]) return false
+      if (c < 3 && grid[r][c] === grid[r][c + 1]) return false
+    }
+  }
+  return true
+}
+
+export function Game2048({ onReturnToPrompt }) {
+  const [state, setState] = useState({
+    grid: INITIAL_2048_GRID.map((r) => [...r]),
+    score: 6,
+  })
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    containerRef.current?.focus()
+  }, [])
+
+  const move = useCallback((e, dir) => {
     if (e) e.stopPropagation()
-    let newGrid = [...grid.map((r) => [...r])]
+    setState((prev) => {
+      let working = prev.grid.map((r) => [...r])
+      let totalDelta = 0
 
-    // Helper function to swap rows and columns
-const transpose = (matrix) => 
-  matrix[0].map((_, colIndex) => matrix.map(row => row[colIndex]));
+      const slideMatrixLeft = (mat) =>
+        mat.map((row) => {
+          const res = slideRowLeft(row)
+          totalDelta += res.scoreDelta
+          return res.row
+        })
 
-if (dir === 'LEFT') {
-  newGrid = newGrid.map((row) => slideLeft(row));
-} else if (dir === 'RIGHT') {
-  newGrid = newGrid.map((row) => slideLeft([...row].reverse()).reverse());
-} else if (dir === 'UP') {
-  newGrid = transpose(newGrid);
-  newGrid = newGrid.map((row) => slideLeft(row));
-  newGrid = transpose(newGrid);
-} else if (dir === 'DOWN') {
-  newGrid = transpose(newGrid);
-  newGrid = newGrid.map((row) => slideLeft([...row].reverse()).reverse());
-  newGrid = transpose(newGrid);
-}     
-    // Add random 2 tile
-    const emptyPos = []
-    newGrid.forEach((r, ri) => r.forEach((c, ci) => { if (c === 0) emptyPos.push([ri, ci]) }))
-    if (emptyPos.length > 0) {
-      const [r, c] = emptyPos[Math.floor(Math.random() * emptyPos.length)]
-      newGrid[r][c] = 2
-    }
-    setGrid(newGrid)
-  }
+      const slideMatrixRight = (mat) =>
+        mat.map((row) => {
+          const res = slideRowLeft([...row].reverse())
+          totalDelta += res.scoreDelta
+          return res.row.reverse()
+        })
+
+      if (dir === 'LEFT') {
+        working = slideMatrixLeft(working)
+      } else if (dir === 'RIGHT') {
+        working = slideMatrixRight(working)
+      } else if (dir === 'UP') {
+        working = transposeGrid(slideMatrixLeft(transposeGrid(working)))
+      } else if (dir === 'DOWN') {
+        working = transposeGrid(slideMatrixRight(transposeGrid(working)))
+      }
+
+      if (gridsEqual(prev.grid, working)) {
+        return prev
+      }
+
+      const emptyPos = []
+      working.forEach((r, ri) => r.forEach((c, ci) => { if (c === 0) emptyPos.push([ri, ci]) }))
+      if (emptyPos.length > 0) {
+        const [r, c] = emptyPos[Math.floor(Math.random() * emptyPos.length)]
+        working[r][c] = Math.random() < 0.9 ? 2 : 4
+      }
+
+      return { grid: working, score: prev.score + totalDelta }
+    })
+  }, [])
 
   const restart = (e) => {
     if (e) e.stopPropagation()
-    setGrid([
-      [0, 2, 0, 0],
-      [0, 0, 4, 0],
-      [0, 0, 0, 0],
-      [0, 0, 0, 0],
-    ])
-    setScore(6)
+    setState({
+      grid: INITIAL_2048_GRID.map((r) => [...r]),
+      score: 6,
+    })
+    containerRef.current?.focus()
   }
 
-  useEffect(() => {
-    const handleKey = (e) => {
-      const key = e.key.toLowerCase()
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 's', 'a', 'd'].includes(key)) {
-        e.preventDefault()
-        e.stopPropagation()
-      }
-      if (key === 'arrowleft' || key === 'a') move(null, 'LEFT')
-      if (key === 'arrowright' || key === 'd') move(null, 'RIGHT')
-      if (key === 'arrowup' || key === 'w') move(null, 'UP')
-      if (key === 'arrowdown' || key === 's') move(null, 'DOWN')
+  const handleKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault()
+      e.stopPropagation()
+      onReturnToPrompt?.(true)
+      return
     }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [grid])
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      onReturnToPrompt?.(false)
+      return
+    }
+    const key = e.key.toLowerCase()
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 's', 'a', 'd'].includes(key)) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    if (key === 'arrowleft' || key === 'a') move(null, 'LEFT')
+    if (key === 'arrowright' || key === 'd') move(null, 'RIGHT')
+    if (key === 'arrowup' || key === 'w') move(null, 'UP')
+    if (key === 'arrowdown' || key === 's') move(null, 'DOWN')
+  }
+
+  const gameOver = is2048GameOver(state.grid)
 
   return (
-    <div className="my-3 inline-block rounded-2xl border border-amber-500/40 bg-black/95 p-4 font-mono shadow-2xl">
-      <div className="flex justify-between items-center text-xs font-bold text-amber-400 mb-2">
+    <div
+      ref={containerRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onClick={() => containerRef.current?.focus()}
+      className="my-3 inline-block rounded-2xl border border-amber-500/40 bg-black/95 p-4 font-mono shadow-2xl outline-none focus:border-amber-400"
+    >
+      <div className="flex justify-between items-center text-xs font-bold text-amber-400 mb-2 gap-3">
         <span>🧩 2048 PUZZLE</span>
-        <span>Score: {score}</span>
+        <div className="flex items-center gap-2">
+          <span>Score: {state.score}</span>
+          <ExitPromptButton onReturnToPrompt={onReturnToPrompt} />
+        </div>
       </div>
 
       <div className="grid grid-cols-4 gap-1.5 w-44 h-44 bg-slate-950 p-2 rounded-xl border border-slate-800 mx-auto">
-        {grid.flat().map((val, idx) => (
+        {state.grid.flat().map((val, idx) => (
           <div
             key={idx}
             className={`flex items-center justify-center font-black rounded-lg text-xs transition-all ${
@@ -522,16 +679,18 @@ if (dir === 'LEFT') {
       </div>
 
       <div className="mt-3 flex flex-col items-center gap-1">
+        <button type="button" onClick={(e) => move(e, 'UP')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold cursor-pointer">▲ Up</button>
         <div className="flex gap-2">
-          <button onClick={(e) => move(e, 'UP')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold">◀ Up</button>
-          <button onClick={(e) => move(e, 'RIGHT')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold">Right ▶</button>
-          <button onClick={(e) => move(e, 'LEFT')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold">◀ Left</button>
-          <button onClick={(e) => move(e, 'DOWN')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold">Down ▶</button>
+          <button type="button" onClick={(e) => move(e, 'LEFT')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold cursor-pointer">◀ Left</button>
+          <button type="button" onClick={(e) => move(e, 'DOWN')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold cursor-pointer">▼ Down</button>
+          <button type="button" onClick={(e) => move(e, 'RIGHT')} className="px-3 py-1 bg-slate-800 text-xs rounded text-amber-300 border border-slate-700 font-bold cursor-pointer">Right ▶</button>
         </div>
       </div>
 
+      {gameOver && <div className="mt-2 text-center text-xs text-red-400 font-bold">No moves left!</div>}
+
       <div className="mt-2 flex justify-center">
-        <button onClick={restart} className="text-xs bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-lg border border-amber-500/40 hover:bg-amber-500/30 transition-all cursor-pointer font-bold">
+        <button type="button" onClick={restart} className="text-xs bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-lg border border-amber-500/40 hover:bg-amber-500/30 transition-all cursor-pointer font-bold">
           Restart 2048
         </button>
       </div>
@@ -660,7 +819,7 @@ const QUIZ_QUESTIONS = [
   },
 ]
 
-export function DeveloperQuizGame({ initialCategory = 'all' }) {
+export function DeveloperQuizGame({ initialCategory = 'all', onReturnToPrompt }) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState(null)
@@ -758,6 +917,7 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
           )}
           <span className="text-emerald-400 font-bold">Score: {score}/{totalQuestions}</span>
           <span className="text-slate-500">Best: {highScore}</span>
+          <ExitPromptButton onReturnToPrompt={onReturnToPrompt} />
         </div>
       </div>
 
@@ -767,6 +927,7 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
           {categories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={(e) => {
                 e.stopPropagation()
                 setSelectedCategory(cat.id)
@@ -796,7 +957,6 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
             {currentQ.question}
           </p>
 
-          {/* Options Grid */}
           <div className="grid grid-cols-1 gap-2">
             {currentQ.options.map((opt, optIdx) => {
               const isChosen = selectedAnswer === optIdx
@@ -816,6 +976,7 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
               return (
                 <button
                   key={optIdx}
+                  type="button"
                   onClick={(e) => handleSelectOption(e, optIdx)}
                   disabled={selectedAnswer !== null}
                   className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs text-left transition-all cursor-pointer ${btnStyle}`}
@@ -829,7 +990,6 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
             })}
           </div>
 
-          {/* Explanation & Next */}
           {selectedAnswer !== null && (
             <div className="mt-3 rounded-xl border border-slate-800 bg-black/60 p-3 animate-fade-in">
               <div className="flex items-center gap-1.5 text-xs font-bold mb-1">
@@ -844,6 +1004,7 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
               </p>
               <div className="mt-2.5 flex justify-end">
                 <button
+                  type="button"
                   onClick={handleNext}
                   className="px-4 py-1.5 rounded-lg bg-red-500 text-white font-bold text-xs hover:bg-red-600 transition-all cursor-pointer shadow-[0_0_15px_rgba(var(--portfolio-accent-rgb,239,68,68),0.3)]"
                 >
@@ -854,7 +1015,6 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
           )}
         </div>
       ) : (
-        /* Results Card */
         <div className="mt-3 text-center py-4 animate-fade-in">
           <div className="text-3xl font-extrabold text-white mb-1">
             {score} / {totalQuestions}
@@ -869,6 +1029,7 @@ export function DeveloperQuizGame({ initialCategory = 'all' }) {
 
           <div className="flex justify-center gap-2">
             <button
+              type="button"
               onClick={handleRestart}
               className="px-4 py-2 rounded-xl bg-red-500 text-white font-bold text-xs hover:bg-red-600 transition-all cursor-pointer shadow-[0_0_15px_rgba(var(--portfolio-accent-rgb,239,68,68),0.3)]"
             >
@@ -925,14 +1086,12 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
 
   const inputAreaRef = useRef(null)
 
-  // Auto-focus input on mount or restart
   useEffect(() => {
     inputAreaRef.current?.focus()
   }, [selectedParaIndex, isCompleted])
 
-  // Timer interval while typing
   useEffect(() => {
-    if (!startTime || isCompleted) return
+    if (!startTime || isCompleted) return undefined
 
     const interval = setInterval(() => {
       setElapsedSeconds(Math.max(1, Math.floor((Date.now() - startTime) / 1000)))
@@ -941,7 +1100,6 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
     return () => clearInterval(interval)
   }, [startTime, isCompleted])
 
-  // Calculate live metrics
   const correctCount = typedText.split('').filter((char, i) => char === targetText[i]).length
   const currentErrors = typedText.split('').filter((char, i) => char !== targetText[i]).length
   const effectiveTimeMinutes = Math.max(1, elapsedSeconds) / 60
@@ -992,7 +1150,17 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
   }
 
   const handleKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      if (!window.getSelection()?.toString()?.trim()?.length) {
+        e.preventDefault()
+        e.stopPropagation()
+        onReturnToPrompt?.(true)
+      }
+      return
+    }
     if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
       onReturnToPrompt?.(true)
       return
     }
@@ -1002,14 +1170,13 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
       return
     }
 
-    // Start timer on first keystroke
     if (!startTime) {
       setStartTime(Date.now())
     }
 
-    // Backspace handling
     if (e.key === 'Backspace') {
       e.preventDefault()
+      e.stopPropagation()
       if (typedText.length > 0) {
         setTypedText((prev) => prev.slice(0, -1))
         setStreak(0)
@@ -1018,9 +1185,9 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
       return
     }
 
-    // Single character input
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault()
+      e.stopPropagation()
       if (typedText.length >= targetText.length) return
 
       const nextChar = e.key
@@ -1045,7 +1212,6 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
       const nextTyped = typedText + nextChar
       setTypedText(nextTyped)
 
-      // Check completion
       if (nextTyped.length === targetText.length) {
         setIsCompleted(true)
         soundFX.playSuccess()
@@ -1205,7 +1371,6 @@ export function TypingSpeedGame({ onReturnToPrompt }) {
           )}
         </div>
       ) : (
-        /* Completion Summary Dashboard */
         <div className="p-5 sm:p-6 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-center animate-fade-in">
           <div className="text-3xl mb-2">🎉</div>
           <h3 className="text-xl sm:text-2xl font-black text-white">Challenge Completed!</h3>

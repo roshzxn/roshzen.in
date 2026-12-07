@@ -1,0 +1,599 @@
+[data-ui-edition='spiderverse'] .app-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-ui-edition='spiderverse'] .site-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 14% 16%, rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.24), transparent 34%),
+    radial-gradient(circle at 86% 18%, rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.22), transparent 34%),
+    radial-gradient(circle at 52% 88%, rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.14), transparent 36%),
+    linear-gradient(135deg, var(--portfolio-bg-solid, #07060d) 0%, #0d0a18 52%, #07060d 100%);
+  transition: background 400ms ease;
+}
+
+[data-ui-edition='spiderverse'] .site-backdrop::before,
+[data-ui-edition='spiderverse'] .site-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Ben-Day Comic Halftone Dot Matrix (stronger in E-1610) */
+[data-ui-edition='spiderverse'] .site-backdrop::before {
+  background-image:
+    radial-gradient(circle, rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.34) 0 1.4px, transparent 1.9px),
+    radial-gradient(circle, rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.28) 0 1.3px, transparent 1.8px);
+  background-position:
+    0 0,
+    11px 11px;
+  background-size:
+    22px 22px,
+    22px 22px;
+  mask-image: radial-gradient(circle at 80% 18%, black 0%, rgba(0, 0, 0, 0.35) 45%, transparent 82%);
+  -webkit-mask-image: radial-gradient(circle at 80% 18%, black 0%, rgba(0, 0, 0, 0.35) 45%, transparent 82%);
+  opacity: 0.42;
+  animation: sv-particle-drift 20s linear infinite;
+}
+
+/* Comic Action Speed-Lines */
+[data-ui-edition='spiderverse'] .site-backdrop::after {
+  background:
+    repeating-linear-gradient(
+      -28deg,
+      transparent 0,
+      transparent 110px,
+      rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.055) 111px,
+      transparent 113px
+    ),
+    repeating-linear-gradient(
+      62deg,
+      transparent 0,
+      transparent 160px,
+      rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.055) 161px,
+      transparent 163px
+    );
+  opacity: 0.7;
+}
+
+/* E-65 Gwen Painterly Watercolor Atmosphere */
+[data-ui-edition='spiderverse'] .fx-e65 .site-backdrop {
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(255, 46, 147, 0.32), transparent 44%),
+    radial-gradient(ellipse at 82% 24%, rgba(34, 211, 238, 0.28), transparent 42%),
+    radial-gradient(ellipse at 50% 82%, rgba(253, 224, 71, 0.12), transparent 48%),
+    linear-gradient(155deg, #090614 0%, #170b2e 48%, #090614 100%);
+}
+
+[data-ui-edition='spiderverse'] .fx-e65 .site-backdrop::before {
+  opacity: 0.2;
+}
+
+/* E-928 Miguel 2099 Nueva York Cyber Atmosphere */
+[data-ui-edition='spiderverse'] .fx-e928 .site-backdrop {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.25), transparent 48%),
+    radial-gradient(circle at 88% 72%, rgba(255, 0, 60, 0.24), transparent 40%),
+    linear-gradient(180deg, #050914 0%, #091228 50%, #050914 100%);
+}
+
+[data-ui-edition='spiderverse'] .fx-e928 .site-backdrop::after {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 96px,
+      rgba(56, 189, 248, 0.065) 97px,
+      transparent 98px
+    );
+}
+
+[data-ui-edition='spiderverse'] .dimension-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  color: var(--sv-secondary, #00f0ff);
+  pointer-events: none;
+}
+
+[data-ui-edition='spiderverse'] .dimension-hex-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.24;
+  background-image:
+    linear-gradient(30deg, rgba(56, 189, 248, 0.18) 12%, transparent 12.5%, transparent 87%, rgba(56, 189, 248, 0.18) 87.5%, rgba(56, 189, 248, 0.18)),
+    linear-gradient(150deg, rgba(56, 189, 248, 0.18) 12%, transparent 12.5%, transparent 87%, rgba(56, 189, 248, 0.18) 87.5%, rgba(56, 189, 248, 0.18)),
+    linear-gradient(30deg, rgba(56, 189, 248, 0.18) 12%, transparent 12.5%, transparent 87%, rgba(56, 189, 248, 0.18) 87.5%, rgba(56, 189, 248, 0.18)),
+    linear-gradient(150deg, rgba(56, 189, 248, 0.18) 12%, transparent 12.5%, transparent 87%, rgba(56, 189, 248, 0.18) 87.5%, rgba(56, 189, 248, 0.18));
+  background-size: 48px 84px;
+  background-position: 0 0, 0 0, 24px 42px, 24px 42px;
+  mask-image: radial-gradient(circle at 60% 30%, black 0%, transparent 78%);
+}
+
+[data-ui-edition='spiderverse'] .tech-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.085) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
+  opacity: 0.34;
+}
+
+[data-ui-edition='spiderverse'] .binary-field {
+  position: absolute;
+  inset: -12vh -16vw;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at 50% 50%, black 0%, transparent 86%);
+  opacity: 0.3;
+}
+
+[data-ui-edition='spiderverse'] .binary-field span {
+  width: max-content;
+  align-self: center;
+  color: rgba(248, 250, 252, 0.13);
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.35rem, 3vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow:
+    -2px 0 rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.35),
+    2px 0 rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.35);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+[data-ui-edition='spiderverse'] .binary-field span:nth-child(odd) {
+  animation: sv-binary-slide-right 24s linear infinite alternate;
+}
+
+[data-ui-edition='spiderverse'] .binary-field span:nth-child(even) {
+  justify-self: end;
+  animation: sv-binary-slide-left 28s linear infinite alternate;
+}
+
+[data-ui-edition='spiderverse'] .scanline {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.05) 48%,
+    transparent 100%
+  );
+  animation: sv-scanline-move 9s ease-in-out infinite alternate;
+}
+
+[data-ui-edition='spiderverse'] .section-shell {
+  width: min(1260px, calc(100% - 1.5rem));
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  [data-ui-edition='spiderverse'] .section-shell {
+    width: min(1260px, calc(100% - 3.5rem));
+  }
+}
+
+/* ================================
+   Spider-Verse Comic Panels & HUD
+================================ */
+[data-ui-edition='spiderverse'] .nav-shell,
+[data-ui-edition='spiderverse'] .glass-panel,
+[data-ui-edition='spiderverse'] .comic-panel {
+  border: 2px solid rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.45);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.11) 1.2px, transparent 1.6px) 0 0 / 12px 12px,
+    linear-gradient(145deg, rgba(16, 12, 28, 0.92), rgba(7, 6, 13, 0.88)),
+    linear-gradient(135deg, rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.08), transparent 48%);
+  box-shadow:
+    5px 5px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.58),
+    -2px -2px 0px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.24),
+    0 22px 65px rgba(0, 0, 0, 0.52);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transform: translateZ(0);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+[data-ui-edition='spiderverse'][data-portfolio-theme='2099'] .comic-panel,
+[data-ui-edition='spiderverse'][data-portfolio-theme='2099'] .glass-panel {
+  border-radius: 4px !important;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 0 28px rgba(56, 189, 248, 0.16),
+    inset 0 0 18px rgba(255, 0, 60, 0.08);
+}
+
+[data-ui-edition='spiderverse'][data-portfolio-theme='gwen'] .comic-panel,
+[data-ui-edition='spiderverse'][data-portfolio-theme='gwen'] .glass-panel {
+  border-color: rgba(255, 46, 147, 0.45);
+  box-shadow:
+    6px 6px 0px rgba(34, 211, 238, 0.52),
+    -3px -3px 0px rgba(255, 46, 147, 0.34),
+    0 24px 70px rgba(9, 6, 20, 0.65);
+}
+
+[data-ui-edition='spiderverse'] .comic-panel-cut {
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+
+[data-ui-edition='spiderverse'] .comic-speech-box {
+  position: relative;
+  border: 2px solid #07060d;
+  background: #f8fafc;
+  color: #07060d;
+  box-shadow: 5px 5px 0px var(--portfolio-accent, #ff1e56);
+}
+
+[data-ui-edition='spiderverse'] .nav-shell {
+  border-color: rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.5);
+  box-shadow:
+    4px 4px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.72),
+    0 18px 60px rgba(0, 0, 0, 0.6);
+}
+
+[data-ui-edition='spiderverse'] .comic-dock {
+  border: 2px solid rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.55);
+  background: rgba(9, 7, 18, 0.92);
+  box-shadow:
+    5px 5px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.8),
+    -2px -2px 0px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.45),
+    0 20px 55px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(14px);
+}
+
+[data-ui-edition='spiderverse'] .chromatic-text {
+  text-shadow:
+    -2px 0 rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.82),
+    2px 0 rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.82);
+}
+
+[data-ui-edition='spiderverse'] .chromatic-glitch:hover {
+  animation: sv-glitch 0.34s steps(2, end) 1;
+}
+
+[data-ui-edition='spiderverse'] .comic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transform: skewX(-7deg);
+  border: 2px solid #07060d;
+  background: var(--sv-yellow, #ffe600);
+  color: #07060d;
+  font-weight: 800;
+  box-shadow: 3px 3px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.95);
+}
+
+[data-ui-edition='spiderverse'] .comic-badge > * {
+  transform: skewX(7deg);
+}
+
+[data-ui-edition='spiderverse'] .comic-btn-primary {
+  border: 2px solid #f8fafc;
+  background: linear-gradient(90deg, var(--portfolio-accent, #ff1e56), #be123c);
+  box-shadow:
+    4px 4px 0px var(--sv-secondary, #00f0ff),
+    0 0 28px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.35);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-ui-edition='spiderverse'] .comic-btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow:
+    6px 6px 0px var(--sv-yellow, #ffe600),
+    0 0 38px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.45);
+}
+
+[data-ui-edition='spiderverse'] .comic-btn-secondary {
+  border: 2px solid rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.65);
+  background: rgba(12, 9, 20, 0.88);
+  box-shadow: 4px 4px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.75);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+[data-ui-edition='spiderverse'] .comic-btn-secondary:hover {
+  transform: translate(-2px, -2px);
+  border-color: var(--sv-yellow, #ffe600);
+  box-shadow: 6px 6px 0px var(--sv-secondary, #00f0ff);
+}
+
+[data-ui-edition='spiderverse'] .hero-title-glow {
+  position: relative;
+}
+
+[data-ui-edition='spiderverse'] .hero-title-glow::before {
+  content: '';
+  position: absolute;
+  inset: -18px -24px 8px -24px;
+  z-index: -1;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 45%, rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.38), transparent 58%),
+    radial-gradient(circle at 75% 55%, rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.32), transparent 56%);
+  filter: blur(28px);
+  animation: sv-red-pulse 4.5s ease-in-out infinite;
+}
+
+[data-ui-edition='spiderverse'] .skill-card,
+[data-ui-edition='spiderverse'] .project-card,
+[data-ui-edition='spiderverse'] .certificate-card,
+[data-ui-edition='spiderverse'] .service-card,
+[data-ui-edition='spiderverse'] .journey-card {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-ui-edition='spiderverse'] .certificate-card::after,
+[data-ui-edition='spiderverse'] .project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.14),
+    transparent 44%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+[data-ui-edition='spiderverse'] .certificate-card:hover::after,
+[data-ui-edition='spiderverse'] .project-card:hover::after {
+  opacity: 1;
+}
+
+[data-ui-edition='spiderverse'] .skill-card:hover,
+[data-ui-edition='spiderverse'] .service-card:hover,
+[data-ui-edition='spiderverse'] .journey-card:hover {
+  transform: translate(-3px, -3px);
+}
+
+[data-ui-edition='spiderverse'] .skill-card:hover,
+[data-ui-edition='spiderverse'] .project-card:hover,
+[data-ui-edition='spiderverse'] .certificate-card:hover,
+[data-ui-edition='spiderverse'] .service-card:hover,
+[data-ui-edition='spiderverse'] .journey-card:hover {
+  border-color: rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.85);
+  box-shadow:
+    7px 7px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.88),
+    -3px -3px 0px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.55),
+    0 26px 70px rgba(0, 0, 0, 0.55);
+}
+
+[data-ui-edition='spiderverse'] .red-corner {
+  position: relative;
+}
+
+[data-ui-edition='spiderverse'] .red-corner:not(.project-card):not(.certificate-card)::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  border-right: 2px solid var(--sv-secondary, #00f0ff);
+  border-top: 2px solid var(--portfolio-accent, #ff1e56);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+[data-ui-edition='spiderverse'] .contact-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 2px solid rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.35);
+  background: rgba(12, 9, 20, 0.9);
+  padding: 0.85rem 1rem;
+  color: #f8fafc;
+  outline: none;
+  box-shadow: 3px 3px 0px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+[data-ui-edition='spiderverse'] .contact-input::placeholder {
+  color: #64748b;
+}
+
+[data-ui-edition='spiderverse'] .contact-input:focus {
+  border-color: var(--sv-yellow, #ffe600);
+  background: rgba(16, 12, 28, 0.96);
+  box-shadow:
+    4px 4px 0px var(--sv-secondary, #00f0ff),
+    0 0 24px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.2);
+  transform: translate(-1px, -1px);
+}
+
+/* ================================
+   Spider-Verse Custom Cursor
+================================ */
+[data-ui-edition='spiderverse'] .custom-cursor {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+body:has(.dt-fullscreen-root) .custom-cursor {
+  display: none !important;
+}
+
+[data-ui-edition='spiderverse'] .cursor-dot,
+[data-ui-edition='spiderverse'] .cursor-ring {
+  pointer-events: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+[data-ui-edition='spiderverse'] .cursor-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--sv-yellow, #ffe600);
+  border: 1.5px solid #07060d;
+  box-shadow:
+    -2px 0 rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.95),
+    2px 0 rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.95);
+}
+
+[data-ui-edition='spiderverse'] .cursor-ring {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--sv-secondary, #00f0ff);
+  box-shadow:
+    3px 0 0 rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.7),
+    -3px 0 0 rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.55),
+    0 0 20px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.3);
+  transition:
+    width 160ms ease,
+    height 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+[data-ui-edition='spiderverse'] .cursor-dot.is-active {
+  width: 11px;
+  height: 11px;
+}
+
+[data-ui-edition='spiderverse'] .cursor-ring.is-active {
+  width: 56px;
+  height: 56px;
+  border-color: var(--portfolio-accent, #ff1e56);
+  background: rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.12);
+}
+
+[data-ui-edition='spiderverse'] .cursor-ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--sv-secondary, #00f0ff);
+  box-shadow: 0 0 0 2px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.65);
+  border-radius: 999px;
+  translate: -50% -50%;
+  animation: sv-cursor-ripple 620ms ease-out forwards;
+}
+
+[data-ui-edition='spiderverse'] .cursor-burst {
+  position: fixed;
+  translate: -50% -110%;
+  padding: 0.15rem 0.55rem;
+  background: var(--sv-yellow, #ffe600);
+  color: #07060d;
+  border: 2px solid #07060d;
+  font-family: 'Bangers', 'Syne', sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0px var(--portfolio-accent, #ff1e56);
+  pointer-events: none;
+  animation: sv-comic-pop 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+[data-ui-edition='spiderverse'] .custom-cursor-enabled,
+[data-ui-edition='spiderverse'] .custom-cursor-enabled a,
+[data-ui-edition='spiderverse'] .custom-cursor-enabled button,
+[data-ui-edition='spiderverse'] .custom-cursor-enabled input,
+[data-ui-edition='spiderverse'] .custom-cursor-enabled textarea,
+[data-ui-edition='spiderverse'] .custom-cursor-enabled select {
+  cursor: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  [data-ui-edition='spiderverse'] .custom-cursor {
+    display: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  [data-ui-edition='spiderverse'] .nav-shell,
+  [data-ui-edition='spiderverse'] .glass-panel,
+  [data-ui-edition='spiderverse'] .comic-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-ui-edition='spiderverse'] .site-backdrop::before {
+    animation: none;
+  }
+
+  [data-ui-edition='spiderverse'] .binary-field {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-edition='spiderverse'] .site-backdrop::before,
+  [data-ui-edition='spiderverse'] .scanline,
+  [data-ui-edition='spiderverse'] .hero-title-glow::before,
+  [data-ui-edition='spiderverse'] .binary-field span {
+    animation: none !important;
+  }
+}
+
+@keyframes sv-scanline-move {
+  from { transform: translateY(-16%); }
+  to { transform: translateY(16%); }
+}
+
+@keyframes sv-particle-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-90px, 70px, 0); }
+}
+
+@keyframes sv-binary-slide-right {
+  from { transform: translate3d(-34vw, 0, 0); }
+  to { transform: translate3d(34vw, 0, 0); }
+}
+
+@keyframes sv-binary-slide-left {
+  from { transform: translate3d(34vw, 0, 0); }
+  to { transform: translate3d(-34vw, 0, 0); }
+}
+
+@keyframes sv-red-pulse {
+  0%, 100% { opacity: 0.58; transform: scale(0.98); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+
+@keyframes sv-cursor-ripple {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(4.5); }
+}
+
+@keyframes sv-glitch {
+  0% { transform: translate(0, 0); text-shadow: -2px 0 var(--sv-secondary, #00f0ff), 2px 0 var(--portfolio-accent, #ff1e56); }
+  25% { transform: translate(-2px, 1px); text-shadow: 3px 0 var(--sv-secondary, #00f0ff), -3px 0 var(--portfolio-accent, #ff1e56); }
+  50% { transform: translate(2px, -1px); text-shadow: -3px 1px var(--sv-yellow, #ffe600), 3px -1px var(--sv-secondary, #00f0ff); }
+  75% { transform: translate(-1px, -1px); text-shadow: 2px 0 var(--portfolio-accent, #ff1e56), -2px 0 var(--sv-secondary, #00f0ff); }
+  100% { transform: translate(0, 0); text-shadow: -2px 0 var(--sv-secondary, #00f0ff), 2px 0 var(--portfolio-accent, #ff1e56); }
+}
+
+@keyframes sv-comic-pop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.55) rotate(-10deg); }
+  30% { opacity: 1; transform: translateY(-6px) scale(1.12) rotate(4deg); }
+  100% { opacity: 0; transform: translateY(-28px) scale(0.95) rotate(-3deg); }
+}

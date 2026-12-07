@@ -99,7 +99,7 @@ export async function deleteLink(id) {
 export async function updateProfile(profileUpdates) {
   if (!isSupabaseConfigured) return { ...defaultProfile, ...profileUpdates }
 
-  const { data: currentProfile } = await supabase.from('profiles').select('id').single()
+  const { data: currentProfile } = await supabase.from('profiles').select('id').limit(1).maybeSingle()
 
   const payload = {
     name: profileUpdates.name,

@@ -134,6 +134,37 @@ class SoundFX {
     }
   }
 
+  playError() {
+    if (!this.enabled) return
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    try {
+      const now = ctx.currentTime
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+
+      osc.type = 'sawtooth'
+      osc.frequency.setValueAtTime(190, now)
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.09)
+
+      gain.gain.setValueAtTime(0.08, now)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1)
+
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+
+      osc.start(now)
+      osc.stop(now + 0.11)
+    } catch {
+      // Ignore
+    }
+  }
+
+  playSuccess() {
+    this.playAccessGranted()
+  }
+
   playBoot() {
     if (!this.enabled) return
     const ctx = this.getAudioContext()

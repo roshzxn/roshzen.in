@@ -17,6 +17,9 @@ export const StaggeredMenu = ({
   changeMenuColorOnOpen = true,
   isFixed = false,
   closeOnClickAway = true,
+  variant = 'classic',
+  headerExtra = /** @type {import('react').ReactNode} */ (null),
+  onLogoClick = /** @type {(() => void) | undefined} */ (undefined),
   onMenuOpen = undefined,
   onMenuClose = undefined
 }) => {
@@ -378,7 +381,18 @@ export const StaggeredMenu = ({
         })()}
       </div>
       <header className="staggered-menu-header" aria-label="Main navigation header">
-        <a href="#home" className="sm-logo flex items-center text-decoration-none" onClick={closeMenu} aria-label="Arun Roshan home">
+        <a
+          href="#home"
+          className="sm-logo flex items-center gap-2.5 text-decoration-none"
+          onClick={(e) => {
+            if (onLogoClick) {
+              e.preventDefault();
+              onLogoClick();
+            }
+            closeMenu();
+          }}
+          aria-label="Arun Roshan home"
+        >
           {logoUrl ? (
             <img
               src={logoUrl}
@@ -386,42 +400,60 @@ export const StaggeredMenu = ({
               className="sm-logo-img"
               draggable={false}
             />
+          ) : variant === 'spiderverse' ? (
+            <span className="grid h-9 w-9 place-items-center border-2 border-[#00f0ff] bg-[var(--portfolio-accent,#ff1e56)] font-comic text-sm font-black text-white shadow-[2px_2px_0px_#ffe600] -skew-x-6">
+              AR
+            </span>
           ) : (
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-red-500 to-red-800 font-mono text-sm font-black text-white shadow-[0_0_22px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)]">
               AR
             </span>
           )}
-        </a>
-
-        {/* Centered Name */}
-        <a href="#home" className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center text-decoration-none pointer-events-auto" onClick={closeMenu}>
-          <span className="font-mono text-sm font-bold text-white leading-tight tracking-wide">Arun Roshan</span>
-          <span className="text-[10px] text-red-400 font-semibold leading-tight">RoshZen</span>
-        </a>
-
-        <button
-          ref={toggleBtnRef}
-          className="sm-toggle"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="staggered-menu-panel"
-          onClick={toggleMenu}
-          type="button"
-        >
-          <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
-            <span ref={textInnerRef} className="sm-toggle-textInner">
-              {textLines.map((l, i) => (
-                <span className="sm-toggle-line" key={i}>
-                  {l}
-                </span>
-              ))}
+          {variant === 'spiderverse' && (
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-sm font-extrabold text-white tracking-wide">RoshZen</span>
+              <span className="font-mono text-[10px] text-[#00f0ff] hidden sm:block">Arun Roshan</span>
             </span>
-          </span>
-          <span ref={iconRef} className="sm-icon" aria-hidden="true">
-            <span ref={plusHRef} className="sm-icon-line" />
-            <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
-          </span>
-        </button>
+          )}
+        </a>
+
+        {variant !== 'spiderverse' && (
+          <a
+            href="#home"
+            className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center text-decoration-none pointer-events-auto"
+            onClick={closeMenu}
+          >
+            <span className="font-mono text-sm font-bold text-white leading-tight tracking-wide">Arun Roshan</span>
+            <span className="text-[10px] text-red-400 font-semibold leading-tight">RoshZen</span>
+          </a>
+        )}
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {headerExtra}
+          <button
+            ref={toggleBtnRef}
+            className="sm-toggle"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="staggered-menu-panel"
+            onClick={toggleMenu}
+            type="button"
+          >
+            <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
+              <span ref={textInnerRef} className="sm-toggle-textInner">
+                {textLines.map((l, i) => (
+                  <span className="sm-toggle-line" key={i}>
+                    {l}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span ref={iconRef} className="sm-icon" aria-hidden="true">
+              <span ref={plusHRef} className="sm-icon-line" />
+              <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
+            </span>
+          </button>
+        </div>
       </header>
 
       <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open}>
@@ -435,7 +467,13 @@ export const StaggeredMenu = ({
                     href={it.link}
                     aria-label={it.ariaLabel}
                     data-index={idx + 1}
-                    onClick={closeMenu}
+                    onClick={(e) => {
+                      if (it.onClick) {
+                        e.preventDefault();
+                        it.onClick(it);
+                      }
+                      closeMenu();
+                    }}
                   >
                     <span className="sm-panel-itemLabel">{it.label}</span>
                   </a>

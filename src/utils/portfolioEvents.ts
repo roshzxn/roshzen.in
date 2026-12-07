@@ -10,9 +10,47 @@ export type PortfolioDataScope =
   | 'inquiries'
   | 'all'
 
+export type PortfolioUiEdition = 'classic' | 'spiderverse'
+export type SwitchEditionTarget = PortfolioUiEdition | 'toggle'
+
 export const ADMIN_TAB_STORAGE_KEY = 'roshzen_admin_tab'
 export const PORTFOLIO_DATA_EVENT = 'portfolio-data-change'
+export const OPEN_TERMINAL_EVENT = 'roshzen-open-terminal'
+export const NAVIGATE_SECTION_EVENT = 'roshzen-navigate-section'
+export const SWITCH_EDITION_EVENT = 'roshzen-switch-edition'
+
+export function openHoloTerminal(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.dispatchEvent(new CustomEvent(OPEN_TERMINAL_EVENT))
+  } catch {
+    // Ignore
+  }
+}
+
+export function navigatePortfolioSection(sectionId: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.dispatchEvent(new CustomEvent(NAVIGATE_SECTION_EVENT, { detail: { sectionId } }))
+  } catch {
+    // Ignore
+  }
+}
+
+export function switchPortfolioEdition(target: SwitchEditionTarget = 'toggle'): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.dispatchEvent(new CustomEvent(SWITCH_EDITION_EVENT, { detail: { target } }))
+  } catch {
+    // Ignore
+  }
+}
 const LOCAL_OVERRIDE_PREFIX = 'roshzen_local_override_'
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && UUID_RE.test(value)
+}
 
 export function markLocalOverride(scope: PortfolioDataScope): void {
   if (typeof window === 'undefined') return

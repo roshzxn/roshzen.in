@@ -5,14 +5,21 @@ import {
   clearLocalOverride,
   consumePendingAdminTab,
   emitPortfolioDataChange,
+  markLocalOverride,
   PORTFOLIO_DATA_EVENT,
 } from '../../utils/portfolioEvents'
-import { fetchProfile } from '../lib/supabaseService'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
+import {
+  fetchProfile,
+  LINKS_STORAGE_KEY,
+  PROFILE_STORAGE_KEY,
+} from '../lib/supabaseService'
 import {
   getAllLinksAdmin,
   createLink,
   updateLink,
   deleteLink,
+  reorderLinks,
   updateProfile,
   getAnalyticsSummary,
 } from '../lib/linkService'
@@ -175,8 +182,18 @@ export default function AdminDashboard({ onLogout }) {
   useEffect(() => {
     loadDashboardData()
     const syncListener = () => loadDashboardData()
+    const tabSyncListener = () => {
+      const requested = consumePendingAdminTab()
+      if (requested && VALID_ADMIN_TABS.has(requested)) {
+        setActiveTab(requested)
+      }
+    }
     window.addEventListener(PORTFOLIO_DATA_EVENT, syncListener)
-    return () => window.removeEventListener(PORTFOLIO_DATA_EVENT, syncListener)
+    window.addEventListener('hashchange', tabSyncListener)
+    return () => {
+      window.removeEventListener(PORTFOLIO_DATA_EVENT, syncListener)
+      window.removeEventListener('hashchange', tabSyncListener)
+    }
   }, [])
 
   async function loadDashboardData() {
@@ -288,7 +305,9 @@ export default function AdminDashboard({ onLogout }) {
     }
   }
 
-  const handleMoveCertPosition = async (index, direction) => {
+  const handleMoveCertPosition = async (certId, direction) => {
+    const index = certificates.findIndex((c) => c.id === certId)
+    if (index < 0) return
     const newCerts = [...certificates]
     const targetIndex = direction === 'up' ? index - 1 : index + 1
     if (targetIndex < 0 || targetIndex >= newCerts.length) return
@@ -391,7 +410,9 @@ export default function AdminDashboard({ onLogout }) {
     }
   }
 
-  const handleMoveProjectPosition = async (index, direction) => {
+  const handleMoveProjectPosition = async (projectId, direction) => {
+    const index = projects.findIndex((p) => p.id === projectId)
+    if (index < 0) return
     const newProjs = [...projects]
     const targetIndex = direction === 'up' ? index - 1 : index + 1
     if (targetIndex < 0 || targetIndex >= newProjs.length) return
@@ -496,9 +517,7 @@ export default function AdminDashboard({ onLogout }) {
 
     setLinks(newLinks)
     try {
-      await Promise.all(
-        newLinks.map((l, i) => updateLink(l.id, { position: i + 1 }))
-      )
+      await reorderLinks(newLinks)
     } catch {
       // fallback
     }
@@ -553,20 +572,45 @@ export default function AdminDashboard({ onLogout }) {
     reader.onload = async (event) => {
       try {
         const data = JSON.parse(event.target.result)
-        if (data.certificates) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          throw new Error('Invalid backup object structure.')
+        }
+        let restoredSections = 0
+        if (data.profile && typeof data.profile === 'object' && !Array.isArray(data.profile)) {
+          localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data.profile))
+          markLocalOverride('profile')
+          restoredSections += 1
+        }
+        if (Array.isArray(data.links)) {
+          localStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(data.links))
+          markLocalOverride('links')
+          restoredSections += 1
+        }
+        if (Array.isArray(data.certificates)) {
           localStorage.setItem('roshzen_certificates', JSON.stringify(data.certificates))
+          markLocalOverride('certificates')
+          restoredSections += 1
         }
-        if (data.projects) {
+        if (Array.isArray(data.projects)) {
           localStorage.setItem('roshzen_projects', JSON.stringify(data.projects))
+          markLocalOverride('projects')
+          restoredSections += 1
         }
-        if (data.inquiries) {
+        if (Array.isArray(data.inquiries)) {
           localStorage.setItem('roshzen_inquiries', JSON.stringify(data.inquiries))
+          markLocalOverride('inquiries')
+          restoredSections += 1
+        }
+        if (restoredSections === 0) {
+          throw new Error('Backup JSON contains no valid portfolio sections.')
         }
         emitPortfolioDataChange('all')
         showToast('Backup restored successfully!')
         loadDashboardData()
       } catch (err) {
         alert('Failed to parse backup JSON: ' + err.message)
+      } finally {
+        e.target.value = ''
       }
     }
     reader.readAsText(file)
@@ -819,7 +863,10 @@ export default function AdminDashboard({ onLogout }) {
                     (c.skills &&
                       c.skills.some((s) => s.toLowerCase().includes(certSearch.toLowerCase())))
                 )
-                .map((cert, index) => (
+                .map((cert) => {
+                  const realIndex = certificates.findIndex((c) => c.id === cert.id)
+                  const isFiltered = Boolean(certSearch.trim())
+                  return (
                   <div
                     key={cert.id}
                     className={`p-5 rounded-3xl border backdrop-blur-xl transition flex flex-col md:flex-row md:items-center justify-between gap-5 ${
@@ -833,18 +880,18 @@ export default function AdminDashboard({ onLogout }) {
                       {/* Reorder Buttons */}
                       <div className="flex flex-col gap-1 pt-1">
                         <button
-                          onClick={() => handleMoveCertPosition(index, 'up')}
-                          disabled={index === 0}
+                          onClick={() => handleMoveCertPosition(cert.id, 'up')}
+                          disabled={isFiltered || realIndex <= 0}
                           className="p-1.5 rounded bg-white/5 hover:bg-white/10 disabled:opacity-20 text-slate-400 cursor-pointer"
-                          title="Move up"
+                          title={isFiltered ? 'Clear search filter to reorder' : 'Move up'}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => handleMoveCertPosition(index, 'down')}
-                          disabled={index === certificates.length - 1}
+                          onClick={() => handleMoveCertPosition(cert.id, 'down')}
+                          disabled={isFiltered || realIndex === certificates.length - 1}
                           className="p-1.5 rounded bg-white/5 hover:bg-white/10 disabled:opacity-20 text-slate-400 cursor-pointer"
-                          title="Move down"
+                          title={isFiltered ? 'Clear search filter to reorder' : 'Move down'}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -933,9 +980,9 @@ export default function AdminDashboard({ onLogout }) {
 
                     {/* Actions */}
                     <div className="flex items-center gap-2 self-end md:self-center shrink-0">
-                      {(cert.viewUrl || cert.certificateImage) && (
+                      {sanitizeSafeUrl(cert.viewUrl || cert.certificateImage, { allowRelative: true }) && (
                         <a
-                          href={cert.viewUrl || cert.certificateImage}
+                          href={sanitizeSafeUrl(cert.viewUrl || cert.certificateImage, { allowRelative: true }) || '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
@@ -945,9 +992,9 @@ export default function AdminDashboard({ onLogout }) {
                         </a>
                       )}
 
-                      {cert.verifyUrl && (
+                      {sanitizeSafeUrl(cert.verifyUrl) && (
                         <a
-                          href={cert.verifyUrl}
+                          href={sanitizeSafeUrl(cert.verifyUrl) || '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition"
@@ -985,7 +1032,8 @@ export default function AdminDashboard({ onLogout }) {
                       </button>
                     </div>
                   </div>
-                ))}
+                  )
+                })}
             </div>
           </div>
         )}
@@ -1090,7 +1138,10 @@ export default function AdminDashboard({ onLogout }) {
                     p.title.toLowerCase().includes(projectSearch.toLowerCase()) ||
                     p.idea.toLowerCase().includes(projectSearch.toLowerCase())
                 )
-                .map((proj, index) => (
+                .map((proj) => {
+                  const realIndex = projects.findIndex((p) => p.id === proj.id)
+                  const isFiltered = Boolean(projectSearch.trim())
+                  return (
                   <div
                     key={proj.id}
                     className={`p-5 rounded-2xl border backdrop-blur-xl transition flex flex-col md:flex-row md:items-center justify-between gap-4 ${
@@ -1102,16 +1153,18 @@ export default function AdminDashboard({ onLogout }) {
                     <div className="flex items-start gap-4 min-w-0 flex-1">
                       <div className="flex flex-col gap-1 pt-1">
                         <button
-                          onClick={() => handleMoveProjectPosition(index, 'up')}
-                          disabled={index === 0}
+                          onClick={() => handleMoveProjectPosition(proj.id, 'up')}
+                          disabled={isFiltered || realIndex <= 0}
                           className="p-1 rounded bg-white/5 hover:bg-white/10 disabled:opacity-20 text-slate-400 cursor-pointer"
+                          title={isFiltered ? 'Clear search filter to reorder' : 'Move up'}
                         >
                           <ArrowUp className="w-3 h-3" />
                         </button>
                         <button
-                          onClick={() => handleMoveProjectPosition(index, 'down')}
-                          disabled={index === projects.length - 1}
+                          onClick={() => handleMoveProjectPosition(proj.id, 'down')}
+                          disabled={isFiltered || realIndex === projects.length - 1}
                           className="p-1 rounded bg-white/5 hover:bg-white/10 disabled:opacity-20 text-slate-400 cursor-pointer"
+                          title={isFiltered ? 'Clear search filter to reorder' : 'Move down'}
                         >
                           <ArrowDown className="w-3 h-3" />
                         </button>
@@ -1182,7 +1235,8 @@ export default function AdminDashboard({ onLogout }) {
                       </button>
                     </div>
                   </div>
-                ))}
+                  )
+                })}
             </div>
           </div>
         )}
@@ -1224,7 +1278,7 @@ export default function AdminDashboard({ onLogout }) {
             {/* Filter Chips & Search Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                {['ALL', 'UNREAD', 'Portfolio website', 'React app ideas'].map((f) => (
+                {['ALL', 'UNREAD', 'Portfolio website', 'React app idea', 'Web Applications', 'Student project'].map((f) => (
                   <button
                     key={f}
                     onClick={() => setInboxFilter(f)}

@@ -9,6 +9,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false)
+      return
+    }
+
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
@@ -29,6 +34,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = async (email, password) => {
+    if (!supabase) {
+      throw new Error('Supabase is not configured. Check your environment variables.')
+    }
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -38,6 +46,11 @@ export function AuthProvider({ children }) {
   }
 
   const logout = async () => {
+    if (!supabase) {
+      setSession(null)
+      setUser(null)
+      return
+    }
     const { error } = await supabase.auth.signOut()
     if (error) throw error
   }

@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient'
-import { hasLocalOverride } from '../../utils/portfolioEvents'
+import { hasLocalOverride, isUuid } from '../../utils/portfolioEvents'
 
 export const PROFILE_STORAGE_KEY = 'roshzen_profile'
 export const LINKS_STORAGE_KEY = 'roshzen_links'
@@ -194,7 +194,7 @@ export async function recordAnalyticsEvent(linkId, eventType = 'click') {
     if (supabase) {
       await supabase.from('analytics').insert([
         {
-          link_id: linkId,
+          link_id: isUuid(linkId) ? linkId : null,
           event_type: eventType,
           created_at: new Date().toISOString(),
         },

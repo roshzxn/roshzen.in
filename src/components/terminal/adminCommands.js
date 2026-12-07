@@ -33,9 +33,35 @@ import {
   clearAllSubmissions,
 } from '../../private-links/lib/submissionService'
 import { supabase, isSupabaseConfigured } from '../../private-links/lib/supabaseClient'
-import { clearLocalOverride, emitPortfolioDataChange, setPendingAdminTab } from '../../utils/portfolioEvents'
+import {
+  clearLocalOverride,
+  emitPortfolioDataChange,
+  navigatePortfolioSection,
+  setPendingAdminTab,
+} from '../../utils/portfolioEvents'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
 
 const makeOutput = (type, lines) => ({ type, lines: Array.isArray(lines) ? lines : [lines] })
+
+function computeMovedList(items, index, dir) {
+  const normalizedDir = (dir || '').toLowerCase()
+  let targetIdx
+  if (normalizedDir === 'up') targetIdx = Math.max(0, index - 1)
+  else if (normalizedDir === 'down') targetIdx = Math.min(items.length - 1, index + 1)
+  else if (normalizedDir === 'top') targetIdx = 0
+  else if (normalizedDir === 'bottom') targetIdx = items.length - 1
+  else if (/^\d+$/.test(normalizedDir)) {
+    targetIdx = Math.min(Math.max(0, parseInt(normalizedDir, 10) - 1), items.length - 1)
+  } else {
+    return { changed: false, invalid: true, targetIdx: index, reordered: items }
+  }
+
+  if (targetIdx === index) return { changed: false, invalid: false, targetIdx, reordered: items }
+  const reordered = [...items]
+  const [moved] = reordered.splice(index, 1)
+  reordered.splice(targetIdx, 0, moved)
+  return { changed: true, invalid: false, targetIdx, reordered }
+}
 
 const ADMIN_TABS = ['certificates', 'projects', 'links', 'inbox', 'profile', 'analytics', 'backup', 'preview']
 const PORTFOLIO_SECTIONS = ['home', 'about', 'skills', 'projects', 'certificates', 'journey', 'services', 'contact']
@@ -225,10 +251,12 @@ function navigateSpa(targetHash) {
 }
 
 function scrollSection(id) {
+  navigatePortfolioSection(id)
   if (typeof document === 'undefined') return false
   const el = document.getElementById(id)
-  if (!el) return false
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   return true
 }
 
@@ -498,19 +526,13 @@ async function handleProjectAdmin(subCmd, rawArgs, context) {
     const { item, index } = resolveRef(projects, ref)
     if (!item) return { outputs: [makeOutput('error', `Project "${ref}" not found.`)] }
 
-    let targetIndex = index
-    if (dir === 'up') targetIndex = Math.max(0, index - 1)
-    else if (dir === 'down') targetIndex = Math.min(projects.length - 1, index + 1)
-    else if (dir === 'top') targetIndex = 0
-    else if (dir === 'bottom') targetIndex = projects.length - 1
-    else if (/^\d+$/.test(dir)) targetIndex = Math.min(Math.max(0, parseInt(dir, 10) - 1), projects.length - 1)
-
-    if (targetIndex === index) return { outputs: [makeOutput('output', `"${item.title}" is already at position #${index + 1}.`)] }
-    const reordered = [...projects]
-    const [moved] = reordered.splice(index, 1)
-    reordered.splice(targetIndex, 0, moved)
-    await reorderProjects(reordered)
-    return { outputs: [makeOutput('success', `✓ Moved "${item.title}" from #${index + 1} to #${targetIndex + 1}.`)] }
+    const movedRes = computeMovedList(projects, index, dir)
+    if (movedRes.invalid) {
+      return { outputs: [makeOutput('error', `Invalid move direction "${dir}". Use: up, down, top, bottom, or position number.`)] }
+    }
+    if (!movedRes.changed) return { outputs: [makeOutput('output', `"${item.title}" is already at position #${index + 1}.`)] }
+    await reorderProjects(movedRes.reordered)
+    return { outputs: [makeOutput('success', `✓ Moved "${item.title}" from #${index + 1} to #${movedRes.targetIdx + 1}.`)] }
   }
 
   if (action === 'rm' || action === 'delete' || action === 'del') {
@@ -655,14 +677,16 @@ async function handleCertsAdmin(subCmd, rawArgs, context) {
 
   if (action === 'mv' || action === 'move') {
     const dir = (positional[1] || '').toLowerCase()
+    if (!ref || !dir) return { outputs: [makeOutput('error', 'Usage: certs mv <#|name> <up|down|top|bottom|pos>')] }
     const { item, index } = resolveRef(certs, ref, ['title', 'issuer'])
     if (!item) return { outputs: [makeOutput('error', `Certificate "${ref}" not found.`)] }
-    const targetIdx = dir === 'up' ? Math.max(0, index - 1) : Math.min(certs.length - 1, index + 1)
-    const reordered = [...certs]
-    const [moved] = reordered.splice(index, 1)
-    reordered.splice(targetIdx, 0, moved)
-    await reorderCertificates(reordered)
-    return { outputs: [makeOutput('success', `✓ Reordered "${item.title}" to #${targetIdx + 1}.`)] }
+    const movedRes = computeMovedList(certs, index, dir)
+    if (movedRes.invalid) {
+      return { outputs: [makeOutput('error', `Invalid move direction "${dir}". Use: up, down, top, bottom, or position number.`)] }
+    }
+    if (!movedRes.changed) return { outputs: [makeOutput('output', `"${item.title}" is already at position #${index + 1}.`)] }
+    await reorderCertificates(movedRes.reordered)
+    return { outputs: [makeOutput('success', `✓ Reordered "${item.title}" to #${movedRes.targetIdx + 1}.`)] }
   }
 
   if (action === 'rm' || action === 'delete') {
@@ -698,8 +722,10 @@ async function handleLinksAdmin(subCmd, rawArgs, context) {
     }
     const { item } = resolveRef(links, target)
     if (!item) return { outputs: [makeOutput('error', `Link "${target}" not found.`)] }
-    window.open(item.url, '_blank', 'noopener,noreferrer')
-    return { outputs: [makeOutput('success', `⚡ Opened "${item.title}": ${item.url}`)] }
+    const safeUrl = sanitizeSafeUrl(item.url)
+    if (!safeUrl) return { outputs: [makeOutput('error', `Refusing to open unsafe URL for "${item.title}".`)] }
+    window.open(safeUrl, '_blank', 'noopener,noreferrer')
+    return { outputs: [makeOutput('success', `⚡ Opened "${item.title}": ${safeUrl}`)] }
   }
 
   if (action === 'ls' || action === 'list') {
@@ -777,14 +803,16 @@ async function handleLinksAdmin(subCmd, rawArgs, context) {
 
   if (action === 'mv' || action === 'move') {
     const dir = (positional[1] || '').toLowerCase()
+    if (!ref || !dir) return { outputs: [makeOutput('error', 'Usage: link mv <#|name> <up|down|top|bottom|pos>')] }
     const { item, index } = resolveRef(links, ref)
     if (!item) return { outputs: [makeOutput('error', `Link "${ref}" not found.`)] }
-    const targetIdx = dir === 'up' ? Math.max(0, index - 1) : Math.min(links.length - 1, index + 1)
-    const reordered = [...links]
-    const [moved] = reordered.splice(index, 1)
-    reordered.splice(targetIdx, 0, moved)
-    await reorderLinks(reordered)
-    return { outputs: [makeOutput('success', `✓ Moved link "${item.title}" to #${targetIdx + 1}.`)] }
+    const movedRes = computeMovedList(links, index, dir)
+    if (movedRes.invalid) {
+      return { outputs: [makeOutput('error', `Invalid move direction "${dir}". Use: up, down, top, bottom, or position number.`)] }
+    }
+    if (!movedRes.changed) return { outputs: [makeOutput('output', `Link "${item.title}" is already at position #${index + 1}.`)] }
+    await reorderLinks(movedRes.reordered)
+    return { outputs: [makeOutput('success', `✓ Moved link "${item.title}" to #${movedRes.targetIdx + 1}.`)] }
   }
 
   if (action === 'rm' || action === 'delete') {

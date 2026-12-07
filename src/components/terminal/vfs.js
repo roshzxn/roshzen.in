@@ -1,5 +1,7 @@
 // Virtual File System (VFS) with LocalStorage persistence
 
+const PROTECTED_PATHS = new Set(['/', '/home', '/home/arun'])
+
 const INITIAL_VFS = {
   '/': {
     type: 'dir',
@@ -15,13 +17,19 @@ const INITIAL_VFS = {
   },
   '/home/arun/about.txt': {
     type: 'file',
-    content: 'I am Arun Roshan, a Computer Science Engineering student focused on React, JavaScript, Python, clean UI, and practical software projects.',
+    content: 'I am Arun Roshan, a Computer Science Engineering student focused on React, TypeScript, JavaScript, Python, Kotlin, Flutter, clean UI, and practical software projects.',
   },
   '/home/arun/skills.json': {
     type: 'file',
-    content: JSON.stringify({
-      skills: ['React', 'JavaScript', 'Python', 'HTML5', 'CSS3', 'TailwindCSS', 'MongoDB', 'Git', 'Flutter']
-    }, null, 2),
+    content: JSON.stringify(
+      {
+        frontend: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Tailwind CSS'],
+        programming: ['Python', 'Kotlin', 'Dart', 'Java Basics', 'C Basics'],
+        tools: ['GitHub', 'VS Code', 'Ubuntu', 'Vercel', 'Supabase'],
+      },
+      null,
+      2
+    ),
   },
   '/home/arun/README.md': {
     type: 'file',
@@ -29,19 +37,27 @@ const INITIAL_VFS = {
   },
   '/home/arun/projects': {
     type: 'dir',
-    children: ['zensave.md', 'portfolio.md', 'taskmaster.md'],
+    children: ['zenith.md', 'love-vault.md', 'study-vault.md', 'agm.md', 'portfolio.md'],
   },
-  '/home/arun/projects/zensave.md': {
+  '/home/arun/projects/zenith.md': {
     type: 'file',
-    content: '# ZenSave - Finance Tracker\n\nA modern personal expense tracking application built with React, Vite, and TailwindCSS.',
+    content: '# Zenith — Finance App\n\nSmart personal & shared family finance app built with Kotlin, Jetpack Compose, Supabase, and Gemini AI.',
+  },
+  '/home/arun/projects/love-vault.md': {
+    type: 'file',
+    content: '# Love Vault\n\nPrivate couple memories keepsake app built with React, TypeScript, Supabase, and Tailwind CSS.',
+  },
+  '/home/arun/projects/study-vault.md': {
+    type: 'file',
+    content: '# Study Vault\n\nOffline-first academic companion built with Flutter, Dart, SQLite, Supabase, and Gemini AI.',
+  },
+  '/home/arun/projects/agm.md': {
+    type: 'file',
+    content: '# AGM — Antigravity Multi-Account\n\nMulti-account session manager and profile switcher for Google Antigravity CLI built with Python and Linux CLI.',
   },
   '/home/arun/projects/portfolio.md': {
     type: 'file',
-    content: '# RoshZen Portfolio\n\nInteractive high-tech developer portfolio featuring dynamic animations and built-in CLI terminal.',
-  },
-  '/home/arun/projects/taskmaster.md': {
-    type: 'file',
-    content: '# TaskMaster Pro\n\nFullstack productivity dashboard with task scheduling and priority queue management.',
+    content: '# RoshZen Portfolio\n\nInteractive cyber-tech developer portfolio featuring a custom terminal, mini-games, synced themes, and Admin CMS.',
   },
   '/home/arun/docs': {
     type: 'dir',
@@ -60,12 +76,12 @@ class VirtualFileSystem {
   }
 
   loadFS() {
-    if (typeof window === 'undefined') return INITIAL_VFS
+    if (typeof window === 'undefined') return structuredClone(INITIAL_VFS)
     try {
       const stored = localStorage.getItem('roshzen_vfs')
-      return stored ? JSON.parse(stored) : INITIAL_VFS
+      return stored ? JSON.parse(stored) : structuredClone(INITIAL_VFS)
     } catch {
-      return INITIAL_VFS
+      return structuredClone(INITIAL_VFS)
     }
   }
 
@@ -82,7 +98,7 @@ class VirtualFileSystem {
     if (!targetPath || targetPath === '.') return this.currentPath
     if (targetPath === '~') return '/home/arun'
 
-    let absolute = targetPath.startsWith('/')
+    const absolute = targetPath.startsWith('/')
       ? targetPath
       : (this.currentPath === '/' ? '/' : this.currentPath + '/') + targetPath
 
@@ -137,7 +153,7 @@ class VirtualFileSystem {
     const resolved = this.resolvePath(dirName)
     if (this.fs[resolved]) return { success: false, error: `mkdir: cannot create directory '${dirName}': File exists` }
 
-    const parentPath = this.resolvePath(dirName + '/..')
+    const parentPath = this.resolvePath(resolved + '/..')
     const parentNode = this.fs[parentPath]
     if (!parentNode || parentNode.type !== 'dir') {
       return { success: false, error: `mkdir: cannot create directory '${dirName}': No such file or directory` }
@@ -145,7 +161,7 @@ class VirtualFileSystem {
 
     const baseName = resolved.split('/').pop()
     this.fs[resolved] = { type: 'dir', children: [] }
-    if (!parentNode.children.includes(baseName)) {
+    if (baseName && !parentNode.children.includes(baseName)) {
       parentNode.children.push(baseName)
     }
 
@@ -161,7 +177,7 @@ class VirtualFileSystem {
       return { success: true, message: `Updated timestamp for ${fileName}` }
     }
 
-    const parentPath = this.resolvePath(fileName + '/..')
+    const parentPath = this.resolvePath(resolved + '/..')
     const parentNode = this.fs[parentPath]
     if (!parentNode || parentNode.type !== 'dir') {
       return { success: false, error: `touch: cannot touch '${fileName}': No such file or directory` }
@@ -169,7 +185,7 @@ class VirtualFileSystem {
 
     const baseName = resolved.split('/').pop()
     this.fs[resolved] = { type: 'file', content: '' }
-    if (!parentNode.children.includes(baseName)) {
+    if (baseName && !parentNode.children.includes(baseName)) {
       parentNode.children.push(baseName)
     }
 
@@ -190,10 +206,25 @@ class VirtualFileSystem {
   rm(targetName) {
     if (!targetName) return { success: false, error: 'rm: missing operand' }
     const resolved = this.resolvePath(targetName)
+    if (PROTECTED_PATHS.has(resolved)) {
+      return { success: false, error: `rm: permission denied: cannot remove protected system path '${resolved}'` }
+    }
+
     const node = this.fs[resolved]
     if (!node) return { success: false, error: `rm: cannot remove '${targetName}': No such file or directory` }
 
-    const parentPath = this.resolvePath(targetName + '/..')
+    const deleteRecursive = (targetPath) => {
+      const targetNode = this.fs[targetPath]
+      if (targetNode?.type === 'dir' && Array.isArray(targetNode.children)) {
+        for (const child of targetNode.children) {
+          const childPath = (targetPath === '/' ? '/' : targetPath + '/') + child
+          deleteRecursive(childPath)
+        }
+      }
+      delete this.fs[targetPath]
+    }
+
+    const parentPath = this.resolvePath(resolved + '/..')
     const parentNode = this.fs[parentPath]
     const baseName = resolved.split('/').pop()
 
@@ -201,7 +232,11 @@ class VirtualFileSystem {
       parentNode.children = parentNode.children.filter((c) => c !== baseName)
     }
 
-    delete this.fs[resolved]
+    deleteRecursive(resolved)
+    if (this.currentPath === resolved || this.currentPath.startsWith(resolved + '/')) {
+      this.currentPath = parentPath || '/home/arun'
+    }
+
     this.saveFS()
     return { success: true, message: `Removed: ${targetName}` }
   }
@@ -217,6 +252,19 @@ class VirtualFileSystem {
     if (dstNode && dstNode.type === 'dir') {
       const srcBase = resolvedSrc.split('/').pop()
       resolvedDst = (resolvedDst === '/' ? '/' : resolvedDst + '/') + srcBase
+    }
+
+    if (resolvedDst === '/') {
+      return { success: false, error: `cp: invalid destination '${dstPath}'` }
+    }
+    if (resolvedDst === resolvedSrc || resolvedDst.startsWith(resolvedSrc + '/')) {
+      return { success: false, error: `cp: cannot copy '${srcPath}' into a subdirectory of itself '${dstPath}'` }
+    }
+
+    const parentPath = this.resolvePath(resolvedDst + '/..')
+    const parentNode = this.fs[parentPath]
+    if (!parentNode || parentNode.type !== 'dir') {
+      return { success: false, error: `cp: cannot create '${dstPath}': No such file or directory` }
     }
 
     if (srcNode.type === 'dir') {
@@ -238,10 +286,8 @@ class VirtualFileSystem {
       this.fs[resolvedDst] = { ...srcNode }
     }
 
-    const parentPath = this.resolvePath(resolvedDst + '/..')
-    const parentNode = this.fs[parentPath]
     const dstBase = resolvedDst.split('/').pop()
-    if (parentNode && parentNode.children && !parentNode.children.includes(dstBase)) {
+    if (dstBase && parentNode.children && !parentNode.children.includes(dstBase)) {
       parentNode.children.push(dstBase)
     }
 
@@ -251,19 +297,29 @@ class VirtualFileSystem {
 
   mv(srcPath, dstPath) {
     if (!srcPath || !dstPath) return { success: false, error: 'mv: missing file operand' }
+    const resolvedSrc = this.resolvePath(srcPath)
+    if (PROTECTED_PATHS.has(resolvedSrc)) {
+      return { success: false, error: `mv: permission denied: cannot move protected path '${resolvedSrc}'` }
+    }
     const copyRes = this.cp(srcPath, dstPath)
     if (!copyRes.success) return copyRes
-    this.rm(srcPath)
+    const rmRes = this.rm(srcPath)
+    if (!rmRes.success) return rmRes
     return { success: true, message: `'${srcPath}' -> '${dstPath}'` }
   }
 
   rmdir(dirName) {
     if (!dirName) return { success: false, error: 'rmdir: missing operand' }
     const resolved = this.resolvePath(dirName)
+    if (PROTECTED_PATHS.has(resolved)) {
+      return { success: false, error: `rmdir: permission denied: cannot remove protected path '${resolved}'` }
+    }
     const node = this.fs[resolved]
     if (!node) return { success: false, error: `rmdir: failed to remove '${dirName}': No such file or directory` }
     if (node.type !== 'dir') return { success: false, error: `rmdir: failed to remove '${dirName}': Not a directory` }
-    if (node.children && node.children.length > 0) return { success: false, error: `rmdir: failed to remove '${dirName}': Directory not empty` }
+    if (node.children && node.children.length > 0) {
+      return { success: false, error: `rmdir: failed to remove '${dirName}': Directory not empty` }
+    }
 
     return this.rm(dirName)
   }
@@ -291,7 +347,7 @@ class VirtualFileSystem {
   writeFile(fileName, content) {
     if (!fileName) return { success: false, error: 'writeFile: missing file operand' }
     const resolved = this.resolvePath(fileName)
-    const parentPath = this.resolvePath(fileName + '/..')
+    const parentPath = this.resolvePath(resolved + '/..')
     const parentNode = this.fs[parentPath]
     if (!parentNode || parentNode.type !== 'dir') {
       return { success: false, error: `writeFile: cannot create '${fileName}': No such file or directory` }
@@ -299,7 +355,7 @@ class VirtualFileSystem {
 
     const baseName = resolved.split('/').pop()
     this.fs[resolved] = { type: 'file', content }
-    if (!parentNode.children.includes(baseName)) {
+    if (baseName && !parentNode.children.includes(baseName)) {
       parentNode.children.push(baseName)
     }
 
@@ -365,7 +421,8 @@ class VirtualFileSystem {
     if (!startNode) return { success: false, error: `find: '${startPath}': No such file or directory` }
 
     const results = [resolvedStart]
-    const globToRegex = (pat) => new RegExp('^' + pat.replace(/\./g, '\\.').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i')
+    const globToRegex = (pat) =>
+      new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i')
     const regex = namePattern === '*' ? null : globToRegex(namePattern)
 
     const walk = (dirPath) => {

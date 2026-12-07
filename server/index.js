@@ -1,6 +1,8 @@
 import express from 'express'
 import cors from 'cors'
+import crypto from 'crypto'
 import fs from 'fs'
+import fsp from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { GoogleGenAI } from '@google/genai'
@@ -14,54 +16,144 @@ const app = express()
 const PORT = process.env.PORT || 3001
 const DATA_FILE = path.join(__dirname, 'submissions.json')
 
-// ── Middleware ────────────────────────────────────────────────────────────────
-app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
-  methods: ['POST', 'GET'],
-}))
-app.use(express.json())
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'https://roshzen.in',
+  'https://www.roshzen.in',
+]
 
-// Initialize Gemini
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+const allowedOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : DEFAULT_ALLOWED_ORIGINS
+
+// Matches https://roshzen.in and any subdomain such as https://spiderverse.roshzen.in
+const ROSHZEN_SUBDOMAIN_PATTERN = /^https:\/\/([a-z0-9-]+\.)*roshzen\.in$/i
+// Matches local Wi-Fi RFC1918 dev/preview origins on ports 5173 or 4173 for mobile testing
+const LAN_DEV_ORIGIN_PATTERN =
+  /^http:\/\/(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|[a-z0-9-]+\.local):(5173|4173)$/i
+
+function isAllowedOrigin(origin) {
+  // Allow same-origin / server-to-server requests with no Origin header
+  if (!origin) return true
+  if (allowedOrigins.includes(origin)) return true
+  if (!process.env.FRONTEND_URL && (ROSHZEN_SUBDOMAIN_PATTERN.test(origin) || LAN_DEV_ORIGIN_PATTERN.test(origin))) {
+    return true
+  }
+  return false
+}
+
+// ── Middleware ────────────────────────────────────────────────────────────────
+app.disable('x-powered-by')
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (isAllowedOrigin(origin)) {
+        return callback(null, true)
+      }
+      return callback(new Error('Origin not allowed by CORS'))
+    },
+    methods: ['POST', 'GET'],
+    allowedHeaders: ['Content-Type', 'X-Submissions-Secret'],
+  })
+)
+app.use(express.json({ limit: '32kb' }))
+
+// Simple in-memory sliding-window rate limiter per IP
+function createRateLimiter({ windowMs, maxRequests }) {
+  const hits = new Map()
+  return (req, res, next) => {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown'
+    const now = Date.now()
+    const timestamps = (hits.get(ip) || []).filter((ts) => now - ts < windowMs)
+    if (timestamps.length >= maxRequests) {
+      return res.status(429).json({
+        success: false,
+        error: 'Too many requests. Please slow down and try again shortly.',
+      })
+    }
+    timestamps.push(now)
+    hits.set(ip, timestamps)
+    if (hits.size > 2000) {
+      for (const [key, list] of hits.entries()) {
+        if (list.every((ts) => now - ts >= windowMs)) hits.delete(key)
+      }
+    }
+    return next()
+  }
+}
+
+const chatLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 20 })
+const contactLimiter = createRateLimiter({ windowMs: 15 * 60_000, maxRequests: 10 })
+const submissionsLimiter = createRateLimiter({ windowMs: 5 * 60_000, maxRequests: 30 })
+
+// Initialize Gemini lazily only when key is present
+const ai = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  : null
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-function readSubmissions() {
-  if (!fs.existsSync(DATA_FILE)) return []
+let writeQueue = Promise.resolve()
+
+async function readSubmissions() {
   try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'))
+    const raw = await fsp.readFile(DATA_FILE, 'utf-8')
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
   } catch {
     return []
   }
 }
 
-function writeSubmissions(submissions) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(submissions, null, 2), 'utf-8')
+function enqueueSubmissionWrite(entry) {
+  const task = writeQueue.then(async () => {
+    const submissions = await readSubmissions()
+    submissions.unshift(entry) // newest first
+    const tmpFile = `${DATA_FILE}.${process.pid}.tmp`
+    await fsp.writeFile(tmpFile, JSON.stringify(submissions, null, 2), 'utf-8')
+    await fsp.rename(tmpFile, DATA_FILE)
+  })
+  writeQueue = task.catch(() => {})
+  return task
 }
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+function timingSafeMatches(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string') return false
+  const a = Buffer.from(provided, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  if (a.length !== b.length) return false
+  return crypto.timingSafeEqual(a, b)
 }
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 
-app.post('/api/chat', async (req, res) => {
-  const { message } = req.body
-  if (!message) {
-    return res.status(400).json({ success: false, error: 'Message is required.' })
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  const rawMessage = req.body?.message
+  if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
+    return res.status(400).json({ success: false, error: 'Message must be a non-empty string.' })
   }
-  if (!process.env.GEMINI_API_KEY) {
-    return res.status(500).json({ success: false, error: 'API key is missing on the server.' })
+  const message = rawMessage.trim()
+  if (message.length > 2000) {
+    return res.status(400).json({ success: false, error: 'Message exceeds 2000 character limit.' })
+  }
+  if (!ai || !process.env.GEMINI_API_KEY) {
+    return res.status(503).json({ success: false, error: 'AI service is not configured on the server.' })
   }
 
   const systemInstruction = `You are the terminal AI Co-Pilot for Arun Roshan G J (roshzen.in / roshzxn), a Computer Science Engineering student and developer.
 Key details about Arun:
-- Role: CSE student, Frontend & Mobile app builder (React, Tailwind CSS, JavaScript, Flutter, Riverpod, Supabase).
+- Role: CSE student, Frontend & Mobile app builder (React, TypeScript, Tailwind CSS, JavaScript, Kotlin, Flutter, Python, Supabase).
 - Top Projects:
-  1. Zenith Finance (github.com/roshzxn/zenith-app, release: github.com/roshzxn/zenith-app/releases/tag/v2.0) - Dual-space personal & family expense tracker in Flutter & Riverpod with Supabase realtime sync.
-  2. Love Vault (zen-love-vault.lovable.app) - Private couple memories keepsake app with Supabase auth and encryption.
-  3. Study Vault - Collaborative academic repository for engineering students.
-  4. AGM / Antigravity Multi-Account (github.com/roshzxn/antigravity-multi-account) - Developer account switcher and CLI utility.
-  5. RoshZen Portfolio (roshzen.in) - Cyberpunk terminal portfolio with 30+ commands, retro scanlines, lo-fi synth, and games.
+  1. Zenith Finance (github.com/roshzxn/zenith-app, release: github.com/roshzxn/zenith-app/releases/tag/v2.0) - Smart personal & shared family finance app built with Kotlin, Jetpack Compose, Supabase, and Gemini AI.
+  2. Love Vault (github.com/roshzxn/zen-love-vault, zen-love-vault.lovable.app) - Private couple memories keepsake app built with React, TypeScript, Supabase, and Tailwind CSS.
+  3. Study Vault - Offline-first academic companion built with Flutter, Dart, SQLite, Supabase, and Gemini AI.
+  4. AGM / Antigravity Multi-Account (github.com/roshzxn/antigravity-multi-account) - Multi-account session manager and profile switcher for Google Antigravity CLI (Python, Linux CLI, Shell).
+  5. RoshZen Portfolio (roshzen.in, github.com/roshzxn/roshzen.in) - Cyber-tech portfolio with an 80+ command terminal, mini-games, 15 synced themes, and Supabase Admin CMS.
 - Contact: arunroshan1003@gmail.com, GitHub: roshzxn, LinkedIn: arun-roshan-gj.
 - Status: Actively open to Software Engineering / Frontend Internships, Junior roles, and Freelance projects.
 Style guide:
@@ -73,7 +165,7 @@ Style guide:
     const response = await ai.models.generateContent({
       model: 'gemini-2.0-flash',
       contents: message,
-      config: { systemInstruction }
+      config: { systemInstruction },
     })
     return res.json({ success: true, text: response.text })
   } catch (error) {
@@ -82,66 +174,79 @@ Style guide:
       const fallbackResponse = await ai.models.generateContent({
         model: 'gemini-1.5-flash',
         contents: message,
-        config: { systemInstruction }
+        config: { systemInstruction },
       })
       return res.json({ success: true, text: fallbackResponse.text })
     } catch (fallbackErr) {
       console.error('Chat API Error:', fallbackErr.message)
-      return res.status(500).json({ success: false, error: 'Failed to communicate with AI: ' + (fallbackErr.message || 'API error') })
+      return res.status(500).json({ success: false, error: 'Failed to communicate with AI service.' })
     }
   }
 })
 
 // POST /api/contact  — receive a new submission
-app.post('/api/contact', (req, res) => {
-  const { name, email, projectType, message } = req.body
+app.post('/api/contact', contactLimiter, async (req, res) => {
+  const { name, email, projectType, message } = req.body || {}
 
-  // Validate
-  if (!name?.trim() || !email?.trim() || !message?.trim()) {
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof message !== 'string') {
+    return res.status(400).json({ success: false, error: 'Name, email, and message must be strings.' })
+  }
+
+  const cleanName = name.trim()
+  const cleanEmail = email.trim().toLowerCase()
+  const cleanMessage = message.trim()
+  const cleanType = typeof projectType === 'string' && projectType.trim() ? projectType.trim().slice(0, 80) : 'Not specified'
+
+  if (!cleanName || !cleanEmail || !cleanMessage) {
     return res.status(400).json({ success: false, error: 'Name, email, and message are required.' })
   }
-  if (!isValidEmail(email.trim())) {
+  if (cleanName.length > 120) {
+    return res.status(400).json({ success: false, error: 'Name must be 120 characters or fewer.' })
+  }
+  if (!isValidEmail(cleanEmail)) {
     return res.status(400).json({ success: false, error: 'Please enter a valid email address.' })
   }
-  if (message.trim().length < 10) {
-    return res.status(400).json({ success: false, error: 'Message must be at least 10 characters.' })
+  if (cleanMessage.length < 10 || cleanMessage.length > 4000) {
+    return res.status(400).json({ success: false, error: 'Message must be between 10 and 4000 characters.' })
   }
 
   const entry = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    projectType: projectType?.trim() || 'Not specified',
-    message: message.trim(),
+    id: `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
+    name: cleanName,
+    email: cleanEmail,
+    projectType: cleanType,
+    message: cleanMessage,
     receivedAt: new Date().toISOString(),
   }
 
-  const submissions = readSubmissions()
-  submissions.unshift(entry)       // newest first
-  writeSubmissions(submissions)
+  try {
+    await enqueueSubmissionWrite(entry)
+  } catch (err) {
+    console.error('Failed to persist submission:', err.message)
+    return res.status(500).json({ success: false, error: 'Failed to store submission.' })
+  }
 
   console.log(`\n📬 New submission [${entry.id}]`)
   console.log(`   From   : ${entry.name} <${entry.email}>`)
   console.log(`   Type   : ${entry.projectType}`)
   console.log(`   Message: ${entry.message.slice(0, 80)}${entry.message.length > 80 ? '…' : ''}\n`)
 
-  return res.status(201).json({ success: true, message: 'Message received! I\'ll get back to you soon.' })
+  return res.status(201).json({ success: true, message: "Message received! I'll get back to you soon." })
 })
 
-// GET /api/submissions — view all saved submissions (protected by SUBMISSIONS_SECRET)
-app.get('/api/submissions', (req, res) => {
+// GET /api/submissions — view all saved submissions (protected by X-Submissions-Secret header)
+app.get('/api/submissions', submissionsLimiter, async (req, res) => {
   const secret = process.env.SUBMISSIONS_SECRET
-  const provided = req.headers['x-submissions-secret'] || req.query.secret
+  const provided = req.headers['x-submissions-secret']
 
   if (!secret) {
-    // No secret configured — block access in all cases to avoid accidental exposure
     return res.status(503).json({ error: 'Submissions endpoint is not configured on this server.' })
   }
-  if (!provided || provided !== secret) {
+  if (typeof provided !== 'string' || !timingSafeMatches(provided, secret)) {
     return res.status(401).json({ error: 'Unauthorized. Provide the correct secret via the X-Submissions-Secret header.' })
   }
 
-  res.json(readSubmissions())
+  res.json(await readSubmissions())
 })
 
 // Health check

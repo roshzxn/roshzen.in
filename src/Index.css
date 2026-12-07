@@ -10,6 +10,9 @@
   --portfolio-bg-solid: #07080c;
   --portfolio-card-bg: #140606;
   --portfolio-node-bg: #0b0505;
+  --sv-secondary: #00f0ff;
+  --sv-secondary-rgb: 0, 240, 255;
+  --sv-yellow: #ffe600;
 
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -20,6 +23,44 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-ui-edition='classic'] {
+  font-family:
+    'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  background: #050505;
+  scrollbar-color: var(--portfolio-accent, #ef4444) #050505;
+}
+
+[data-ui-edition='classic'] :is(h1, h2, h3, .font-display):not(.font-mono) {
+  font-family: 'Outfit', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  [data-ui-edition='classic'] :is(h1, h2, h3, .font-display):not(.font-mono) {
+    letter-spacing: -0.02em;
+  }
+}
+
+:root[data-ui-edition='spiderverse'] {
+  font-family:
+    'Space Grotesk', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+  background: #07060d;
+  scrollbar-color: var(--portfolio-accent, #ff1e56) #07060d;
+}
+
+[data-ui-edition='spiderverse'] h1,
+[data-ui-edition='spiderverse'] h2,
+[data-ui-edition='spiderverse'] h3,
+[data-ui-edition='spiderverse'] .font-display {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+}
+
+.font-comic {
+  font-family: 'Bangers', 'Syne', sans-serif;
+  letter-spacing: 0.06em;
 }
 
 html {
@@ -52,7 +93,7 @@ a {
   background: var(--portfolio-accent, #dc2626);
 }
 
-/* Custom Unique Webkit Scrollbar */
+/* Custom Unique Webkit Scrollbar (Classic Default) */
 ::-webkit-scrollbar {
   width: 5px;
 }
@@ -72,6 +113,24 @@ a {
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, var(--color-red-400, #f97316) 0%, var(--portfolio-accent, #ef4444) 50%, var(--color-red-600, #dc2626) 100%);
   box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.4), 0 0 15px rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.9);
+}
+
+/* Spider-Verse Scrollbar Override */
+:root[data-ui-edition='spiderverse']::-webkit-scrollbar-track {
+  background: #07060d;
+  border-left: 1px solid rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.25);
+}
+
+:root[data-ui-edition='spiderverse']::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--sv-secondary, #00f0ff) 0%, var(--portfolio-accent, #ff1e56) 65%, var(--sv-yellow, #ffe600) 100%);
+  border-radius: 0;
+  border: 1px solid #07060d;
+  box-shadow: 0 0 10px rgba(var(--sv-secondary-rgb, 0, 240, 255), 0.6);
+}
+
+:root[data-ui-edition='spiderverse']::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--sv-yellow, #ffe600) 0%, var(--portfolio-accent, #ff1e56) 50%, var(--sv-secondary, #00f0ff) 100%);
+  box-shadow: 0 0 15px rgba(var(--portfolio-accent-rgb, 255, 30, 86), 0.9);
 }
 
 /* Firefox custom scrollbar styling */

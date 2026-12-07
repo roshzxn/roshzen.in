@@ -2,24 +2,39 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import * as Icons from 'lucide-react'
 
+function sanitizeSafeUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '#'
+  const trimmed = rawUrl.trim()
+  if (trimmed.startsWith('/')) return trimmed.startsWith('//') ? '#' : trimmed
+  try {
+    const parsed = new URL(trimmed)
+    return ['http:', 'https:', 'mailto:'].includes(parsed.protocol) ? parsed.toString() : '#'
+  } catch {
+    return '#'
+  }
+}
+
 export default function LinkCard({ link, index, onLinkClick }) {
   const [copied, setCopied] = useState(false)
 
   // Dynamically retrieve Lucide Icon or fallback to ExternalLink
   const IconComponent = Icons[link.iconName] || Icons.ExternalLink
   const brandColor = link.color || '#ef4444'
+  const safeHref = sanitizeSafeUrl(link.url)
 
   const handleCopy = (e) => {
     e.stopPropagation()
     e.preventDefault()
-    navigator.clipboard.writeText(link.url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    if (safeHref !== '#') {
+      navigator.clipboard?.writeText(safeHref)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
   }
 
   return (
     <motion.a
-      href={link.url}
+      href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => onLinkClick?.(link)}

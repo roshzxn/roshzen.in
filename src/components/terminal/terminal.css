@@ -26,6 +26,19 @@
     background 220ms ease;
 }
 
+[data-ui-edition='spiderverse'] .developer-terminal {
+  border: 2px solid color-mix(in srgb, var(--sv-secondary, var(--dt-accent)), transparent 35%);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(0, 240, 255, 0.08) 1px, transparent 1.5px) 0 0 / 12px 12px,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 32%),
+    radial-gradient(circle at 12% 12%, var(--dt-accent-soft), transparent 32%),
+    var(--dt-bg);
+  box-shadow:
+    5px 5px 0px var(--dt-accent),
+    0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
 
 .developer-terminal::before {
   content: '';

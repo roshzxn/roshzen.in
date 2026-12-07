@@ -1,27 +1,21 @@
-import { useState, useEffect, useCallback } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Skills from './components/Skills'
-import Projects from './components/Project'
-import Certificates from './components/Certificates'
-import Journey from './components/Journey'
-import Services from './components/Services'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import CustomCursor from './components/CustomCursor'
-import ScrollIndicator from './components/ScrollIndicator'
-import BackToTop from './components/BackToTop'
-import Preloader from './components/Preloader'
-import MouseSpotlight from './components/MouseSpotlight'
+import { useState, useEffect, useCallback, lazy, Suspense, useRef } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import ClassicPortfolio from './editions/classic/ClassicPortfolio'
+import ClassicPreloader from './editions/classic/ClassicPreloader'
 
 import { AuthProvider } from './private-links/context/AuthContext'
-import LinkTreePublic from './private-links/components/LinkTreePublic'
-import AdminDashboard from './private-links/components/AdminDashboard'
-import Login from './private-links/components/Login'
-import ProtectedRoute from './private-links/components/ProtectedRoute'
-import { applyPortfolioTheme, getStoredTheme } from './utils/portfolioTheme'
-import { PORTFOLIO_DATA_EVENT, setPendingAdminTab } from './utils/portfolioEvents'
+import {
+  applyPortfolioTheme,
+  getStoredTheme,
+  isSpiderverseTheme,
+} from './utils/portfolioTheme'
+import {
+  PORTFOLIO_DATA_EVENT,
+  SWITCH_EDITION_EVENT,
+  setPendingAdminTab,
+  type PortfolioUiEdition,
+  type SwitchEditionTarget,
+} from './utils/portfolioEvents'
 import { fetchCertificates } from './private-links/lib/certificateService'
 import {
   fetchProjects,
@@ -29,63 +23,34 @@ import {
   fetchCustomProjectsEnabled,
 } from './private-links/lib/projectService'
 
-import {
-  designPrinciples,
-  heroStats,
-  journey,
-  profileHighlights,
-  projects as initialProjects,
-  services,
-  skillGroups,
-  socialLinks,
-  techBadges,
-} from './data/portfolio'
+import { projects as initialProjects } from './data/portfolio'
 import { defaultCertificates } from './data/certificates'
 import type { Project } from './types/portfolio'
-import type { CertificateItem } from './components/Certificates'
-import './App.css'
+import type { CertificateItem } from './editions/classic/ClassicCertificates'
 
-interface PortfolioMainContentProps {
-  dynamicProjects: Project[]
-  dynamicCertificates: CertificateItem[]
-  customProjectsEnabled: boolean
-}
-
-function PortfolioMainContent({
-  dynamicProjects,
-  dynamicCertificates,
-  customProjectsEnabled,
-}: PortfolioMainContentProps) {
-  const activeProjects = customProjectsEnabled
-    ? dynamicProjects.filter((p) => p.is_active !== false)
-    : dynamicProjects.filter((p) => p.is_active !== false && p.is_custom !== true)
-  const hasCertificates = dynamicCertificates.some((c) => c.is_active !== false)
-
-  return (
-    <>
-      <Navbar hasCertificates={hasCertificates} />
-      <Hero heroStats={heroStats} techBadges={techBadges} />
-      <About highlights={profileHighlights} principles={designPrinciples} />
-      <Skills skillGroups={skillGroups} />
-      <Projects projects={activeProjects} />
-      {hasCertificates && <Certificates certificates={dynamicCertificates} />}
-      <Journey journey={journey} />
-      <Services services={services} />
-      <Contact socialLinks={socialLinks} />
-      <Footer socialLinks={socialLinks} />
-    </>
-  )
-}
+const SpiderversePortfolio = lazy(() => import('./editions/spiderverse/SpiderversePortfolio'))
+const LinkTreePublic = lazy(() => import('./private-links/components/LinkTreePublic'))
+const AdminDashboard = lazy(() => import('./private-links/components/AdminDashboard'))
+const Login = lazy(() => import('./private-links/components/Login'))
+const ProtectedRoute = lazy(() => import('./private-links/components/ProtectedRoute'))
 
 type RouteMode = 'portfolio' | 'links' | 'admin' | 'login'
 
 function App() {
   const [routeMode, setRouteMode] = useState<RouteMode>('portfolio')
+  const [uiEdition, setUiEdition] = useState<PortfolioUiEdition>('classic')
+  const [breachState, setBreachState] = useState<'to-spiderverse' | 'to-classic' | null>(null)
   const [dynamicProjects, setDynamicProjects] = useState<Project[]>(initialProjects as Project[])
-  const [dynamicCertificates, setDynamicCertificates] = useState<CertificateItem[]>(defaultCertificates as CertificateItem[])
+  const [dynamicCertificates, setDynamicCertificates] = useState<CertificateItem[]>(
+    defaultCertificates as CertificateItem[]
+  )
   const [customProjectsEnabled, setCustomProjectsEnabled] = useState<boolean>(() =>
     getStoredCustomProjectsEnabled()
   )
+
+  const uiEditionRef = useRef<PortfolioUiEdition>('classic')
+  const classicThemeRef = useRef<string>('default')
+  const breachTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const loadPortfolioData = useCallback(async () => {
     try {
@@ -126,6 +91,63 @@ function App() {
     }
   }, [loadPortfolioData])
 
+  // Track user's classic theme choice whenever in classic mode
+  useEffect(() => {
+    const handleThemeSync = (e: Event) => {
+      const theme = (e as CustomEvent<{ theme?: string }>).detail?.theme
+      if (theme && uiEditionRef.current === 'classic' && !isSpiderverseTheme(theme)) {
+        classicThemeRef.current = theme
+      }
+    }
+    window.addEventListener('portfolio-theme-change', handleThemeSync)
+    return () => window.removeEventListener('portfolio-theme-change', handleThemeSync)
+  }, [])
+
+  // Handle terminal `switch` command (session-only; fresh reload starts in Classic Main)
+  useEffect(() => {
+    const handleSwitchEdition = (e: Event) => {
+      const target =
+        (e as CustomEvent<{ target?: SwitchEditionTarget }>).detail?.target || 'toggle'
+      const current = uiEditionRef.current
+      const next: PortfolioUiEdition =
+        target === 'toggle'
+          ? current === 'classic'
+            ? 'spiderverse'
+            : 'classic'
+          : target
+
+      if (next === current) return
+
+      if (next === 'spiderverse') {
+        const currentTheme = getStoredTheme()
+        if (!isSpiderverseTheme(currentTheme)) {
+          classicThemeRef.current = currentTheme
+        }
+        uiEditionRef.current = 'spiderverse'
+        document.documentElement.dataset.uiEdition = 'spiderverse'
+        applyPortfolioTheme('spiderverse')
+        setUiEdition('spiderverse')
+        setBreachState('to-spiderverse')
+      } else {
+        uiEditionRef.current = 'classic'
+        document.documentElement.dataset.uiEdition = 'classic'
+        applyPortfolioTheme(classicThemeRef.current || 'default')
+        setUiEdition('classic')
+        setBreachState('to-classic')
+      }
+
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      if (breachTimerRef.current) clearTimeout(breachTimerRef.current)
+      breachTimerRef.current = setTimeout(() => setBreachState(null), 550)
+    }
+
+    window.addEventListener(SWITCH_EDITION_EVENT, handleSwitchEdition)
+    return () => {
+      window.removeEventListener(SWITCH_EDITION_EVENT, handleSwitchEdition)
+      if (breachTimerRef.current) clearTimeout(breachTimerRef.current)
+    }
+  }, [])
+
   useEffect(() => {
     function handleRouteCheck() {
       const hash = window.location.hash
@@ -154,7 +176,13 @@ function App() {
       }
     }
 
-    applyPortfolioTheme(getStoredTheme())
+    const stored = getStoredTheme()
+    const initialClassicTheme = isSpiderverseTheme(stored) ? 'default' : stored
+    classicThemeRef.current = initialClassicTheme
+    uiEditionRef.current = 'classic'
+    document.documentElement.dataset.uiEdition = 'classic'
+    applyPortfolioTheme(initialClassicTheme)
+
     handleRouteCheck()
     window.addEventListener('hashchange', handleRouteCheck)
     window.addEventListener('popstate', handleRouteCheck)
@@ -165,53 +193,110 @@ function App() {
     }
   }, [])
 
+  const activeProjects = customProjectsEnabled
+    ? dynamicProjects.filter((p) => p.is_active !== false)
+    : dynamicProjects.filter((p) => p.is_active !== false && p.is_custom !== true)
+  const hasCertificates = dynamicCertificates.some((c) => c.is_active !== false)
+
   return (
     <AuthProvider>
-      <main className="relative isolate min-h-screen overflow-hidden bg-[#050505] text-slate-100">
-        {routeMode === 'portfolio' && <Preloader />}
+      <div
+        className={`relative isolate min-h-screen overflow-x-clip text-slate-100 ${
+          uiEdition === 'spiderverse' ? 'bg-[var(--portfolio-bg-solid,#07060d)]' : 'bg-[#050505]'
+        }`}
+      >
+        {routeMode === 'portfolio' && <ClassicPreloader />}
 
-        <div className="app-background" aria-hidden="true">
-          <div className="site-backdrop" />
-          <div className="tech-grid" />
-          <div className="binary-field">
-            <span>01001100 10110010 00110101 11001010</span>
-            <span>10100101 01101001 11010011 00011100</span>
-            <span>00111010 11100100 01010111 10010001</span>
-            <span>11001001 00010111 10110100 01101010</span>
-            <span>01110100 10011011 01001010 11100001</span>
-            <span>10010110 01100101 00101110 11010100</span>
-          </div>
-          <div className="scanline" />
-        </div>
-
-        <CustomCursor />
-        <ScrollIndicator />
-        <BackToTop />
-        <MouseSpotlight />
+        {/* Dimensional Portal Rift Overlay on `switch` */}
+        <AnimatePresence>
+          {breachState && (
+            <motion.div
+              key={breachState}
+              initial={{ opacity: 0.95 }}
+              animate={{ opacity: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 z-[100001] flex items-center justify-center pointer-events-none bg-[#07060d]/90 backdrop-blur-md"
+              aria-hidden="true"
+            >
+              <div className="border-2 border-[#00f0ff] bg-[#120d1d] px-6 py-3 font-mono text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-[#ffe600] shadow-[5px_5px_0px_#ff1e56]">
+                {breachState === 'to-spiderverse'
+                  ? 'DIMENSIONAL RIFT // ENTERING EARTH-1610'
+                  : 'PORTAL COLLAPSE // RESTORING MAIN PORTFOLIO'}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Secret / Private Routing Switch */}
-        <div className="relative z-10">
-          {routeMode === 'links' && <LinkTreePublic />}
+        {routeMode === 'links' && (
+          <div className="relative z-10">
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#050508] text-xs font-mono text-slate-400">
+                  Loading LinkHub...
+                </div>
+              }
+            >
+              <LinkTreePublic />
+            </Suspense>
+          </div>
+        )}
 
-          {routeMode === 'login' && (
-            <Login onLoginSuccess={() => setRouteMode('admin')} />
-          )}
+        {routeMode === 'login' && (
+          <div className="relative z-10">
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#050508] text-xs font-mono text-slate-400">
+                  Loading Login...
+                </div>
+              }
+            >
+              <Login onLoginSuccess={() => setRouteMode('admin')} />
+            </Suspense>
+          </div>
+        )}
 
-          {routeMode === 'admin' && (
-            <ProtectedRoute onRedirectToLogin={() => setRouteMode('login')}>
-              <AdminDashboard onLogout={() => setRouteMode('links')} />
-            </ProtectedRoute>
-          )}
+        {routeMode === 'admin' && (
+          <div className="relative z-10">
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#050508] text-xs font-mono text-slate-400">
+                  Loading Admin Console...
+                </div>
+              }
+            >
+              <ProtectedRoute onRedirectToLogin={() => setRouteMode('login')}>
+                <AdminDashboard onLogout={() => setRouteMode('links')} />
+              </ProtectedRoute>
+            </Suspense>
+          </div>
+        )}
 
-          {routeMode === 'portfolio' && (
-            <PortfolioMainContent
-              dynamicProjects={dynamicProjects}
+        {routeMode === 'portfolio' && uiEdition === 'classic' && (
+          <ClassicPortfolio
+            activeProjects={activeProjects}
+            dynamicCertificates={dynamicCertificates}
+            hasCertificates={hasCertificates}
+          />
+        )}
+
+        {routeMode === 'portfolio' && uiEdition === 'spiderverse' && (
+          <Suspense
+            fallback={
+              <div className="min-h-screen flex items-center justify-center bg-[#07060d] font-mono text-xs uppercase tracking-widest text-[#00f0ff]">
+                Opening Earth-1610 Rift...
+              </div>
+            }
+          >
+            <SpiderversePortfolio
+              activeProjects={activeProjects}
               dynamicCertificates={dynamicCertificates}
-              customProjectsEnabled={customProjectsEnabled}
+              hasCertificates={hasCertificates}
             />
-          )}
-        </div>
-      </main>
+          </Suspense>
+        )}
+      </div>
     </AuthProvider>
   )
 }

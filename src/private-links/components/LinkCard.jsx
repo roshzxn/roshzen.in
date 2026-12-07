@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import {
   ArrowUpRight,
   Award,
@@ -74,18 +75,21 @@ export default function LinkCard({ link, index, onLinkClick }) {
   const normalized = (link.iconName || '').toLowerCase().replace(/[^a-z0-9]/g, '')
   const IconComponent = ICON_MAP[normalized] || ExternalLink
   const brandColor = link.color || '#ef4444'
+  const safeHref = sanitizeSafeUrl(link.url, { allowRelative: true }) || '#'
 
   const handleCopy = (e) => {
     e.stopPropagation()
     e.preventDefault()
-    navigator.clipboard.writeText(link.url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    if (safeHref !== '#') {
+      navigator.clipboard?.writeText(safeHref)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
   }
 
   return (
     <motion.a
-      href={link.url}
+      href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => onLinkClick?.(link)}
