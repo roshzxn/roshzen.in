@@ -61,6 +61,10 @@ function Projects({ projects }: ProjectsProps) {
   }, [projects, selectedTag])
 
   const updateCardGlow = (event: React.MouseEvent<HTMLElement>) => {
+    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
+      return
+    }
+
     const card = event.currentTarget
     const rect = card.getBoundingClientRect()
     const x = event.clientX - rect.left
@@ -86,7 +90,7 @@ function Projects({ projects }: ProjectsProps) {
   }
 
   return (
-    <section id="projects" className="section-shell py-20 md:py-28 relative z-20">
+    <section id="projects" className="section-shell py-14 sm:py-20 md:py-24 relative z-20">
       <SectionHeader
         eyebrow="Projects"
         title="Real builds, app concepts, and developer experiments."
@@ -94,7 +98,7 @@ function Projects({ projects }: ProjectsProps) {
       />
 
       {/* Tech Tag Filter Pills */}
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-2">
+      <div className="mb-8 sm:mb-10 flex flex-wrap items-center justify-center gap-2">
         {allTags.map((tag) => {
           const isActive = selectedTag === tag
           return (
@@ -189,11 +193,11 @@ function Projects({ projects }: ProjectsProps) {
                     <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-500">
                       Key Highlights
                     </p>
-                    <ul className="mt-2.5 grid gap-2 text-xs sm:text-sm text-slate-300 sm:grid-cols-3">
+                    <ul className="mt-2.5 flex flex-wrap gap-2 text-xs sm:text-sm text-slate-300">
                       {project.features.map((feature) => (
-                        <li key={feature} className="rounded-xl border border-red-400/15 bg-black/40 p-2.5 flex items-center gap-1.5">
+                        <li key={feature} className="rounded-xl border border-red-400/15 bg-black/40 px-3 py-1.5 flex items-center gap-1.5">
                           <Sparkles size={12} className="text-red-400 shrink-0" />
-                          <span className="truncate">{feature}</span>
+                          <span>{feature}</span>
                         </li>
                       ))}
                     </ul>

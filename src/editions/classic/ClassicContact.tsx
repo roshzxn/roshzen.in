@@ -12,7 +12,7 @@ function Contact({ socialLinks }: ContactProps) {
   const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm()
 
   return (
-    <section id="contact" className="section-shell py-20 md:py-28 relative z-10">
+    <section id="contact" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
       <SectionHeader
         eyebrow="Contact"
         title="Have an idea, project, or collaboration? Send a message."

@@ -8,7 +8,7 @@ interface JourneyProps {
 
 function Journey({ journey }: JourneyProps) {
   return (
-    <section id="journey" className="section-shell py-20 md:py-28 relative z-10">
+    <section id="journey" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
       <SectionHeader
         eyebrow="Learning Journey"
         title="A growth path built through practice, projects, and steady improvement."

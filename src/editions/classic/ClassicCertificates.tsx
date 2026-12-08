@@ -92,7 +92,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
   }
 
   return (
-    <section id="certificates" className="section-shell py-16 md:py-28 relative z-10">
+    <section id="certificates" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
       <SectionHeader
         eyebrow="Certifications"
         title="Verified credentials, specializations, and professional learning milestones."
@@ -127,13 +127,13 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   key={issuer}
                   type="button"
                   onClick={() => setSelectedIssuer(issuer)}
-                  className={`px-3 py-1.5 rounded-full font-mono text-xs transition border cursor-pointer flex items-center gap-1.5 max-w-full ${
+                  className={`px-3 py-1.5 rounded-full font-mono text-xs transition border cursor-pointer flex items-center gap-1.5 text-left ${
                     selectedIssuer === issuer
                       ? 'bg-red-500 text-white border-red-400 shadow-[0_0_20px_rgba(239,68,68,0.35)] font-bold'
                       : 'bg-black/30 border-red-400/15 text-slate-300 hover:border-red-400/40 hover:text-white'
                   }`}
                 >
-                  <span className="max-w-[215px] sm:max-w-none truncate">{issuer}</span>
+                  <span className="leading-snug">{issuer}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
                       selectedIssuer === issuer ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'

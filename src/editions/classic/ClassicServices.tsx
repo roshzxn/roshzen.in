@@ -8,7 +8,7 @@ interface ServicesProps {
 
 function Services({ services }: ServicesProps) {
   return (
-    <section id="services" className="section-shell py-20 md:py-28">
+    <section id="services" className="section-shell py-14 sm:py-20 md:py-24">
       <SectionHeader
         eyebrow="What Can I Build"
         title="Websites, apps, and digital ideas — built clean, fast, and ready to launch."

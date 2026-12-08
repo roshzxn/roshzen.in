@@ -74,8 +74,8 @@ function Projects({ projects }: ProjectsProps) {
   const activeProject = filteredProjects[selectedIndex] || filteredProjects[0] || null
 
   return (
-    <section id="projects" className="section-shell pt-24 pb-12 sm:pt-26 lg:pt-28 relative z-20">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section id="projects" className="section-shell pt-20 pb-12 sm:pt-24 lg:pt-26 relative z-20">
+      <div className="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5">
         <span className="comic-badge px-3 py-1 font-mono text-xs uppercase tracking-wider">
           <span>ISSUE #03 // CASE FILES</span>
         </span>
@@ -91,7 +91,7 @@ function Projects({ projects }: ProjectsProps) {
       />
 
       {/* Tech Tag Filter Pills */}
-      <div className="mb-7 flex flex-wrap items-center justify-center gap-2">
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
         {allTags.map((tag) => {
           const isActive = selectedTag === tag
           return (

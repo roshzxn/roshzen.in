@@ -8,7 +8,7 @@ interface SkillsProps {
 
 function Skills({ skillGroups }: SkillsProps) {
   return (
-    <section id="skills" className="section-shell py-20 md:py-28 relative z-10">
+    <section id="skills" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
       <SectionHeader
         eyebrow="Skills"
         title="A practical stack for frontend, programming, tools, and continuous learning."

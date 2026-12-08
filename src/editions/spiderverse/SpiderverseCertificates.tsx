@@ -127,13 +127,13 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   key={issuer}
                   type="button"
                   onClick={() => setSelectedIssuer(issuer)}
-                  className={`px-3 py-1.5 rounded-md font-mono text-xs uppercase transition border cursor-pointer flex items-center gap-1.5 max-w-full ${
+                  className={`px-3 py-1.5 rounded-md font-mono text-xs uppercase transition border cursor-pointer flex items-center gap-1.5 text-left ${
                     selectedIssuer === issuer
                       ? 'bg-[#ffe600] text-[#07060d] border-[#07060d] shadow-[3px_3px_0px_var(--portfolio-accent,#ff1e56)] font-extrabold -skew-x-6'
                       : 'bg-[#0c0914] border-[#00f0ff]/30 text-slate-300 hover:border-[#00f0ff] hover:text-[#00f0ff]'
                   }`}
                 >
-                  <span className="max-w-[215px] sm:max-w-none truncate">{issuer}</span>
+                  <span className="leading-snug">{issuer}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
                       selectedIssuer === issuer ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'

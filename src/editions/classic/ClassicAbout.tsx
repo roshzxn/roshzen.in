@@ -10,7 +10,7 @@ interface AboutProps {
 
 function About({ highlights, principles }: AboutProps) {
   return (
-    <section id="about" className="section-shell py-20 md:py-28 relative z-10">
+    <section id="about" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
       <SectionHeader
         eyebrow="About"
         title="A CSE student building real projects while learning like an engineer."
