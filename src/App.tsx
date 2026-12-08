@@ -36,8 +36,40 @@ const ProtectedRoute = lazy(() => import('./private-links/components/ProtectedRo
 
 type RouteMode = 'portfolio' | 'links' | 'admin' | 'login'
 
+function resolveRouteFromLocation(): { mode: RouteMode; pendingTab: string } {
+  if (typeof window === 'undefined') return { mode: 'portfolio', pendingTab: '' }
+  const hash = window.location.hash
+  const path = window.location.pathname
+
+  if (hash === '#links' || path === '/links' || path === '/private-links') {
+    return { mode: 'links', pendingTab: '' }
+  }
+  if (
+    hash === '#admin' ||
+    hash.startsWith('#admin/') ||
+    path === '/admin' ||
+    path.startsWith('/admin/') ||
+    path === '/private-links/admin'
+  ) {
+    const subTab = hash.startsWith('#admin/')
+      ? hash.slice('#admin/'.length)
+      : path.startsWith('/admin/')
+      ? path.slice('/admin/'.length)
+      : ''
+    return { mode: 'admin', pendingTab: subTab }
+  }
+  if (hash === '#login' || path === '/login' || path === '/private-links/login') {
+    return { mode: 'login', pendingTab: '' }
+  }
+  return { mode: 'portfolio', pendingTab: '' }
+}
+
 function App() {
-  const [routeMode, setRouteMode] = useState<RouteMode>('portfolio')
+  const [routeMode, setRouteMode] = useState<RouteMode>(() => {
+    const resolved = resolveRouteFromLocation()
+    if (resolved.pendingTab) setPendingAdminTab(resolved.pendingTab)
+    return resolved.mode
+  })
   const [uiEdition, setUiEdition] = useState<PortfolioUiEdition>('classic')
   const [breachState, setBreachState] = useState<'to-spiderverse' | 'to-classic' | null>(null)
   const [dynamicProjects, setDynamicProjects] = useState<Project[]>(initialProjects as Project[])
@@ -148,32 +180,30 @@ function App() {
     }
   }, [])
 
+  const updateRoute = useCallback((nextMode: RouteMode, urlPath: string) => {
+    setRouteMode(nextMode)
+    if (typeof window !== 'undefined' && (window.location.pathname !== urlPath || window.location.hash)) {
+      window.history.replaceState({}, '', urlPath)
+    }
+  }, [])
+
+  const handleLoginSuccess = useCallback(() => {
+    updateRoute('admin', '/admin')
+  }, [updateRoute])
+
+  const handleRedirectToLogin = useCallback(() => {
+    updateRoute('login', '/login')
+  }, [updateRoute])
+
+  const handleLogout = useCallback(() => {
+    updateRoute('links', '/links')
+  }, [updateRoute])
+
   useEffect(() => {
     function handleRouteCheck() {
-      const hash = window.location.hash
-      const path = window.location.pathname
-
-      if (hash === '#links' || path === '/links' || path === '/private-links') {
-        setRouteMode('links')
-      } else if (
-        hash === '#admin' ||
-        hash.startsWith('#admin/') ||
-        path === '/admin' ||
-        path.startsWith('/admin/') ||
-        path === '/private-links/admin'
-      ) {
-        const subTab = hash.startsWith('#admin/')
-          ? hash.slice('#admin/'.length)
-          : path.startsWith('/admin/')
-          ? path.slice('/admin/'.length)
-          : ''
-        if (subTab) setPendingAdminTab(subTab)
-        setRouteMode('admin')
-      } else if (hash === '#login' || path === '/login' || path === '/private-links/login') {
-        setRouteMode('login')
-      } else {
-        setRouteMode('portfolio')
-      }
+      const resolved = resolveRouteFromLocation()
+      if (resolved.pendingTab) setPendingAdminTab(resolved.pendingTab)
+      setRouteMode(resolved.mode)
     }
 
     const stored = getStoredTheme()
@@ -183,7 +213,6 @@ function App() {
     document.documentElement.dataset.uiEdition = 'classic'
     applyPortfolioTheme(initialClassicTheme)
 
-    handleRouteCheck()
     window.addEventListener('hashchange', handleRouteCheck)
     window.addEventListener('popstate', handleRouteCheck)
 
@@ -252,7 +281,7 @@ function App() {
                 </div>
               }
             >
-              <Login onLoginSuccess={() => setRouteMode('admin')} />
+              <Login onLoginSuccess={handleLoginSuccess} />
             </Suspense>
           </div>
         )}
@@ -266,8 +295,8 @@ function App() {
                 </div>
               }
             >
-              <ProtectedRoute onRedirectToLogin={() => setRouteMode('login')}>
-                <AdminDashboard onLogout={() => setRouteMode('links')} />
+              <ProtectedRoute onRedirectToLogin={handleRedirectToLogin}>
+                <AdminDashboard onLogout={handleLogout} />
               </ProtectedRoute>
             </Suspense>
           </div>

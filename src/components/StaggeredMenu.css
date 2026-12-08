@@ -26,22 +26,34 @@
 
 .staggered-menu-header {
   position: fixed;
-  top: 1rem;
-  left: 1rem;
-  right: 1rem;
+  top: 0.65rem;
+  left: 0.75rem;
+  right: 0.75rem;
   width: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.6rem 1rem;
-  background: rgba(10, 10, 14, 0.75);
+  padding: 0.5rem 0.75rem;
+  background: rgba(8, 8, 12, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.25);
   border-radius: 1rem;
   pointer-events: none;
   z-index: 60;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(var(--portfolio-accent-glow-rgb, 220, 38, 38), 0.15);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), 0 0 15px rgba(var(--portfolio-accent-glow-rgb, 220, 38, 38), 0.15);
+}
+
+.staggered-menu-header::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4.5rem;
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.92) 0%, rgba(5, 5, 7, 0.55) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 [data-ui-edition='spiderverse'] .staggered-menu-header {

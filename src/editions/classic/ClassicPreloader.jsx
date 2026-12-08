@@ -34,14 +34,23 @@ function Preloader() {
   useEffect(() => {
     if (!loading) return
     markPreloaderSeen()
-    const timer = setTimeout(() => setLoading(false), 1450)
-    return () => clearTimeout(timer)
+    const handleKey = (e) => {
+      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+        setLoading(false)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    const timer = setTimeout(() => setLoading(false), 950)
+    return () => {
+      window.removeEventListener('keydown', handleKey)
+      clearTimeout(timer)
+    }
   }, [loading])
 
   useEffect(() => {
     if (!loading || count >= 100) return
-    const easeOut = count < 50 ? 12 : count < 85 ? 16 : 24
-    const timeout = setTimeout(() => setCount((c) => Math.min(c + 4, 100)), easeOut)
+    const easeOut = count < 50 ? 12 : count < 85 ? 16 : 20
+    const timeout = setTimeout(() => setCount((c) => Math.min(c + 6, 100)), easeOut)
     return () => clearTimeout(timeout)
   }, [loading, count])
 
@@ -51,11 +60,10 @@ function Preloader() {
         <motion.div
           key="preloader"
           initial={{ opacity: 1 }}
-          exit={{ 
+          exit={{
             opacity: 0,
-            scale: 1.06,
-            filter: "blur(8px)",
-            transition: { duration: 0.45, ease: [0.76, 0, 0.24, 1] } 
+            scale: 1.03,
+            transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
           }}
           className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#030303] overflow-hidden"
         >

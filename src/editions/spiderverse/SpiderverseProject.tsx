@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect } from 'react'
-import { ArrowUpRight, FileText, GitBranch, LockKeyhole, Search, Sparkles } from 'lucide-react'
+import { useState, useMemo, useEffect, useRef } from 'react'
+import { ArrowUpRight, FileText, GitBranch, LockKeyhole, Sparkles } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import SectionHeader from './SpiderverseSectionHeader'
 import ProjectDossierModal from './ProjectDossierModal'
@@ -47,10 +47,10 @@ interface ProjectsProps {
 }
 
 function Projects({ projects }: ProjectsProps) {
-  const [searchQuery, setSearchQuery] = useState('')
   const [selectedTag, setSelectedTag] = useState('ALL')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [dossierProject, setDossierProject] = useState<{ project: Project; index: number } | null>(null)
+  const spotlightRef = useRef<HTMLElement | null>(null)
 
   const allTags = useMemo(() => {
     const tags = new Set<string>()
@@ -61,19 +61,9 @@ function Projects({ projects }: ProjectsProps) {
   }, [projects])
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((project) => {
-      const matchesSearch =
-        searchQuery === '' ||
-        project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.idea.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.stack?.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase()))
-
-      const matchesTag =
-        selectedTag === 'ALL' || project.stack?.includes(selectedTag)
-
-      return matchesSearch && matchesTag
-    })
-  }, [projects, searchQuery, selectedTag])
+    if (selectedTag === 'ALL') return projects
+    return projects.filter((project) => project.stack?.includes(selectedTag))
+  }, [projects, selectedTag])
 
   useEffect(() => {
     if (selectedIndex >= filteredProjects.length) {
@@ -100,58 +90,39 @@ function Projects({ projects }: ProjectsProps) {
         text="Select any case file on the deck to inspect its stack, highlights, and live deployment — or open the full dossier."
       />
 
-      {/* Filter and Search Bar */}
-      <div className="mb-7 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-          {allTags.map((tag) => {
-            const isActive = selectedTag === tag
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => {
-                  setSelectedTag(tag)
-                  setSelectedIndex(0)
-                }}
-                className={`rounded-md px-3 py-1.5 text-xs font-mono uppercase transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#ffe600] text-[#07060d] font-extrabold border-2 border-[#07060d] shadow-[3px_3px_0px_var(--portfolio-accent,#ff1e56)] -skew-x-6'
-                    : 'border-2 border-[#00f0ff]/30 bg-[#0c0914] text-slate-200 hover:border-[#00f0ff] hover:text-[#00f0ff]'
-                }`}
-              >
-                {tag}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="relative w-full md:w-64">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input
-            type="text"
-            placeholder="Search case files..."
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value)
-              setSelectedIndex(0)
-            }}
-            className="w-full rounded-xl border-2 border-[#00f0ff]/30 bg-[#0c0914] py-2 pl-10 pr-4 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-[#ffe600] focus:outline-none"
-          />
-        </div>
+      {/* Tech Tag Filter Pills */}
+      <div className="mb-7 flex flex-wrap items-center justify-center gap-2">
+        {allTags.map((tag) => {
+          const isActive = selectedTag === tag
+          return (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => {
+                setSelectedTag(tag)
+                setSelectedIndex(0)
+              }}
+              className={`rounded-md px-3 py-1.5 text-xs font-mono uppercase transition-all duration-200 cursor-pointer ${
+                isActive
+                  ? 'bg-[#ffe600] text-[#07060d] font-extrabold border-2 border-[#07060d] shadow-[3px_3px_0px_var(--portfolio-accent,#ff1e56)] -skew-x-6'
+                  : 'border-2 border-[#00f0ff]/30 bg-[#0c0914] text-slate-200 hover:border-[#00f0ff] hover:text-[#00f0ff]'
+              }`}
+            >
+              {tag}
+            </button>
+          )
+        })}
       </div>
 
       {filteredProjects.length === 0 || !activeProject ? (
         <div className="comic-panel rounded-2xl p-10 text-center">
-          <p className="text-slate-300">No case files found matching your filter.</p>
+          <p className="text-slate-300">No case files found matching this tag.</p>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery('')
-              setSelectedTag('ALL')
-            }}
+            onClick={() => setSelectedTag('ALL')}
             className="comic-btn-secondary mt-4 rounded-lg px-4 py-2 text-xs font-mono uppercase text-white cursor-pointer"
           >
-            Reset Case Filters
+            Show All Cases
           </button>
         </div>
       ) : (
@@ -164,7 +135,14 @@ function Projects({ projects }: ProjectsProps) {
                 <button
                   key={project.id || project.title}
                   type="button"
-                  onClick={() => setSelectedIndex(index)}
+                  onClick={() => {
+                    setSelectedIndex(index)
+                    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                      setTimeout(() => {
+                        spotlightRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+                      }, 40)
+                    }
+                  }}
                   className={`w-full text-left rounded-xl p-4 transition-all duration-200 cursor-pointer border-2 ${
                     isSelected
                       ? 'border-[#ffe600] bg-[#160e29] shadow-[5px_5px_0px_var(--portfolio-accent,#ff1e56)] -translate-y-0.5'
@@ -216,6 +194,7 @@ function Projects({ projects }: ProjectsProps) {
           {/* Right Pane: Active Spotlight Case Panel */}
           <AnimatePresence mode="wait">
             <motion.article
+              ref={spotlightRef}
               key={activeProject.id || activeProject.title}
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}

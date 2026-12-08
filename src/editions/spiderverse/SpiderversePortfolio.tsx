@@ -234,7 +234,7 @@ export default function SpiderversePortfolio({
         />
 
         {viewMode === 'spread' ? (
-          <main className="min-h-[calc(100vh-80px)] pb-12">
+          <main className="min-h-[calc(100vh-80px)] pb-24 sm:pb-24">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeIssue}

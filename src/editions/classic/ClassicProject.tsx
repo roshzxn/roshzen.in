@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { ArrowUpRight, GitBranch, LockKeyhole, Search, Sparkles } from 'lucide-react'
+import { ArrowUpRight, GitBranch, LockKeyhole, Sparkles } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
@@ -43,7 +43,6 @@ interface ProjectsProps {
 }
 
 function Projects({ projects }: ProjectsProps) {
-  const [searchQuery, setSearchQuery] = useState('')
   const [selectedTag, setSelectedTag] = useState('ALL')
 
   // Extract all unique tech tags from projects
@@ -55,21 +54,11 @@ function Projects({ projects }: ProjectsProps) {
     return ['ALL', ...Array.from(tags).slice(0, 7)]
   }, [projects])
 
-  // Filter projects by search and selected tag
+  // Filter projects by selected tag
   const filteredProjects = useMemo(() => {
-    return projects.filter((project) => {
-      const matchesSearch =
-        searchQuery === '' ||
-        project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.idea.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.stack?.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase()))
-
-      const matchesTag =
-        selectedTag === 'ALL' || project.stack?.includes(selectedTag)
-
-      return matchesSearch && matchesTag
-    })
-  }, [projects, searchQuery, selectedTag])
+    if (selectedTag === 'ALL') return projects
+    return projects.filter((project) => project.stack?.includes(selectedTag))
+  }, [projects, selectedTag])
 
   const updateCardGlow = (event: React.MouseEvent<HTMLElement>) => {
     const card = event.currentTarget
@@ -104,54 +93,36 @@ function Projects({ projects }: ProjectsProps) {
         text="Every project here is a step in my journey — from polished production builds to creative full-stack apps and user-centric concepts."
       />
 
-      {/* Filter and Search Bar */}
-      <div className="mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Tech Tag Pills */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-          {allTags.map((tag) => {
-            const isActive = selectedTag === tag
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setSelectedTag(tag)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-red-500 text-white font-semibold shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)] scale-105'
-                    : 'border border-red-500/20 bg-black/40 text-slate-300 hover:border-red-400/40 hover:text-white'
-                }`}
-              >
-                {tag}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full md:w-64">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input
-            type="text"
-            placeholder="Search projects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-2xl border border-red-500/20 bg-black/50 py-2 pl-10 pr-4 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-red-400 focus:outline-none focus:ring-1 focus:ring-red-400/50"
-          />
-        </div>
+      {/* Tech Tag Filter Pills */}
+      <div className="mb-10 flex flex-wrap items-center justify-center gap-2">
+        {allTags.map((tag) => {
+          const isActive = selectedTag === tag
+          return (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => setSelectedTag(tag)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
+                isActive
+                  ? 'bg-red-500 text-white font-semibold shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)] scale-105'
+                  : 'border border-red-500/20 bg-black/40 text-slate-300 hover:border-red-400/40 hover:text-white'
+              }`}
+            >
+              {tag}
+            </button>
+          )
+        })}
       </div>
 
       {filteredProjects.length === 0 ? (
         <div className="rounded-3xl border border-red-500/20 bg-black/30 p-12 text-center">
-          <p className="text-slate-400">No projects found matching your filter.</p>
+          <p className="text-slate-400">No projects found matching this tag.</p>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery('')
-              setSelectedTag('ALL')
-            }}
-            className="mt-4 rounded-xl bg-red-500/20 px-4 py-2 text-xs font-mono text-red-200 hover:bg-red-500/30"
+            onClick={() => setSelectedTag('ALL')}
+            className="mt-4 rounded-xl bg-red-500/20 px-4 py-2 text-xs font-mono text-red-200 hover:bg-red-500/30 cursor-pointer"
           >
-            Clear Filters
+            Show All Projects
           </button>
         </div>
       ) : (

@@ -42,14 +42,6 @@ export default function ClassicPortfolio({
       <div className="app-background" aria-hidden="true">
         <div className="site-backdrop" />
         <div className="tech-grid" />
-        <div className="binary-field">
-          <span>01001100 10110010 00110101 11001010</span>
-          <span>10100101 01101001 11010011 00011100</span>
-          <span>00111010 11100100 01010111 10010001</span>
-          <span>11001001 00010111 10110100 01101010</span>
-          <span>01110100 10011011 01001010 11100001</span>
-          <span>10010110 01100101 00101110 11010100</span>
-        </div>
         <div className="scanline" />
       </div>
 

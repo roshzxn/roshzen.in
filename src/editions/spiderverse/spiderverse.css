@@ -541,7 +541,17 @@ body:has(.dt-fullscreen-root) .custom-cursor {
   }
 
   [data-ui-edition='spiderverse'] .binary-field {
-    opacity: 0.2;
+    opacity: 0.08;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-ui-edition='spiderverse'] .binary-field {
+    opacity: 0.08;
+  }
+
+  [data-ui-edition='spiderverse'] .binary-field span {
+    font-size: 1.05rem;
   }
 }
 

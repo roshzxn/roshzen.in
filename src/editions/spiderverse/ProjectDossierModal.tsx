@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowUpRight, CheckCircle2, GitBranch, Layers, LockKeyhole, Sparkles, X } from 'lucide-react'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
+import { useModalEscapeAndLock } from '../../hooks/useModalEscapeAndLock'
 import type { Project } from '../../types/portfolio'
 
 interface ProjectDossierModalProps {
@@ -12,19 +12,7 @@ interface ProjectDossierModalProps {
 }
 
 function ProjectDossierModal({ project, issueIndex, onClose }: ProjectDossierModalProps) {
-  useEffect(() => {
-    if (!project) return
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKey)
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', handleKey)
-    }
-  }, [project, onClose])
+  useModalEscapeAndLock(Boolean(project), onClose)
 
   const githubUrl = project?.github ? sanitizeSafeUrl(project.github, { allowRelative: true }) : null
   const liveUrl = project?.live ? sanitizeSafeUrl(project.live, { allowRelative: true }) : null
@@ -48,7 +36,7 @@ function ProjectDossierModal({ project, issueIndex, onClose }: ProjectDossierMod
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="comic-panel relative w-full max-w-2xl overflow-hidden rounded-2xl bg-[#0b0816] p-6 sm:p-8"
+            className="comic-panel relative w-full max-w-2xl overflow-hidden rounded-2xl bg-[#0b0816] p-5 sm:p-8"
           >
             {/* Header Bar */}
             <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-4">

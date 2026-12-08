@@ -14,8 +14,8 @@ function IssueDock({ activeIssue, onSelectIssue, onOpenTerminal }: IssueDockProp
   const currentMeta = COMIC_ISSUES[currentIndex] || COMIC_ISSUES[0]
 
   return (
-    <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 pointer-events-none">
-      <div className="comic-dock pointer-events-auto flex items-center gap-2 sm:gap-3 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 max-w-full">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center bg-gradient-to-t from-[#07060d] via-[#07060d]/85 to-transparent pt-6 pb-2.5 sm:pb-4 px-3 pointer-events-none">
+      <div className="comic-dock pointer-events-auto flex items-center gap-1.5 sm:gap-3 rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 max-w-full shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
         <button
           type="button"
           onClick={() => prevIssue && onSelectIssue(prevIssue.id)}

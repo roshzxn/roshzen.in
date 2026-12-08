@@ -423,8 +423,8 @@ export const StaggeredMenu = ({
             className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center text-decoration-none pointer-events-auto"
             onClick={closeMenu}
           >
-            <span className="font-mono text-sm font-bold text-white leading-tight tracking-wide">Arun Roshan</span>
-            <span className="text-[10px] text-red-400 font-semibold leading-tight">RoshZen</span>
+            <span className="font-display text-sm font-extrabold text-white leading-tight tracking-tight">Arun Roshan</span>
+            <span className="font-mono text-[10px] text-red-400 font-semibold leading-tight tracking-wider uppercase">RoshZen</span>
           </a>
         )}
 

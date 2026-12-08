@@ -54,11 +54,11 @@ interface HeroProps {
 
 function Hero({ heroStats, techBadges }: HeroProps) {
   return (
-    <section id="home" className="section-shell relative flex min-h-screen items-stretch pt-24 sm:pt-28">
+    <section id="home" className="section-shell relative flex min-h-screen items-stretch pt-20 sm:pt-28">
       <div className="hero-lines" aria-hidden="true" />
 
       <div
-        className="relative z-10 flex w-full flex-1 flex-col items-center gap-10 py-10 sm:py-12 lg:flex-row lg:items-stretch lg:justify-between lg:gap-12 lg:py-16"
+        className="relative z-10 flex w-full flex-1 flex-col items-center gap-8 py-6 sm:py-12 lg:flex-row lg:items-stretch lg:justify-between lg:gap-12 lg:py-16"
         style={{ minHeight: 0 }}
       >
         <motion.div
@@ -67,31 +67,31 @@ function Hero({ heroStats, techBadges }: HeroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="classic-eyebrow mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full px-4 py-2 font-mono text-xs font-medium tracking-[0.06em] text-red-100 sm:text-sm">
+          <div className="classic-eyebrow mb-4 sm:mb-6 inline-flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 font-mono text-xs font-medium tracking-[0.06em] text-red-100 sm:text-sm">
             <Sparkles size={15} className="text-red-400" />
             <span className="truncate">RoshZen.exe is online</span>
             <span className="ml-1 h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
 
-          <h1 className="hero-title-glow classic-hero-wordmark mx-auto max-w-5xl font-display text-5xl font-extrabold leading-[0.95] text-white sm:text-6xl md:text-7xl lg:mx-0 xl:text-8xl">
+          <h1 className="hero-title-glow classic-hero-wordmark mx-auto max-w-5xl font-display text-[2.75rem] font-extrabold leading-[0.95] text-white sm:text-6xl md:text-7xl lg:mx-0 xl:text-8xl">
             <span className="classic-hero-gradient inline-block">
               RoshZen
             </span>
-            <span className="classic-hero-subname block pb-2">
+            <span className="classic-hero-subname block pb-1.5 sm:pb-2">
               Arun Roshan
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-3xl font-mono text-xs font-medium uppercase leading-6 tracking-[0.16em] text-red-200 sm:text-sm sm:tracking-[0.2em] lg:mx-0">
+          <p className="mx-auto mt-3.5 sm:mt-5 max-w-3xl font-mono text-xs font-medium uppercase leading-6 tracking-[0.15em] text-red-200 sm:text-sm sm:tracking-[0.2em] lg:mx-0">
             <TypingRoles />
           </p>
 
-          <p className="mx-auto mt-7 max-w-2xl text-base leading-8 text-slate-300/95 sm:text-lg lg:mx-0">
+          <p className="mx-auto mt-4 sm:mt-7 max-w-2xl text-sm leading-7 text-slate-300/95 sm:text-lg sm:leading-8 lg:mx-0">
             I build modern websites, React apps, learning platforms, and creative digital projects
             while growing as a software engineer.
           </p>
 
-          <div className="motion-strip mx-auto mt-7 lg:mx-0" aria-hidden="true">
+          <div className="motion-strip mx-auto mt-5 sm:mt-7 lg:mx-0" aria-hidden="true">
             <div className="motion-strip-track">
               <span>React Developer</span>
               <span>Frontend Builder</span>
@@ -106,28 +106,28 @@ function Hero({ heroStats, techBadges }: HeroProps) {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-2.5 lg:justify-start">
+          <div className="mt-5 sm:mt-8 flex flex-wrap justify-center gap-2 sm:gap-2.5 lg:justify-start">
             {techBadges.map((badge) => (
               <span
                 key={badge}
-                className="rounded-full border border-red-400/20 bg-red-500/[0.07] px-3.5 py-1.5 text-xs sm:text-sm text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition hover:border-red-400/40 hover:bg-red-500/15"
+                className="rounded-full border border-red-400/20 bg-red-500/[0.07] px-3 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition hover:border-red-400/40 hover:bg-red-500/15"
               >
                 {badge}
               </span>
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col justify-center gap-3.5 sm:flex-row lg:justify-start">
+          <div className="mt-6 sm:mt-10 flex flex-col justify-center gap-2.5 sm:gap-3.5 sm:flex-row lg:justify-start">
             <a
               href="#projects"
-              className="classic-btn-primary inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-red-700 px-6 py-3 font-semibold tracking-tight text-white transition duration-200 hover:-translate-y-1 hover:from-red-400 hover:to-red-600"
+              className="classic-btn-primary inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-red-700 px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-semibold tracking-tight text-white transition duration-200 hover:-translate-y-1 hover:from-red-400 hover:to-red-600"
             >
               View Projects
               <ArrowRight size={18} />
             </a>
             <a
               href="#contact"
-              className="classic-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/[0.06] px-6 py-3 font-semibold tracking-tight text-white transition duration-200 hover:-translate-y-1 hover:border-red-300/70 hover:bg-red-500/15"
+              className="classic-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/[0.06] px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-semibold tracking-tight text-white transition duration-200 hover:-translate-y-1 hover:border-red-300/70 hover:bg-red-500/15"
             >
               <Mail size={18} />
               Contact Me
@@ -135,7 +135,7 @@ function Hero({ heroStats, techBadges }: HeroProps) {
             <a
               href={resumeUrl}
               download="Arun_Roshan_Resume.pdf"
-              className="classic-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/[0.06] px-6 py-3 font-semibold tracking-tight text-white transition duration-200 hover:-translate-y-1 hover:border-red-300/70 hover:bg-red-500/15"
+              className="classic-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/[0.06] px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-semibold tracking-tight text-white transition duration-200 hover:-translate-y-1 hover:border-red-300/70 hover:bg-red-500/15"
             >
               <Download size={18} />
               Download Resume

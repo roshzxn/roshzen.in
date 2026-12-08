@@ -1,15 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { useAuth } from '../context/AuthContext'
-import { Lock, Mail, KeyRound, AlertCircle, ShieldCheck, Loader2 } from 'lucide-react'
+import { isSupabaseConfigured } from '../lib/supabaseClient'
+import {
+  Lock,
+  Mail,
+  KeyRound,
+  AlertCircle,
+  AlertTriangle,
+  ShieldCheck,
+  Loader2,
+  Eye,
+  EyeOff,
+} from 'lucide-react'
 
 export default function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { login } = useAuth()
+  const { user, loading, login } = useAuth()
+
+  useEffect(() => {
+    if (!loading && user) {
+      onLoginSuccess?.()
+    }
+  }, [loading, user, onLoginSuccess])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -62,6 +80,23 @@ export default function Login({ onLoginSuccess }) {
           </p>
         </div>
 
+        {!isSupabaseConfigured && (
+          <div className="mb-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-200 text-xs flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-400" />
+            <div className="space-y-1">
+              <p className="font-mono font-bold uppercase tracking-wider text-amber-300">
+                Supabase Env Vars Missing
+              </p>
+              <p className="leading-relaxed text-amber-100/90">
+                Set <code className="text-white">VITE_SUPABASE_URL</code> and{' '}
+                <code className="text-white">VITE_SUPABASE_ANON_KEY</code> in{' '}
+                <code className="text-white">.env.local</code> (local) or your hosting environment
+                variables (Vercel), then rebuild.
+              </p>
+            </div>
+          </div>
+        )}
+
         {error && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -98,13 +133,22 @@ export default function Login({ onLoginSuccess }) {
             <div className="relative">
               <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/40 border border-white/10 focus:border-red-500 focus:outline-none text-sm text-white font-mono"
+                autoComplete="current-password"
+                className="w-full pl-10 pr-11 py-3 rounded-xl bg-black/40 border border-white/10 focus:border-red-500 focus:outline-none text-sm text-white font-mono"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white transition cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 

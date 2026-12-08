@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   ExternalLink,
   Eye,
@@ -13,6 +13,7 @@ import {
   Award,
 } from 'lucide-react'
 import Reveal from '../../components/Reveal'
+import CertificateInspectModal from '../../components/CertificateInspectModal'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import SectionHeader from './ClassicSectionHeader'
 import type { CertificateItem } from '../../types/portfolio'
@@ -26,10 +27,17 @@ interface CertificatesProps {
 export default function Certificates({ certificates = [] }: CertificatesProps) {
   const [selectedIssuer, setSelectedIssuer] = useState('ALL')
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [inspectCert, setInspectCert] = useState<{ cert: CertificateItem; index: number } | null>(
+    null
+  )
 
-  const activeCerts = certificates
-    .filter((c) => c.is_active !== false)
-    .sort((a, b) => (a.position || 0) - (b.position || 0))
+  const activeCerts = useMemo(
+    () =>
+      certificates
+        .filter((c) => c.is_active !== false)
+        .sort((a, b) => (a.position || 0) - (b.position || 0)),
+    [certificates]
+  )
 
   if (activeCerts.length === 0) {
     return null
@@ -105,9 +113,9 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
           </span>
         </div>
 
-        {/* Filter Pills with touch-friendly horizontal swipe on mobile */}
+        {/* Filter Pills wrapped cleanly across mobile & desktop without clipping */}
         {issuers.length > 2 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 sm:py-0 sm:flex-wrap -mx-1 px-1 sm:mx-0 sm:px-0">
+          <div className="flex flex-wrap items-center gap-2">
             {issuers.map((issuer) => {
               const count =
                 issuer === 'ALL'
@@ -119,15 +127,15 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   key={issuer}
                   type="button"
                   onClick={() => setSelectedIssuer(issuer)}
-                  className={`px-3 py-1.5 rounded-full font-mono text-xs transition border cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                  className={`px-3 py-1.5 rounded-full font-mono text-xs transition border cursor-pointer flex items-center gap-1.5 max-w-full ${
                     selectedIssuer === issuer
                       ? 'bg-red-500 text-white border-red-400 shadow-[0_0_20px_rgba(239,68,68,0.35)] font-bold'
                       : 'bg-black/30 border-red-400/15 text-slate-300 hover:border-red-400/40 hover:text-white'
                   }`}
                 >
-                  <span>{issuer}</span>
+                  <span className="max-w-[215px] sm:max-w-none truncate">{issuer}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
                       selectedIssuer === issuer ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
                     }`}
                   >
@@ -299,18 +307,17 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                     </div>
                   )}
 
-                  {/* Certificate Holographic Preview (Click opens in new tab) */}
-                  {certImageSrc && viewCertificateLink && (
+                  {/* Certificate Holographic Preview (Opens Quick Preview Lightbox) */}
+                  {certImageSrc && (
                     <div className="space-y-2">
                       <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                         Certificate Document
                       </p>
-                      <a
-                        href={viewCertificateLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group/doc block relative rounded-xl sm:rounded-2xl overflow-hidden border border-red-400/20 bg-black/60 shadow-lg cursor-pointer transition-all duration-300 hover:border-red-500/60"
-                        title="Click to view full certificate details in a new tab"
+                      <button
+                        type="button"
+                        onClick={() => setInspectCert({ cert, index })}
+                        className="group/doc block w-full text-left relative rounded-xl sm:rounded-2xl overflow-hidden border border-red-400/20 bg-black/60 shadow-lg cursor-pointer transition-all duration-300 hover:border-red-500/60"
+                        title="Click to inspect full certificate details"
                       >
                         <div className="relative h-40 sm:h-52 w-full overflow-hidden">
                           <img
@@ -325,44 +332,41 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                             <div className="flex items-center gap-2 text-[11px] sm:text-xs font-mono text-white font-semibold truncate pr-2">
                               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
                               <span className="truncate group-hover/doc:text-red-300 transition-colors">
-                                Tap to view document
+                                Tap to preview document
                               </span>
                             </div>
                             <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/80 text-slate-300 border border-white/10 group-hover/doc:border-red-500/40 shrink-0">
-                              <span>Open</span>
-                              <ExternalLink className="w-3 h-3 text-red-400" />
+                              <span>Preview</span>
+                              <Eye className="w-3 h-3 text-red-400" />
                             </span>
                           </div>
                         </div>
-                      </a>
+                      </button>
                     </div>
                   )}
                 </div>
 
                 {/* Dual Action Buttons (stacked nicely on mobile, side-by-side on desktop) */}
                 <div className="relative z-10 mt-6 sm:mt-7 flex flex-col sm:flex-row gap-2.5 sm:gap-3 border-t border-red-400/15 pt-4 sm:pt-5">
-                  {viewCertificateLink && (
-                    <a
-                      href={viewCertificateLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-black/40 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-red-100 transition hover:bg-red-500/20 hover:border-red-400/60 cursor-pointer shadow-sm hover:text-white"
-                    >
-                      <Eye className="w-4 h-4 text-red-400 shrink-0" />
-                      <span>View Certificate</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 ml-0.5 shrink-0" />
-                    </a>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setInspectCert({ cert, index })}
+                    className="classic-btn-secondary w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-black/40 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-red-100 transition hover:bg-red-500/20 hover:border-red-400/60 cursor-pointer shadow-sm hover:text-white"
+                  >
+                    <Eye className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>{viewCertificateLink ? 'Preview Certificate' : 'Inspect Details'}</span>
+                  </button>
 
                   {verifyLink ? (
                     <a
                       href={verifyLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white transition shadow-[0_0_24px_rgba(239,68,68,0.35)] hover:shadow-[0_0_32px_rgba(239,68,68,0.6)] cursor-pointer"
+                      className="classic-btn-primary w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white transition cursor-pointer"
                     >
                       <ShieldCheck className="w-4 h-4 shrink-0" />
                       <span>Verify Credential</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-80 shrink-0" />
                     </a>
                   ) : (
                     <div className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/15 px-4 py-2 text-xs font-mono text-slate-500">
@@ -375,6 +379,13 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
           )
         })}
       </div>
+
+      <CertificateInspectModal
+        certificate={inspectCert?.cert || null}
+        index={inspectCert?.index ?? 0}
+        variant="classic"
+        onClose={() => setInspectCert(null)}
+      />
     </section>
   )
 }

@@ -91,6 +91,17 @@ function BootSequence({ onComplete }) {
   }, [onComplete])
 
   useEffect(() => {
+    const handleSkipKey = (e) => {
+      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+        e.preventDefault()
+        onCompleteRef.current?.()
+      }
+    }
+    window.addEventListener('keydown', handleSkipKey)
+    return () => window.removeEventListener('keydown', handleSkipKey)
+  }, [])
+
+  useEffect(() => {
     let index = 0
     soundFX.playBoot()
     const interval = setInterval(() => {
@@ -107,12 +118,16 @@ function BootSequence({ onComplete }) {
   }, [])
 
   return (
-    <div className="p-6 font-mono text-xs text-green-400 bg-black h-full flex flex-col justify-center">
+    <div
+      className="p-6 font-mono text-xs text-green-400 bg-black h-full flex flex-col justify-center cursor-pointer"
+      onClick={() => onCompleteRef.current?.()}
+    >
       {bootLog.map((line, i) => (
         <div key={i} className="my-0.5 tracking-wider animate-fade-in">
           <span className="text-slate-500">[{ (i * 0.12).toFixed(2) }]</span> {line}
         </div>
       ))}
+      <div className="mt-3 text-[11px] text-slate-500">[Press Enter or click to skip BIOS]</div>
     </div>
   )
 }
@@ -205,11 +220,17 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
   }
 
   useEffect(() => {
-    if (drawerMode && isOpen) {
+    if (drawerMode && isOpen && !isBooting) {
       setFocused(true)
       setFocusTick((prev) => prev + 1)
+      const timer = setTimeout(() => {
+        setFocused(true)
+        setFocusTick((prev) => prev + 1)
+      }, 320)
+      return () => clearTimeout(timer)
     }
-  }, [drawerMode, isOpen])
+    return undefined
+  }, [drawerMode, isOpen, isBooting])
 
   useEffect(() => {
     const handleSync = (e) => {
@@ -346,33 +367,39 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
 
       // 3. GLOBAL 'T' KEY: Press 't' anywhere on standalone portfolio to focus terminal
       if (!drawerMode && !isCtrl && !e.altKey && key === 't') {
+        if (document.querySelector('[role="dialog"]')) return
         const activeEl = document.activeElement
         const activeTag = activeEl?.tagName?.toUpperCase()
-        const isExternalInput =
+        const isEditableField =
           activeEl &&
           (activeTag === 'INPUT' ||
             activeTag === 'TEXTAREA' ||
             activeTag === 'SELECT' ||
-            activeEl.isContentEditable) &&
-          !terminalRef.current?.contains(activeEl)
+            activeEl.isContentEditable)
 
-        // Only trigger if user is not typing in an external form and terminal is not already focused
-        if (!isExternalInput && !terminalRef.current?.contains(activeEl)) {
+        // Trigger whenever user is not typing inside any form field or inside the terminal input itself
+        if (!isEditableField) {
           e.preventDefault()
           terminalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
           focusTerminalPrompt(false)
+          setTimeout(() => {
+            setFocusTick((prev) => prev + 1)
+          }, 160)
           showToast('Terminal activated — start typing!')
           return
         }
       }
 
-      // 4. Regular typing auto-focus
+      // 4. Regular typing auto-focus only when interacting inside terminal container
       if (isCtrl || e.altKey || e.metaKey) return
       const targetTag = e.target?.tagName?.toLowerCase()
       if (targetTag === 'input' || targetTag === 'textarea' || targetTag === 'select' || e.target?.isContentEditable) {
         if (!terminalRef.current?.contains(e.target)) return
       }
-      setFocused(true)
+      if (terminalRef.current?.contains(e.target)) {
+        setFocused(true)
+        setFocusTick((prev) => prev + 1)
+      }
     }
 
     window.addEventListener('keydown', handleGlobalKeydown)
@@ -780,9 +807,13 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
       ref={terminalRef}
       className={`developer-terminal theme-${themeName}${fullscreen ? ' is-fullscreen' : ''}${crtMode ? ' is-crt' : ''}${isRoot ? ' is-root' : ''}`}
       style={terminalStyle}
-      onClick={() => {
-        setFocused(true)
+      onClick={(e) => {
         soundFX.unlockAudio()
+        const selectionLen =
+          typeof window !== 'undefined' ? window.getSelection()?.toString()?.trim()?.length || 0 : 0
+        if (selectionLen > 0) return
+        if (e.target?.closest?.('button, a, input, textarea, select')) return
+        focusTerminalPrompt(false)
       }}
       onPointerDown={() => soundFX.unlockAudio()}
       aria-label="Interactive developer terminal"
@@ -853,11 +884,13 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
             type="button"
             onClick={(e) => {
               e.stopPropagation()
+              e.currentTarget?.blur?.()
               const currentIndex = themeNames.indexOf(themeName)
               const nextTheme = themeNames[(currentIndex + 1) % themeNames.length]
               handleSetTheme(nextTheme)
               showToast(`Theme: ${nextTheme}`)
               soundFX.playEnter()
+              focusTerminalPrompt(false)
             }}
             className="rounded bg-red-500/20 hover:bg-red-500/35 px-2 py-0.5 text-[10px] uppercase font-bold text-red-400 border border-red-500/30 cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center gap-1"
             title="Click to switch theme (or run 'theme <name>')"
@@ -874,10 +907,14 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
 
         <div className="dt-activity flex items-center gap-2">
           <button
-            onClick={() => {
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              e.currentTarget?.blur?.()
               toggleCrtMode()
               soundFX.unlockAudio()
               soundFX.playTyping()
+              focusTerminalPrompt(false)
             }}
             className={`transition-colors cursor-pointer p-1 rounded hover:bg-white/10 ${crtMode ? 'text-amber-400 bg-amber-400/10' : 'text-slate-400 hover:text-white'}`}
             title={crtMode ? 'CRT Scanlines ON (click to disable)' : 'CRT Scanlines OFF (click to enable)'}
@@ -886,7 +923,10 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
           </button>
 
           <button
-            onClick={() => {
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              e.currentTarget?.blur?.()
               const next = !soundEnabled
               soundFX.enabled = next
               setSoundEnabled(next)
@@ -895,6 +935,7 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
                 soundFX.playTyping()
               }
               showToast(next ? 'Terminal sound ON' : 'Terminal sound MUTED')
+              focusTerminalPrompt(false)
             }}
             className="text-slate-400 hover:text-white transition-colors cursor-pointer p-1 rounded hover:bg-white/10"
             title={soundEnabled ? 'Sound is ON (click to mute)' : 'Sound is MUTED on entry (click to enable)'}
@@ -940,6 +981,7 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
               focused={focused}
               focusTick={focusTick}
               onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
               playSound={playSound}
               autoCompleteSuggestions={matchingSuggestions}
               promptLabel={getActivePromptLabel()}

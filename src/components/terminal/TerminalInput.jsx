@@ -31,6 +31,7 @@ function TerminalInput({
   focused,
   focusTick = 0,
   onFocus,
+  onBlur,
   playSound,
   autoCompleteSuggestions = [],
   promptLabel = 'arun@roshzen:~$',
@@ -50,10 +51,17 @@ function TerminalInput({
     }, 0)
   }, [value.length])
 
-  // Force focus input whenever focused or focusTick triggers
+  // Force focus input whenever focusTick triggers (or initial focus flips true)
   useEffect(() => {
     if (focused || focusTick > 0) {
-      inputRef.current?.focus()
+      const inp = inputRef.current
+      if (inp) {
+        try {
+          inp.focus({ preventScroll: true })
+        } catch {
+          inp.focus()
+        }
+      }
       syncCursorPos()
     }
   }, [focused, focusTick, syncCursorPos])
@@ -61,6 +69,12 @@ function TerminalInput({
   useEffect(() => {
     syncCursorPos()
   }, [value, syncCursorPos])
+
+  const submitCurrentCommand = () => {
+    if (disabled) return
+    onSubmit()
+    setCursorPos(0)
+  }
 
   const handleRowClick = () => {
     if (onFocus) onFocus()
@@ -183,12 +197,14 @@ function TerminalInput({
       return
     }
 
-    if (event.key === 'Enter') {
+    if (
+      (event.key === 'Enter' || event.key === 'NumpadEnter' || event.keyCode === 13) &&
+      !event.shiftKey &&
+      !event.nativeEvent?.isComposing
+    ) {
       event.preventDefault()
-      if (!disabled) {
-        onSubmit()
-        setCursorPos(0)
-      }
+      event.stopPropagation()
+      submitCurrentCommand()
       return
     }
 
@@ -301,10 +317,15 @@ function TerminalInput({
         </div>
       )}
 
-      <div
+      <form
         className={`dt-input-row${focused ? ' is-focused' : ''}`}
         data-busy={disabled ? 'true' : 'false'}
         onClick={handleRowClick}
+        onSubmit={(e) => {
+          e.preventDefault()
+          submitCurrentCommand()
+        }}
+        noValidate
       >
         <span className={promptClassName}>{promptLabel}</span>
         <div className="dt-input-visual" aria-hidden="true">
@@ -325,13 +346,15 @@ function TerminalInput({
           onSelect={handleSelect}
           onKeyUp={syncCursorPos}
           onFocus={onFocus}
+          onBlur={onBlur}
+          enterKeyHint="send"
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect="off"
           spellCheck="false"
           aria-label="Terminal command input"
         />
-      </div>
+      </form>
     </div>
   )
 }

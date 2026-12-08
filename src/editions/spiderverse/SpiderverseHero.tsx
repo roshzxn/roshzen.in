@@ -97,9 +97,9 @@ function Hero({
   const activeTagline = palette.tagline || 'Anyone can wear the mask. Build across dimensions.'
 
   return (
-    <section id="home" className="section-shell relative pt-24 pb-10 sm:pt-26 lg:pt-28 lg:pb-12">
+    <section id="home" className="section-shell relative pt-20 pb-8 sm:pt-26 lg:pt-28 lg:pb-12">
       {/* Comic Issue Masthead Header Strip */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-white/15 pb-3.5">
+      <div className="mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-b-2 border-white/15 pb-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="comic-badge px-3 py-1 font-mono text-xs uppercase tracking-wider">
             <Sparkles size={13} className="text-[#07060d]" />
@@ -133,17 +133,17 @@ function Hero({
             <TypingRoles />
           </p>
 
-          <h1 className="hero-title-glow chromatic-glitch text-5xl font-black leading-[0.9] text-white sm:text-7xl xl:text-[5.5rem]">
+          <h1 className="hero-title-glow chromatic-glitch text-[2.65rem] font-black leading-[0.92] text-white sm:text-7xl xl:text-[5.5rem]">
             <span className="block font-comic tracking-wider text-white chromatic-text">
               ROSHZEN
             </span>
-            <span className="mt-1 block bg-gradient-to-r from-[#00f0ff] via-white to-[var(--portfolio-accent,#ff1e56)] bg-clip-text pb-2 text-transparent">
+            <span className="mt-1 block bg-gradient-to-r from-[#00f0ff] via-white to-[var(--portfolio-accent,#ff1e56)] bg-clip-text pb-1.5 sm:pb-2 text-transparent">
               Arun Roshan
             </span>
           </h1>
 
           {/* Comic Speech / Caption Box */}
-          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] items-stretch">
+          <div className="mt-4 sm:mt-5 grid gap-3 sm:grid-cols-[1fr_auto] items-stretch">
             <div className="comic-panel rounded-xl p-4 sm:p-5 border-l-4 border-l-[#ffe600]">
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffe600] mb-1.5">
                 NARRATOR // {palette.codename || 'E-1610'}
@@ -156,22 +156,22 @@ function Hero({
           </div>
 
           {/* Primary Actions */}
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => jumpToIssue('projects', '#projects')}
-              className="comic-btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-extrabold uppercase tracking-wider text-white cursor-pointer"
+              className="comic-btn-primary col-span-2 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white cursor-pointer"
             >
               <span>Inspect Case Files</span>
-              <ArrowRight size={17} />
+              <ArrowRight size={16} />
             </button>
 
             <button
               type="button"
               onClick={onOpenTerminal}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#07060d] bg-[#ffe600] px-5 py-3 text-sm font-black uppercase tracking-wider text-[#07060d] shadow-[4px_4px_0px_var(--portfolio-accent,#ff1e56)] transition hover:-translate-y-0.5 hover:bg-white cursor-pointer"
+              className="col-span-2 inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#07060d] bg-[#ffe600] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-black uppercase tracking-wider text-[#07060d] shadow-[4px_4px_0px_var(--portfolio-accent,#ff1e56)] transition hover:-translate-y-0.5 hover:bg-white cursor-pointer"
             >
-              <Terminal size={17} />
+              <Terminal size={16} />
               <span>Holo-Terminal</span>
               <kbd className="rounded bg-[#07060d]/15 px-1.5 py-0.5 font-mono text-[11px]">T</kbd>
             </button>
@@ -179,18 +179,18 @@ function Hero({
             <button
               type="button"
               onClick={() => jumpToIssue('signal', '#contact')}
-              className="comic-btn-secondary inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold uppercase tracking-wider text-white cursor-pointer"
+              className="comic-btn-secondary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white cursor-pointer"
             >
-              <Mail size={16} className="text-[#00f0ff]" />
+              <Mail size={15} className="text-[#00f0ff]" />
               <span>Signal HQ</span>
             </button>
 
             <a
               href={resumeUrl}
               download="Arun_Roshan_Resume.pdf"
-              className="comic-btn-secondary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold uppercase tracking-wider text-white"
+              className="comic-btn-secondary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white"
             >
-              <Download size={16} className="text-[#ffe600]" />
+              <Download size={15} className="text-[#ffe600]" />
               <span>CV</span>
             </a>
           </div>

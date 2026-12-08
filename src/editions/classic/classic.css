@@ -67,67 +67,6 @@
   opacity: 0.35;
 }
 
-[data-ui-edition='classic'] .binary-field {
-  position: absolute;
-  inset: -12vh -16vw;
-  z-index: 2;
-  display: grid;
-  grid-template-rows: repeat(6, 1fr);
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: radial-gradient(circle at 50% 50%, black 0%, transparent 85%);
-  opacity: 0.46;
-}
-
-[data-ui-edition='classic'] .binary-field span {
-  width: max-content;
-  align-self: center;
-  color: rgba(var(--portfolio-accent-light-rgb, 248, 113, 113), 0.34);
-  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  font-size: clamp(1.35rem, 3vw, 3.4rem);
-  font-weight: 800;
-  letter-spacing: 0;
-  text-shadow:
-    0 0 18px rgba(var(--portfolio-accent-glow-rgb, 220, 38, 38), 0.34),
-    0 0 48px rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.18);
-  white-space: nowrap;
-  will-change: transform;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(odd) {
-  animation: binary-slide-right 24s linear infinite alternate;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(even) {
-  justify-self: end;
-  animation: binary-slide-left 28s linear infinite alternate;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(2) {
-  animation-duration: 32s;
-  opacity: 0.72;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(3) {
-  animation-duration: 21s;
-  opacity: 0.58;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(4) {
-  animation-duration: 35s;
-  opacity: 0.68;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(5) {
-  animation-duration: 27s;
-  opacity: 0.52;
-}
-
-[data-ui-edition='classic'] .binary-field span:nth-child(6) {
-  animation-duration: 31s;
-  opacity: 0.62;
-}
-
 [data-ui-edition='classic'] .scanline {
   position: absolute;
   inset: 0;
@@ -144,11 +83,6 @@
 [data-ui-edition='classic'] .section-shell {
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
-}
-
-[data-ui-edition='classic'] .section-shell:not(#home) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
 }
 
 [data-ui-edition='classic'] .nav-shell,
@@ -794,16 +728,8 @@
 }
 
 @media (max-width: 767px) {
-  [data-ui-edition='classic'] .binary-field {
-    opacity: 0.28;
-  }
-
-  [data-ui-edition='classic'] .binary-field span {
-    font-size: 1.25rem;
-  }
-
   [data-ui-edition='classic'] .hero-lines {
-    inset: 9rem -6rem auto auto;
+    inset: 8rem -6rem auto auto;
     width: 88vw;
     opacity: 0.24;
   }
@@ -812,10 +738,6 @@
 @media (hover: none), (pointer: coarse) {
   [data-ui-edition='classic'] .site-backdrop::before {
     animation: none;
-  }
-
-  [data-ui-edition='classic'] .binary-field {
-    opacity: 0.28;
   }
 }
 

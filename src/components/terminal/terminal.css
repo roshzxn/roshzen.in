@@ -606,14 +606,24 @@
 
 
   .dt-body {
-    padding: 16px;
-    font-size: 0.82rem;
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    min-height: 220px;
+    max-height: 300px;
+    overflow-wrap: anywhere;
+  }
+
+  .developer-terminal .dt-output-line {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .is-fullscreen .dt-body {
     flex: 1 1 0 !important;
     height: 0 !important;
     min-height: 0 !important;
+    max-height: none !important;
   }
 
 
