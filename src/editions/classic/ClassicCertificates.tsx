@@ -129,14 +129,14 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   onClick={() => setSelectedIssuer(issuer)}
                   className={`px-3 py-1.5 rounded-full font-mono text-xs transition border cursor-pointer flex items-center gap-1.5 text-left ${
                     selectedIssuer === issuer
-                      ? 'bg-red-500 text-white border-red-400 shadow-[0_0_20px_rgba(239,68,68,0.35)] font-bold'
+                      ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)] border-transparent font-bold'
                       : 'bg-black/30 border-red-400/15 text-slate-300 hover:border-red-400/40 hover:text-white'
                   }`}
                 >
                   <span className="leading-snug">{issuer}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
-                      selectedIssuer === issuer ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
+                      selectedIssuer === issuer ? 'bg-[#07090C]/20 text-[var(--portfolio-accent-fg,#07090C)]' : 'bg-white/10 text-slate-400'
                     }`}
                   >
                     {count}
@@ -201,7 +201,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
 
                   {/* Header with Icon & Title */}
                   <div className="flex items-start gap-3 sm:gap-4">
-                    <div className="grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-500/20 to-red-950/40 border border-red-500/30 text-xl sm:text-2xl group-hover:scale-105 group-hover:bg-red-500 group-hover:text-white transition-all duration-300 shadow-[0_0_20px_rgba(239,68,68,0.2)]">
+                    <div className="grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-500/20 to-red-950/40 border border-red-500/30 text-xl sm:text-2xl group-hover:scale-105 group-hover:bg-[var(--portfolio-accent,#2DD4BF)] group-hover:text-[var(--portfolio-accent-fg,#07090C)] transition-all duration-300">
                       <span role="img" aria-label="trophy">🏆</span>
                     </div>
                     <div className="min-w-0 flex-1">
@@ -362,7 +362,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                       href={verifyLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="classic-btn-primary w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white transition cursor-pointer"
+                      className="classic-btn-primary w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--portfolio-accent,#2DD4BF)] hover:opacity-95 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--portfolio-accent-fg,#07090C)] transition cursor-pointer"
                     >
                       <ShieldCheck className="w-4 h-4 shrink-0" />
                       <span>Verify Credential</span>

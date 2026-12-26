@@ -23,7 +23,7 @@ function Skills({ skillGroups }: SkillsProps) {
               <article className="skill-card red-corner glass-panel group h-full rounded-3xl p-6 transition duration-300 hover:-translate-y-2 hover:border-red-400/50 hover:shadow-[0_12px_36px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.16)] flex flex-col justify-between">
                 <div>
                   <div className="mb-6 flex items-center justify-between gap-4">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:scale-105 shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.12)]">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-[var(--portfolio-accent,#2DD4BF)] group-hover:text-[var(--portfolio-accent-fg,#07090C)] group-hover:scale-105 shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,20,184,166),0.12)]">
                       <Icon size={24} />
                     </span>
                     <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-red-400/75 tabular-nums">

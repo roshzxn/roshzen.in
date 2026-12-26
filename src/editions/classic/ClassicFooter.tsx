@@ -10,7 +10,7 @@ function Footer({ socialLinks }: FooterProps) {
       <div className="section-shell flex flex-col items-center justify-between gap-6 text-center text-sm text-slate-400 md:flex-row md:text-left">
         <div>
           <div className="flex items-center justify-center md:justify-start gap-2.5">
-            <span className="grid h-7 w-7 place-items-center rounded-lg border border-white/15 bg-gradient-to-br from-red-500 to-red-800 font-mono text-xs font-black text-white">
+            <span className="grid h-7 w-7 place-items-center rounded-lg border border-white/15 bg-[var(--portfolio-accent,#2DD4BF)] font-mono text-xs font-black text-[var(--portfolio-accent-fg,#07090C)]">
               AR
             </span>
             <span className="font-display text-lg font-extrabold tracking-tight text-white">RoshZen</span>

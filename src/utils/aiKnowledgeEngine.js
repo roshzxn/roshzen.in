@@ -16,7 +16,7 @@ const BIO_FACTS = {
   linkedin: 'https://www.linkedin.com/in/arun-roshan-gj/',
   instagram: 'https://instagram.com/rosh.zxn',
   youtube: 'https://www.youtube.com/@roshzxn',
-  portfolio: 'https://roshzen.in',
+  portfolio: 'https://www.roshzen.in',
   location: 'Tamil Nadu, India',
   status: 'Open to Software Engineering Internships, Junior Frontend roles, and Freelance builds',
 }
@@ -62,10 +62,10 @@ Summary:
 Arun Roshan is a passionate Computer Science Engineering student and developer who blends clean software architecture with modern cyber-tech visuals. He specializes in React.js, Tailwind CSS, JavaScript, and Flutter with Supabase, turning creative concepts into production-ready web and mobile experiences.
 
 Highlights:
-  ✓ Built RoshZen.in — Cyberpunk terminal portfolio with 80+ interactive commands
-  ✓ Built Love Vault — Secure private couples memory app with Supabase
+  ✓ Built RoshZen.in — Interactive terminal portfolio with Admin CMS & synced themes
+  ✓ Built Love Vault — Private couple memories app with Supabase
   ✓ Built Zenith — Dual-space personal & family finance app in Kotlin & Jetpack Compose
-  ✓ Passionate about responsive UI, audio feedback, and clean code`
+  ✓ Passionate about clean UI, responsive design, and real engineering builds`
   }
 
   // 3. TERMINAL COMMANDS & SHORTCUTS HELP
@@ -89,7 +89,7 @@ Here are some of the coolest commands you can run:
   • \`theme <red|amber|green|cyan|matrix>\` — Switch terminal color theme
   • \`matrix\` — Matrix green code rain effect
   • \`contact\` — Open direct messaging box
-  • \`help\` — List all 80+ supported commands!`
+  • \`help\` — List available commands!`
   }
 
   // 4. GENERAL TECH / PROGRAMMING QUESTIONS (React, Supabase, Flutter, Tailwind, etc.)
@@ -182,14 +182,14 @@ Arun uses Supabase for:
   ) {
     return `⚡ RoshZen Cyber Terminal Portfolio (This Website)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• URL: https://roshzen.in
+• URL: https://www.roshzen.in
 • GitHub: https://github.com/roshzxn/roshzen.in
-• Tech Stack: React 19, TypeScript, Tailwind CSS v4, Motion, Web Audio API, Supabase
+• Tech Stack: React 19, TypeScript, Tailwind CSS v4, Web Audio API, Supabase
 • Standout Features:
-  - Interactive bash-style terminal with 80+ functional commands
-  - Typewriter welcome animation & mechanical keyboard sound synthesis
-  - Built-in Lo-Fi ambient synth & CRT phosphor scanline mode
-  - Playable minigames (Typing, Snake, Pong, TicTacToe, Memory, 2048, Quiz), QR generator & Hacker simulator
+  - Interactive bash-style terminal
+  - Typewriter welcome animation & optional mechanical keyboard audio synth
+  - Built-in Lo-Fi ambient synth & CRT scanline mode
+  - Playable minigames (Typing, Snake, Pong, TicTacToe, Memory, 2048, Quiz), QR generator & Simulator
   - AI Co-Pilot integrated into command line`
   }
 
@@ -238,12 +238,12 @@ Tip: You can run \`projects\` in the terminal to view interactive cards with dir
 ${groupLines}
 
 Core Strengths:
-  • Frontend: React, Tailwind CSS, JavaScript (ES6+), Responsive Design, Web Audio API
-  • Mobile & App: Flutter, Dart, Riverpod
-  • Backend & Cloud: Supabase (PostgreSQL, Auth, Realtime), Node.js, Express, REST APIs
-  • Foundations: Python, Java Basics, C, DBMS, Git/GitHub, Ubuntu Linux
+  • Frontend: React, TypeScript, Tailwind CSS, JavaScript (ES6+), Responsive Design
+  • Mobile & App: Kotlin, Jetpack Compose, Flutter, Dart, SQLite
+  • Backend & Cloud: Supabase (PostgreSQL, Auth, RLS, Realtime), Node.js, Express
+  • Foundations: Python, Java Basics, C Basics, DBMS, Git/GitHub, Ubuntu Linux
 
-Tip: You can run \`skills\` in the terminal to view animated skill meters!`
+Tip: You can run \`skills\` in the terminal to inspect listed skill groups!`
   }
 
   // 5. HIRING / FREELANCE / INTERNSHIP / CONTACT
@@ -325,8 +325,8 @@ Need a website or app concept built? Reach out at ${BIO_FACTS.email}!`
 • Milestones:
   1. Mastered programming fundamentals in C & Python.
   2. Built strong frontend foundations with HTML5, modern CSS, and JavaScript.
-  3. Advanced to modern component architecture with React, Tailwind CSS, and Motion.
-  4. Expanded into fullstack & mobile: Flutter, Riverpod, Supabase backend integration.
+  3. Built component-based web interfaces with React and Tailwind CSS.
+  4. Built mobile and backend-backed projects including Zenith (Kotlin) and Study Vault (Flutter).
   5. Current Focus: Production web apps, clean systems engineering, and creative UI engineering.
 
 Run \`journey\` in the terminal to view his full career roadmap timeline!`

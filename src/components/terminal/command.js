@@ -13,29 +13,33 @@ import {
 import { themeNames } from './theme.js'
 import { vfs } from './vfs.js'
 
+const SESSION_STARTED_AT = Date.now()
+
 const profile = {
   name: 'Arun Roshan',
-  role: 'Frontend Developer & Computer Science Engineer',
+  role: 'CSE Student • Frontend & App Builder',
   location: 'India',
   email: 'arunroshan1003@gmail.com',
   github: 'https://github.com/roshzxn',
   linkedin: 'https://www.linkedin.com/in/arun-roshan-gj/',
   instagram: 'https://instagram.com/rosh.zxn',
   youtube: 'https://www.youtube.com/@roshzxn',
-  portfolio: 'https://roshzen.in',
+  portfolio: 'https://www.roshzen.in',
   resume: '/AR-resume.pdf',
   about:
-    'I am Arun Roshan, a Computer Science Engineering student focused on React, JavaScript, Python, Flutter, clean UI, and building high-performance modern web apps.',
-  education: 'B.E Computer Science & Engineering (2022 - 2026)',
-  experience: 'Frontend Developer & Open Source Contributor',
+    'I am Arun Roshan (RoshZen), a Computer Science Engineering student building web apps, student platforms, and developer tools with React, TypeScript, Flutter, Kotlin, Python, and Supabase.',
+  education: 'Computer Science & Engineering (CSE) Student',
+  experience: 'CSE Student • Frontend & App Builder',
   skills: [
-    { name: 'React', years: 2.5, level: '92%', projects: 12, related: ['Next.js', 'Vite', 'Redux', 'Tailwind'] },
-    { name: 'JavaScript', years: 3.5, level: '95%', projects: 25, related: ['ES6+', 'TypeScript', 'Node.js', 'Web API'] },
-    { name: 'Python', years: 3.0, level: '88%', projects: 10, related: ['Django', 'Flask', 'Data Analysis', 'Automation'] },
-    { name: 'HTML5/CSS3', years: 4.0, level: '96%', projects: 30, related: ['TailwindCSS', 'Flexbox', 'Grid', 'Glassmorphism'] },
-    { name: 'Flutter', years: 1.5, level: '80%', projects: 5, related: ['Dart', 'Mobile UI', 'State Management'] },
-    { name: 'MongoDB', years: 2.0, level: '82%', projects: 8, related: ['Mongoose', 'NoSQL', 'Database Design'] },
-    { name: 'Git', years: 3.5, level: '90%', projects: 30, related: ['GitHub', 'CI/CD', 'Version Control'] },
+    { name: 'React', category: 'Frontend', focus: 'Component UI, hooks, responsive web interfaces', related: ['TypeScript', 'JavaScript', 'Vite', 'Tailwind CSS'] },
+    { name: 'JavaScript', category: 'Frontend', focus: 'DOM interactions, async logic, ES6+ modules', related: ['React', 'TypeScript', 'Node.js', 'Web APIs'] },
+    { name: 'TypeScript', category: 'Frontend', focus: 'Typed state, interfaces, safer UI architectures', related: ['React', 'Vite', 'Tailwind CSS'] },
+    { name: 'Tailwind CSS', category: 'Styling', focus: 'Mobile-first utility layouts and theme tokens', related: ['HTML', 'CSS', 'Responsive UI'] },
+    { name: 'Python', category: 'Programming', focus: 'Programming fundamentals, CLI tooling, automation scripts', related: ['Linux CLI', 'D-Bus Isolation', 'Shell'] },
+    { name: 'Kotlin', category: 'Mobile', focus: 'Android app UI with Jetpack Compose (Zenith)', related: ['Jetpack Compose', 'Supabase', 'Gemini AI'] },
+    { name: 'Flutter', category: 'Mobile', focus: 'Cross-platform offline-first UI with Dart (Study Vault)', related: ['Dart', 'SQLite', 'Supabase'] },
+    { name: 'Supabase', category: 'Backend / DB', focus: 'PostgreSQL tables, Auth, RLS, realtime sync', related: ['PostgreSQL', 'Express', 'Node.js'] },
+    { name: 'Git & GitHub', category: 'Tools', focus: 'Branch workflows, commits, repository maintenance', related: ['VS Code', 'Ubuntu', 'Vercel'] },
   ],
 }
 
@@ -289,9 +293,9 @@ export const getDynamicSuggestions = (rawInput, isRoot = false) => {
 
 export const getWelcomeEntry = () =>
   makeOutput('welcome', [
-    '⚡ Welcome to RoshZen Hackerspace Developer Terminal v4.2',
-    'Type "help" to list all 40+ commands.',
-    'Try: "typing", "quiz", "status", "neofetch", "projects", "skill react", "ask Tell me about Arun", "theme matrix", or "tictactoe".',
+    '⚡ Welcome to RoshZen Interactive Developer Terminal',
+    'Type "help" to list available commands.',
+    'Try: "projects", "skills", "skill react", "ask Tell me about Arun", "theme matrix", or "typing".',
   ])
 
 /**
@@ -360,9 +364,8 @@ export const executeCommandAsync = async (rawCommand, context = {}) => {
           `📌 Title: ${found.title}`,
           `💡 Description: ${found.idea}`,
           `🛠 Tech Stack: ${(found.stack || found.tech || []).join(', ')}`,
-          `⚡ Status: ${found.is_active !== false ? 'Active / Live' : 'Hidden'}`,
-          `🔗 GitHub: ${found.github || profile.github}`,
-          `🚀 Live Demo / Release: ${found.live || 'https://roshzen.in'}`,
+          `🔗 GitHub: ${found.github || 'Not publicly listed'}`,
+          `🚀 Live / Release: ${found.live || 'Not publicly listed'}`,
         ]),
       ],
     }
@@ -564,7 +567,7 @@ export const executeCommand = (rawCommand, context = {}) => {
         'Overview      : Offline-first academic companion & knowledge hub for organizing slides, notes, and study packs.',
         'Tech Stack    : Flutter, Dart, SQLite, Supabase, Gemini AI.',
         'Key Features  : Offline-first SQLite & Outbox Sync, QR Peer Sharing, Gemini AI Study Tutor.',
-        'Status        : Active Development (Private Repository).',
+        'Links         : No public repository or live URL published.',
         '----------------------------------------------------------------------',
       ]),
     ]
@@ -573,14 +576,13 @@ export const executeCommand = (rawCommand, context = {}) => {
   // AGM PROJECT COMMAND
   if (command === 'agm') {
     return [
-      makeOutput('header', '⚡ AGM - Antigravity Multi-Account Tool'),
+      makeOutput('header', '⚡ AGM - Antigravity Multi-Account'),
       makeOutput('output', [
         '----------------------------------------------------------------------',
-        'Overview      : CLI & desktop utility to manage multiple developer accounts.',
-        'Tech Stack    : Shell, Python, Linux, CLI Automation.',
-        'Key Features  : Seamless workspace switching, credential isolation, fast profiling.',
+        'Overview      : Multi-account session manager and profile switcher for Google Antigravity CLI (agy).',
+        'Tech Stack    : Python, Linux CLI, D-Bus Isolation, Shell.',
+        'Key Features  : Shadow Home Profile Isolation, Concurrent Multi-Account Tabs, Diagnostics (agm doctor).',
         'GitHub        : https://github.com/roshzxn/antigravity-multi-account',
-        'Status        : Active Open Source Utility.',
         '----------------------------------------------------------------------',
       ]),
     ]
@@ -589,14 +591,14 @@ export const executeCommand = (rawCommand, context = {}) => {
   // TECHSTACK COMMAND
   if (command === 'techstack') {
     return [
-      makeOutput('header', '🛠 ARUN ROSHAN - CATEGORIZED TECH STACK'),
+      makeOutput('header', '🛠 ARUN ROSHAN - TECH STACK'),
       makeOutput('output', [
         '----------------------------------------------------------------------',
-        '• Frontend    : React 19, Vite, Next.js, JavaScript (ES6+), HTML5/CSS3',
-        '• Styling     : TailwindCSS, Glassmorphism, CSS Shaders, Framer Motion',
-        '• Mobile      : Flutter, Dart, Riverpod State Management',
-        '• Backend/DB  : Node.js, Express, Supabase PostgreSQL, MongoDB',
-        '• Tools/Dev   : Git, GitHub, Linux CLI, Vercel, REST APIs',
+        '• Frontend    : React, TypeScript, JavaScript, Vite, HTML, CSS, Tailwind CSS',
+        '• Mobile      : Kotlin, Jetpack Compose, Flutter, Dart, SQLite',
+        '• Programming : Python, Java Basics, C Basics',
+        '• Backend/DB  : Supabase PostgreSQL, Node.js, Express',
+        '• Tools       : Git, GitHub, VS Code, Ubuntu, Vercel',
         '----------------------------------------------------------------------',
       ]),
     ]
@@ -620,15 +622,15 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'hire' || command === 'freelance') {
     if (!context.suppressScroll) scrollToSection('contact')
     return [
-      makeOutput('header', '🤝 HIRE ARUN ROSHAN / COLLABORATIONS'),
+      makeOutput('header', '🤝 COLLABORATIONS & PROJECT INQUIRIES'),
       makeOutput('output', [
         '----------------------------------------------------------------------',
-        'Status        : 🟢 Available for Freelance & Frontend Developer Roles',
-        'Specialization: Custom React Web Apps, LinkHubs, UI Engineering',
+        'Status        : Available for Projects (CSE Student)',
+        'Focus         : React websites, student app builds, frontend UI',
         'Direct Email  : arunroshan1003@gmail.com',
         'GitHub        : https://github.com/roshzxn',
         'LinkedIn      : https://www.linkedin.com/in/arun-roshan-gj/',
-        'Location      : India (Remote Available Worldwide)',
+        'Location      : India',
         '----------------------------------------------------------------------',
       ]),
     ]
@@ -734,7 +736,7 @@ export const executeCommand = (rawCommand, context = {}) => {
   // 4. PROJECT VIEWER (Requirement #5)
   if (command === 'project') {
     const target = args.join(' ').toLowerCase()
-    if (!target) return [makeOutput('error', 'Usage: project <number or name> (e.g. project 1 or project zensave)')]
+    if (!target) return [makeOutput('error', 'Usage: project <number or name> (e.g. project 1 or project zenith)')]
 
     let found
     const index = parseInt(target, 10)
@@ -751,9 +753,8 @@ export const executeCommand = (rawCommand, context = {}) => {
         `📌 Title: ${found.title}`,
         `💡 Description: ${found.idea}`,
         `🛠 Tech Stack: ${(found.stack || found.tech || []).join(', ')}`,
-        `⚡ Status: Completed / Live`,
-        `🔗 GitHub: ${found.github || profile.github}`,
-        `🚀 Live Demo / Release: ${found.live || 'https://roshzen.in'}`,
+        `🔗 GitHub: ${found.github || 'Not publicly listed'}`,
+        `🚀 Live / Release: ${found.live || 'Not publicly listed'}`,
       ]),
     ]
   }
@@ -764,14 +765,13 @@ export const executeCommand = (rawCommand, context = {}) => {
     if (!query) return [makeOutput('error', 'Usage: skill <name> (e.g. skill react)')]
 
     const item = profile.skills.find((s) => s.name.toLowerCase().includes(query))
-    if (!item) return [makeOutput('error', `Skill "${query}" not found. Try: react, python, javascript, flutter.`)]
+    if (!item) return [makeOutput('error', `Skill "${query}" not found. Try: react, python, javascript, kotlin, flutter.`)]
 
     return [
       makeOutput('output', [
         `⚡ SKILL: ${item.name.toUpperCase()}`,
-        `📊 Proficiency: ${item.level} [${'█'.repeat(Math.round(parseInt(item.level) / 10))}${'░'.repeat(10 - Math.round(parseInt(item.level) / 10))}]`,
-        `⏳ Experience: ${item.years} Years`,
-        `📁 Projects Created: ${item.projects}+ Projects`,
+        `📂 Category: ${item.category}`,
+        `🛠 Focus: ${item.focus}`,
         `🔗 Related Tech: ${item.related.join(', ')}`,
       ]),
     ]
@@ -781,14 +781,11 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (normalized === 'github stats' || normalized === 'gh stats') {
     return [
       makeOutput('output', [
-        '🐙 GITHUB STATS [ @roshzxn ]',
+        '🐙 GITHUB PROFILE [ @roshzxn ]',
         '---------------------------------------',
-        '📦 Public Repositories : 18 Repos',
-        '👥 Followers           : 42 Followers',
-        '⭐ Total Stars         : 64 Stars',
-        '🔥 Contributions (2026): 480+ Commits',
-        '🚀 Latest Commit       : feat(terminal): upgrade terminal v4.2 with 40+ commands',
-        '🔗 Profile             : https://github.com/roshzxn',
+        'Profile            : https://github.com/roshzxn',
+        'Public Repo Links  : roshzen.in, zen-love-vault, zenith-app, antigravity-multi-account',
+        'Note               : Live GitHub metrics are not polled in client terminal.',
       ]),
     ]
   }
@@ -797,12 +794,10 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'visitors') {
     return [
       makeOutput('output', [
-        '📊 ROSHZEN PORTFOLIO VISITORS',
+        '📊 PORTFOLIO ANALYTICS NOTICE',
         '---------------------------------------',
-        '👁 Today\'s Visitors : 142 Unique Visitors',
-        '📈 Total Visitors   : 5,280 Visits',
-        '🌍 Top Countries    : India (68%), US (18%), UK (8%), Germany (6%)',
-        '🔥 Most Viewed Page : #projects (Zenith & Terminal)',
+        'Public visitor counters are disabled (no fabricated metrics).',
+        'Authenticated admins can inspect real LinkHub click logs in /admin.',
       ]),
     ]
   }
@@ -811,22 +806,20 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'status') {
     const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true
     const screenRes = typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : '1920x1080'
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : 'Linux Browser'
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : 'Web Browser'
     const browserName = ua.includes('Chrome') ? 'Google Chrome' : ua.includes('Firefox') ? 'Mozilla Firefox' : 'Web Browser'
 
     return [
       makeOutput('output', [
-        '💻 SYSTEM STATUS REPORT',
+        '💻 RUNTIME STATUS REPORT',
         '---------------------------------------',
-        `🎨 Current Theme   : ${context.themeName || 'default'}`,
-        `⚡ Target FPS      : 60.0 FPS`,
-        `🌐 Network State   : ${isOnline ? '🟢 ONLINE' : '🔴 OFFLINE'}`,
-        `🖥 Resolution     : ${screenRes}`,
-        `🌐 Browser        : ${browserName}`,
-        `💻 Platform       : ${typeof navigator !== 'undefined' ? navigator.platform : 'Linux'}`,
-        `🧠 CPU Threads    : ${typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8} Cores`,
-        `🔋 Battery Level   : 98% (Plugged In)`,
-        `⏱ Current Time    : ${new Date().toLocaleTimeString()} - ${new Date().toLocaleDateString()}`,
+        `🎨 Active Theme    : ${context.themeName || 'default'}`,
+        `🌐 Network State   : ${isOnline ? 'ONLINE' : 'OFFLINE'}`,
+        `🖥 Viewport        : ${screenRes}`,
+        `🌐 Browser         : ${browserName}`,
+        `💻 Platform        : ${typeof navigator !== 'undefined' ? navigator.platform : 'Web'}`,
+        `🧠 CPU Concurrency : ${typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} Threads` : 'Unavailable'}`,
+        `⏱ Local Time      : ${new Date().toLocaleTimeString()} - ${new Date().toLocaleDateString()}`,
       ]),
     ]
   }
@@ -835,20 +828,12 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'roadmap') {
     return [
       makeOutput('output', [
-        '🗺 ARUN ROSHAN DEVELOPER ROADMAP (2026)',
+        '🗺 LEARNING & BUILD FOCUS',
         '------------------------------------------------',
-        '✅ COMPLETED:',
-        '  [██████████] React 19 & Next.js Architecture (100%)',
-        '  [██████████] JavaScript ES6+ & Async Patterns (100%)',
-        '  [██████████] Custom Terminal & UI Systems (100%)',
-        '',
-        '🚧 LEARNING / IN PROGRESS:',
-        '  [████████░░] Flutter & Mobile Apps (80%)',
-        '  [███████░░░] Backend Microservices & Node.js (70%)',
-        '',
-        '🚀 UPCOMING GOALS:',
-        '  [████░░░░░░] AI Agent Workflows & System Architecture',
-        '🎯 Estimated Completion: Q4 2026',
+        '• Core Frontend    : React, TypeScript, Tailwind CSS, responsive layouts',
+        '• Mobile & Cross   : Kotlin / Jetpack Compose & Flutter / SQLite',
+        '• Fundamentals     : DBMS, Python, Java & C basics, clean code habits',
+        '• Engineering Goal : Software craftsmanship and production-ready architecture',
       ]),
     ]
   }
@@ -857,18 +842,13 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'timeline') {
     return [
       makeOutput('output', [
-        '⏳ ARUN ROSHAN CAREER & CODING TIMELINE',
+        '⏳ LEARNING & PROJECT MILESTONES',
         '------------------------------------------------',
-        '📅 2024: Started Programming & CS Fundamentals',
-        '         - Learned C, Data Structures, Git & CLI basics.',
-        '',
-        '📅 2025: Mastered Core Web Stack & Python',
-        '         - Built projects in Python, HTML5, CSS3, JavaScript.',
-        '         - Started CS Engineering coursework & team projects.',
-        '',
-        '📅 2026: React, Modern Portfolio & Mobile Apps',
-        '         - Architected RoshZen Terminal Portfolio & Zenith Finance App.',
-        '         - Built mobile cross-platform & AI-assisted apps with Flutter & Kotlin.',
+        '• Started Computer Science Engineering (CSE path)',
+        '• Learned Python, C, and programming fundamentals',
+        '• Practiced HTML, CSS, JavaScript, and React components',
+        '• Built Love Vault, Zenith Finance, Study Vault, AGM, and RoshZen Portfolio',
+        '• Ongoing Goal: Strengthen systems engineering and software quality',
       ]),
     ]
   }
@@ -913,15 +893,9 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'weather') {
     return [
       makeOutput('output', [
-        '🌤 LOCAL WEATHER REPORT',
+        '🌤 WEATHER NOTICE',
         '---------------------------------------',
-        '📍 Location    : Chennai, TN, India',
-        '🌡 Temperature : 29°C (Feels like 32°C)',
-        '💧 Humidity    : 65%',
-        '💨 Wind Speed  : 12 km/h ENE',
-        '🌅 Sunrise     : 06:04 AM',
-        '🌇 Sunset      : 06:38 PM',
-        '☀️ Forecast    : Clear skies with light evening breeze',
+        'Live weather API integration is not configured in offline mode.',
       ]),
     ]
   }
@@ -1011,8 +985,8 @@ export const executeCommand = (rawCommand, context = {}) => {
           '  • spiderverse: Earth-1610 Miles Morales (Crimson + Cyan)',
           '  • gwen       : Earth-65 Spider-Gwen (Hot Pink + Cyan)',
           '  • 2099       : Earth-928 Spider-Man 2099 (Neon Red + Electric Blue)',
-          '  • default    : Signature Cyber Red (Classic)',
-          '  • red        : Signature Cyber Red (Classic)',
+          '  • default    : RoshZen Slate & Teal (Classic Default)',
+          '  • red        : Signature Cyber Red',
           '  • green      : Emerald Neon Green (#22c55e)',
           '  • blue       : Sky Blue Cyber (#38bdf8)',
           '  • amber      : Cyber Amber Gold (#f59e0b)',
@@ -1040,7 +1014,7 @@ export const executeCommand = (rawCommand, context = {}) => {
           'success',
           isSpiderverseEdition
             ? '✨ Reset to Spider-Verse (Earth-1610) portfolio theme!'
-            : '✨ Reset to Classic Red portfolio theme!'
+            : '✨ Reset to Classic Slate & Teal portfolio theme!'
         ),
       ]
     }
@@ -1090,11 +1064,9 @@ export const executeCommand = (rawCommand, context = {}) => {
     if (sub === 'log') {
       return [
         makeOutput('output', [
-          'commit a8f9c102 (HEAD -> main, origin/main)',
-          'Author: Arun Roshan <arunroshan1003@gmail.com>',
-          'Date:   2026-08-05',
-          '',
-          '    feat(terminal): upgrade terminal v4.2 with 40+ commands',
+          '[VFS Simulation] Sample Git Log',
+          'Branch: redesign/classic',
+          'Author: Arun Roshan (@roshzxn)',
         ]),
       ]
     }
@@ -1259,12 +1231,13 @@ export const executeCommand = (rawCommand, context = {}) => {
   }
 
   if (command === 'who' || command === 'w') {
+    const activeUser = context.isRoot ? 'rosh' : 'visitor'
+    const upMins = Math.max(0, Math.floor((Date.now() - SESSION_STARTED_AT) / 60000))
     return [
       makeOutput('output', [
-        ' 23:25:00 up 42 days, 13:37,  2 users,  load average: 0.04, 0.01, 0.00',
-        'USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT',
-        'arun     tty1     :0               10Aug26 42days  0.12s  0.12s /bin/bash',
-        'arun     pts/0    192.168.1.100    23:15    0.00s  0.08s  0.02s bash -c terminal',
+        `Session active (${upMins}m elapsed in browser tab)`,
+        'USER     TTY      WHAT',
+        `${activeUser.padEnd(8)} pts/0    roshzen-terminal`,
       ]),
     ]
   }
@@ -1699,16 +1672,21 @@ export const executeCommand = (rawCommand, context = {}) => {
 
   // 26. TERMINAL ANALYTICS & PORTFOLIO ANALYTICS (Requirements #36, #37)
   if (command === 'stats' || command === 'analytics') {
+    let sessionCount = 0
+    try {
+      const statsData = JSON.parse(localStorage.getItem('roshzen_term_stats') || '{}')
+      sessionCount = Number(statsData.commandsRun) || 0
+    } catch {
+      // default to 0 when localStorage is unavailable
+    }
     return [
       makeOutput('output', [
-        '📊 ROSHZEN ANALYTICS & SYSTEM METRICS',
+        '📊 ROSHZEN LOCAL SESSION & CATALOG METRICS',
         '------------------------------------------------',
-        '💬 Commands Executed : 45+ Commands',
-        '🔥 Top Command       : projects / status',
-        '⏳ Active Session     : Live Interactive Session',
-        '📁 Projects Highlight : 3 Featured Fullstack Apps',
-        '⚡ Total Skills       : 7 Core Technologies',
-        '👁 Total Page Visits  : 5,280 Visits',
+        `💬 Browser Commands Run : ${sessionCount}`,
+        `📁 Portfolio Projects   : ${projects.length} (${projects.filter((p) => p.featured).length} featured)`,
+        `⚡ Listed Skill Groups  : ${profile.skills.length} entries`,
+        '🔒 Private Analytics    : Available to admins in /admin',
       ]),
     ]
   }
@@ -1759,12 +1737,11 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'devmode') {
     return [
       makeOutput('output', [
-        '🛠 DEVELOPER MODE METRICS',
+        '🛠 DEVELOPER STACK VERSIONS',
         '-------------------------------------------------------',
         '⚛️ React Version   : 19.3.0',
         '⚡ Vite Version    : 8.3.2',
-        '🎨 TailwindCSS     : v4.3.2',
-        '✨ Motion Version  : v12.43.0',
+        '🎨 Tailwind CSS    : v4.3',
         `🟢 Mode            : ${import.meta.env?.MODE || 'production'}`,
       ]),
     ]
@@ -1835,13 +1812,14 @@ export const executeCommand = (rawCommand, context = {}) => {
 
   // 31b. ADDITIONAL NEW COMMAND HANDLERS
   if (command === 'uptime') {
+    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - SESSION_STARTED_AT) / 1000))
+    const mins = Math.floor(elapsedSeconds / 60)
+    const secs = elapsedSeconds % 60
     return [
       makeOutput('success', [
-        '⏱ ROSHZEN SYSTEM UPTIME',
+        '⏱ CLIENT SESSION UPTIME',
         '-------------------------------------------------------',
-        'Uptime       : 42 days, 13 hours, 37 minutes',
-        'System Load  : 0.04 (1m), 0.01 (5m), 0.00 (15m)',
-        'Status       : 100% Operational (0 downtime reported)',
+        `Session Uptime : ${mins}m ${secs}s (current browser tab)`,
       ]),
     ]
   }
@@ -1896,13 +1874,13 @@ export const executeCommand = (rawCommand, context = {}) => {
     const query = args[0] || 'arun'
     return [
       makeOutput('output', [
-        '🔍 WHOIS RECORD FOR: ' + query.toUpperCase(),
+        '🔍 PROFILE RECORD FOR: ' + query.toUpperCase(),
         '-------------------------------------------------------',
-        'Registrant   : Arun Roshan (RoshZen)',
+        'Name         : Arun Roshan (RoshZen)',
         'Role         : Computer Science Engineering Student & Developer',
         'Location     : India',
-        'Domain       : roshzen.in / roshzens-portfolio.vercel.app',
-        'Status       : Available for Freelance & Full-Time Hire',
+        'Canonical    : https://www.roshzen.in',
+        'Status       : Available for Projects',
         'Contact      : arunroshan1003@gmail.com',
       ]),
     ]
@@ -1944,13 +1922,11 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'credits' || command === 'thanks') {
     return [
       makeOutput('output', [
-        '⭐ PORTFOLIO CREDITS & ACKNOWLEDGMENTS',
+        '⭐ PORTFOLIO CREDITS',
         '-------------------------------------------------------',
         'Developer    : Arun Roshan (RoshZen)',
-        'Core Tech    : React 19, Vite, Tailwind CSS v4, Motion (Framer)',
+        'Core Tech    : React 19, Vite, Tailwind CSS v4, TypeScript',
         'Icons        : Lucide React',
-        'Visual FX    : HTML5 Canvas 2D & CSS Spotlight Shaders',
-        'Special      : Built with passion & clean software architecture.',
       ]),
     ]
   }
@@ -1968,10 +1944,10 @@ export const executeCommand = (rawCommand, context = {}) => {
   if (command === 'version') {
     return [
       makeOutput('output', [
-        '📌 ROSHZEN TERMINAL VERSION INFO',
+        '📌 ROSHZEN TERMINAL INFO',
         '-------------------------------------------------------',
-        'Terminal Version : v4.2.0-pro (Build 2026)',
-        'Features         : Interactive Games, WebGL Shaders, 50+ Commands',
+        'Terminal         : RoshZen Interactive Terminal',
+        'Capabilities     : Interactive Games, VFS, Theme Sync, AI Co-Pilot',
       ]),
     ]
   }
@@ -2084,18 +2060,15 @@ export const executeCommand = (rawCommand, context = {}) => {
   switch (normalized) {
     case 'help': {
       const helpLines = [
-        '⚡ ROSHZEN TERMINAL COMMAND REGISTRY (80+ Commands)',
+        '⚡ ROSHZEN TERMINAL COMMAND REGISTRY',
         '-------------------------------------------------------',
-        '• Portfolio : whoami | about | skills | skill <name> | projects | project <1-6> | search <topic>',
+        '• Portfolio : whoami | about | skills | skill <name> | projects | project <ref> | search <topic>',
         '• Info      : education | experience | contact | social | github | linkedin | resume | certs | hire | whois',
-        '• Analytics : status | visitors | github stats | stats | analytics | devmode | roadmap | timeline',
-        '• VFS Files : pwd | ls | cd | mkdir | touch | rm | rmdir | cp | mv | tree | cat | head | tail | wc | grep | find | chmod | chown',
-        '• Linux CLI : top | ps | kill | df | free | who | w | id | groups | alias | export | printenv | env | diff | sort | uniq | tr | tee | sed | awk | man | which | whereis',
-        '• Network   : ping | curl | wget | nslookup | dig | host | traceroute | netstat | ss | ifconfig | ip | hostname',
-        '• System    : theme <name> | sound on/off | clear | uptime | date | time | uname | sysinfo | calc | echo | version | boot',
-        '• Automated : runall | demo | testall | batch (Run all 40+ commands at once in 1 sequence!)',
-        '• Dev Tools : npm | git | docker | qr | download | toast | music | playlist | weather | ask',
-        '• Fun/Games : typing | quiz | snake | pong | tictactoe | 2048 | neofetch | coffee | joke | quote | motd | matrix | cmatrix | stop | hack | games | 42',
+        '• System    : status | stats | devmode | roadmap | timeline | uptime | date | time | calc | echo | version',
+        '• VFS Files : pwd | ls | cd | mkdir | touch | rm | rmdir | cp | mv | tree | cat | head | tail | wc | grep | find',
+        '• Theme/FX  : theme <name> | themes | sound on/off | crt | switch | clear | boot',
+        '• Batch/AI  : runall | qr | download | toast | music | ask',
+        '• Fun/Games : typing | quiz | snake | pong | tictactoe | 2048 | memory | neofetch | coffee | joke | quote | matrix | hack | games',
       ]
       if (context.isRoot) {
         helpLines.splice(
@@ -2119,7 +2092,7 @@ export const executeCommand = (rawCommand, context = {}) => {
 
     case 'skills':
       if (!context.suppressScroll) scrollToSection('skills')
-      return [makeOutput('list', profile.skills.map((s) => `• ${s.name} (${s.level}) - ${s.years} Yrs Exp`))]
+      return [makeOutput('list', profile.skills.map((s) => `• ${s.name} (${s.category}) — ${s.focus}`))]
 
     case 'projects':
     case 'portfolio':
@@ -2214,7 +2187,7 @@ export const executeCommand = (rawCommand, context = {}) => {
 
     default:
       return [
-        makeOutput('error', [`Command "${command}" not found.`, 'Type "help" to see all 40+ available commands.']),
+        makeOutput('error', [`Command "${command}" not found.`, 'Type "help" to see available commands.']),
       ]
   }
 }

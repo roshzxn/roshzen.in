@@ -22,7 +22,7 @@ function Services({ services }: ServicesProps) {
             <Reveal key={service.title} delay={index * 0.05}>
               <article className="service-card red-corner glass-panel group h-full rounded-3xl p-7 transition duration-300 hover:-translate-y-2 hover:border-red-400/50 hover:shadow-[0_12px_40px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.18)]">
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:scale-105">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-[var(--portfolio-accent,#2DD4BF)] group-hover:text-[var(--portfolio-accent-fg,#07090C)] group-hover:scale-105">
                     <Icon size={22} />
                   </span>
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-red-400/75 tabular-nums">

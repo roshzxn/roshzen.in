@@ -48,7 +48,7 @@ function Contact({ socialLinks }: ContactProps) {
                 const Icon = item.icon
                 const content = (
                   <>
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition-colors group-hover:bg-red-500 group-hover:text-white">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition-colors group-hover:bg-[var(--portfolio-accent,#2DD4BF)] group-hover:text-[var(--portfolio-accent-fg,#07090C)]">
                       <Icon size={20} />
                     </span>
                     <span className="min-w-0">
@@ -127,15 +127,15 @@ function Contact({ socialLinks }: ContactProps) {
               </div>
             )}
             {status === 'error' && (
-              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-red-300 animate-fadeIn">
-                <XCircle size={20} className="mt-0.5 shrink-0 text-red-400" />
+              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#FF5C6C]/45 bg-[#FF5C6C]/10 p-4 text-[#FF5C6C] animate-fadeIn">
+                <XCircle size={20} className="mt-0.5 shrink-0 text-[#FF5C6C]" />
                 <span className="text-sm font-medium leading-6">{errorMsg}</span>
               </div>
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                Name <span className="text-red-400">*</span>
+                Name <span className="text-[#FF5C6C]">*</span>
                 <input
                   type="text"
                   name="name"
@@ -150,7 +150,7 @@ function Contact({ socialLinks }: ContactProps) {
                 />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                Email <span className="text-red-400">*</span>
+                Email <span className="text-[#FF5C6C]">*</span>
                 <input
                   type="email"
                   name="email"
@@ -185,7 +185,7 @@ function Contact({ socialLinks }: ContactProps) {
             </label>
 
             <label className="mt-5 grid gap-2 text-sm font-semibold text-slate-200">
-              Message <span className="text-red-400">*</span>
+              Message <span className="text-[#FF5C6C]">*</span>
               <textarea
                 name="message"
                 value={form.message}
@@ -205,7 +205,7 @@ function Contact({ socialLinks }: ContactProps) {
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="classic-btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-500 to-red-700 px-6 py-4 font-bold tracking-tight text-white transition-all duration-300 hover:-translate-y-1 hover:from-red-400 hover:to-red-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="classic-btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--portfolio-accent,#2DD4BF)] px-6 py-4 font-bold tracking-tight text-[var(--portfolio-accent-fg,#07090C)] transition-all duration-300 hover:-translate-y-1 hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               {status === 'loading' ? (
                 <>

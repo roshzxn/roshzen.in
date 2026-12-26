@@ -93,6 +93,7 @@ export interface SocialLink {
 
 export interface ThemePalette {
   accent: string
+  accentFg?: string
   accentRgb: string
   glowRgb: string
   lightRgb: string

@@ -11,12 +11,12 @@ const ScrollIndicator = () => {
   return (
     <div className="fixed top-0 left-0 right-0 h-[2px] z-[9999] pointer-events-none">
       <motion.div
-        className="h-full bg-gradient-to-r from-red-500 via-red-600 to-red-700 rounded-r-full"
+        className="h-full bg-[var(--portfolio-accent,#2DD4BF)] rounded-r-full"
         style={{
           scaleX,
           transformOrigin: '0%',
           boxShadow:
-            '0 0 10px rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.7), 0 0 20px rgba(var(--portfolio-accent-glow-rgb, 220, 38, 38), 0.5)',
+            '0 0 10px rgba(var(--portfolio-accent-rgb, 45, 212, 191), 0.7), 0 0 20px rgba(var(--portfolio-accent-glow-rgb, 20, 184, 166), 0.5)',
         }}
       />
     </div>

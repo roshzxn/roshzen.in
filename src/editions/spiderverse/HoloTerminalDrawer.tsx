@@ -115,7 +115,7 @@ function HoloTerminalDrawer({ isOpen, onOpen, onClose }: HoloTerminalDrawerProps
                 <TerminalIcon size={14} className="text-[#ffe600]" />
                 <span>ROSHZEN HOLO-TERMINAL</span>
                 <span className="hidden sm:inline text-slate-400 font-normal">
-                  // 80+ Commands • Games • AI Co-Pilot • sudo rosh
+                  // Interactive CLI • Games • AI Co-Pilot • sudo rosh
                 </span>
               </div>
 

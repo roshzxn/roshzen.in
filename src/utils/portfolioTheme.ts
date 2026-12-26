@@ -9,6 +9,7 @@
 
 export interface ThemePalette {
   accent: string
+  accentFg?: string
   accentRgb: string
   glowRgb: string
   lightRgb: string
@@ -30,6 +31,7 @@ export interface ThemePalette {
 export const THEME_PALETTES: Record<string, ThemePalette> = {
   spiderverse: {
     accent: '#ff1e56',
+    accentFg: '#07090C',
     accentRgb: '255, 30, 86',
     glowRgb: '0, 240, 255',
     lightRgb: '255, 117, 151',
@@ -61,6 +63,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   gwen: {
     accent: '#ff2e93',
+    accentFg: '#07090C',
     accentRgb: '255, 46, 147',
     glowRgb: '34, 211, 238',
     lightRgb: '249, 168, 212',
@@ -92,6 +95,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   '2099': {
     accent: '#ff003c',
+    accentFg: '#07090C',
     accentRgb: '255, 0, 60',
     glowRgb: '14, 165, 233',
     lightRgb: '252, 165, 165',
@@ -122,30 +126,32 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
     menuColors: ['#050914', '#0f1c3f', '#ff003c'],
   },
   default: {
-    accent: '#ef4444',
-    accentRgb: '239, 68, 68',
-    glowRgb: '220, 38, 38',
-    lightRgb: '248, 113, 113',
-    bgSolid: '#07080c',
-    cardBg: '#140606',
-    nodeBg: '#0b0505',
+    accent: '#2DD4BF',
+    accentFg: '#07090C',
+    accentRgb: '45, 212, 191',
+    glowRgb: '20, 184, 166',
+    lightRgb: '94, 234, 212',
+    bgSolid: '#07090C',
+    cardBg: '#10141A',
+    nodeBg: '#0C1016',
     shades: {
-      50: '#fef2f2',
-      100: '#fee2e2',
-      200: '#fecaca',
-      300: '#fca5a5',
-      400: '#f87171',
-      500: '#ef4444',
-      600: '#dc2626',
-      700: '#b91c1c',
-      800: '#991b1b',
-      900: '#7f1d1d',
-      950: '#450a0a',
+      50: '#f0fdfa',
+      100: '#ccfbf1',
+      200: '#99f6e4',
+      300: '#5eead4',
+      400: '#2DD4BF',
+      500: '#2DD4BF',
+      600: '#14b8a6',
+      700: '#0f766e',
+      800: '#115e59',
+      900: '#134e4a',
+      950: '#042f2e',
     },
-    menuColors: ['#1c0404', '#450a0a', '#991b1b'],
+    menuColors: ['#07090C', '#10141A', '#2DD4BF'],
   },
   red: {
     accent: '#ef4444',
+    accentFg: '#07090C',
     accentRgb: '239, 68, 68',
     glowRgb: '220, 38, 38',
     lightRgb: '248, 113, 113',
@@ -169,6 +175,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   green: {
     accent: '#22c55e',
+    accentFg: '#07090C',
     accentRgb: '34, 197, 94',
     glowRgb: '22, 163, 74',
     lightRgb: '74, 222, 128',
@@ -192,6 +199,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   blue: {
     accent: '#38bdf8',
+    accentFg: '#07090C',
     accentRgb: '56, 189, 248',
     glowRgb: '14, 165, 233',
     lightRgb: '125, 211, 252',
@@ -215,6 +223,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   amber: {
     accent: '#f59e0b',
+    accentFg: '#07090C',
     accentRgb: '245, 158, 11',
     glowRgb: '217, 119, 6',
     lightRgb: '251, 191, 36',
@@ -238,6 +247,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   purple: {
     accent: '#a855f7',
+    accentFg: '#07090C',
     accentRgb: '168, 85, 247',
     glowRgb: '147, 51, 234',
     lightRgb: '192, 132, 252',
@@ -261,6 +271,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   cyan: {
     accent: '#06b6d4',
+    accentFg: '#07090C',
     accentRgb: '6, 182, 212',
     glowRgb: '8, 145, 178',
     lightRgb: '34, 211, 238',
@@ -284,6 +295,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   cyber: {
     accent: '#f0ff00',
+    accentFg: '#07090C',
     accentRgb: '240, 255, 0',
     glowRgb: '236, 72, 153',
     lightRgb: '245, 255, 128',
@@ -307,6 +319,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   matrix: {
     accent: '#00ff66',
+    accentFg: '#07090C',
     accentRgb: '0, 255, 102',
     glowRgb: '0, 255, 102',
     lightRgb: '102, 255, 163',
@@ -330,6 +343,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   dracula: {
     accent: '#ff79c6',
+    accentFg: '#07090C',
     accentRgb: '255, 121, 198',
     glowRgb: '189, 147, 249',
     lightRgb: '255, 184, 226',
@@ -353,6 +367,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   github: {
     accent: '#58a6ff',
+    accentFg: '#07090C',
     accentRgb: '88, 166, 255',
     glowRgb: '56, 139, 253',
     lightRgb: '121, 192, 255',
@@ -376,6 +391,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   vscode: {
     accent: '#007acc',
+    accentFg: '#FFFFFF',
     accentRgb: '0, 122, 204',
     glowRgb: '0, 152, 255',
     lightRgb: '79, 193, 255',
@@ -399,6 +415,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   nord: {
     accent: '#88c0d0',
+    accentFg: '#07090C',
     accentRgb: '136, 192, 208',
     glowRgb: '129, 161, 193',
     lightRgb: '143, 188, 187',
@@ -422,6 +439,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   synthwave: {
     accent: '#ff7edb',
+    accentFg: '#07090C',
     accentRgb: '255, 126, 219',
     glowRgb: '54, 249, 246',
     lightRgb: '254, 68, 80',
@@ -445,6 +463,7 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
   },
   tokyo: {
     accent: '#7aa2f7',
+    accentFg: '#07090C',
     accentRgb: '122, 162, 247',
     glowRgb: '187, 154, 247',
     lightRgb: '125, 207, 255',
@@ -510,18 +529,20 @@ export function applyPortfolioTheme(themeName: string = 'default'): void {
 
   // Set top-level dataset
   root.dataset.portfolioTheme = activeName
-  const isRedTheme = activeName === 'default' || activeName === 'red'
+  const isRedTheme = activeName === 'red'
 
   // Set primary portfolio CSS variables
   root.style.setProperty('--portfolio-accent', palette.accent)
+  root.style.setProperty('--portfolio-accent-fg', palette.accentFg || '#07090C')
   root.style.setProperty('--portfolio-accent-rgb', palette.accentRgb)
   root.style.setProperty('--portfolio-accent-glow-rgb', palette.glowRgb)
   root.style.setProperty('--portfolio-accent-light-rgb', palette.lightRgb)
   root.style.setProperty('--portfolio-accent-soft', `rgba(${palette.accentRgb}, 0.18)`)
   root.style.setProperty('--portfolio-accent-glow', `rgba(${palette.accentRgb}, 0.35)`)
   root.style.setProperty('--portfolio-bg-solid', palette.bgSolid)
-  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#140606')
-  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0b0505')
+  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#10141A')
+  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0C1016')
+  root.style.setProperty('--rz-danger', '#FF5C6C')
   root.style.setProperty('--sv-secondary', palette.secondary || '#00f0ff')
   root.style.setProperty('--sv-secondary-rgb', palette.secondaryRgb || palette.glowRgb)
   root.style.setProperty('--sv-yellow', palette.yellow || '#ffe600')

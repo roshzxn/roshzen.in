@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import ClassicPortfolio from './editions/classic/ClassicPortfolio'
-import ClassicPreloader from './editions/classic/ClassicPreloader'
 
 import { AuthProvider } from './private-links/context/AuthContext'
 import {
@@ -230,12 +229,10 @@ function App() {
   return (
     <AuthProvider>
       <div
-        className={`relative isolate min-h-screen overflow-x-clip text-slate-100 ${
-          uiEdition === 'spiderverse' ? 'bg-[var(--portfolio-bg-solid,#07060d)]' : 'bg-[#050505]'
+        className={`relative isolate min-h-screen overflow-x-clip text-[#E8EDF2] ${
+          uiEdition === 'spiderverse' ? 'bg-[var(--portfolio-bg-solid,#07060d)]' : 'bg-[var(--portfolio-bg-solid,#07090C)]'
         }`}
       >
-        {routeMode === 'portfolio' && <ClassicPreloader />}
-
         {/* Dimensional Portal Rift Overlay on `switch` */}
         <AnimatePresence>
           {breachState && (

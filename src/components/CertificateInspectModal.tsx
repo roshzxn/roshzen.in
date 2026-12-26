@@ -281,7 +281,7 @@ export default function CertificateInspectModal({
                     className={
                       isComic
                         ? 'comic-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-extrabold text-white'
-                        : 'classic-btn-primary inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-red-700 px-4 py-2 text-xs sm:text-sm font-bold text-white hover:from-red-400 hover:to-red-600 transition'
+                        : 'classic-btn-primary inline-flex items-center gap-2 rounded-xl bg-[var(--portfolio-accent,#2DD4BF)] px-4 py-2 text-xs sm:text-sm font-bold text-[var(--portfolio-accent-fg,#07090C)] hover:opacity-95 transition'
                     }
                   >
                     <ShieldCheck className="w-4 h-4" />

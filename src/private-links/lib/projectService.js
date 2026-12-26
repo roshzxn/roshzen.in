@@ -11,8 +11,23 @@ import {
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 
 const STORAGE_KEY = 'roshzen_projects'
-const STORAGE_SEED_KEY = 'roshzen_projects_seed_v2'
+const STORAGE_SEED_KEY = 'roshzen_projects_seed_v3'
 const STORAGE_CUSTOM_ENABLED_KEY = 'roshzen_custom_projects_enabled'
+const FEATURED_DEFAULT_IDS = new Set(['default-love-vault', 'default-zenith', 'default-agm'])
+const FEATURED_DEFAULT_TITLES = new Set([
+  'love vault',
+  'zenith — finance app',
+  'zenith',
+  'agm — antigravity multi-account',
+  'agm',
+])
+
+function resolveDefaultFeatured(item) {
+  if (typeof item?.featured === 'boolean') return item.featured
+  const id = typeof item?.id === 'string' ? item.id.toLowerCase() : ''
+  const title = typeof item?.title === 'string' ? item.title.trim().toLowerCase() : ''
+  return FEATURED_DEFAULT_IDS.has(id) || FEATURED_DEFAULT_TITLES.has(title)
+}
 
 export function getStoredCustomProjectsEnabled() {
   try {
@@ -195,6 +210,7 @@ function normalizeProject(item, index = 0) {
     live: sanitizeSafeUrl(item.live, { allowRelative: true }),
     is_active: item.is_active ?? true,
     is_custom: item.is_custom ?? false,
+    featured: resolveDefaultFeatured(item),
     position: Number(item.position) || index + 1,
   }
 }

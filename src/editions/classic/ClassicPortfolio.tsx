@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react'
+import { Terminal } from 'lucide-react'
 import ClassicNavbar from './ClassicNavbar'
 import ClassicHero from './ClassicHero'
 import ClassicAbout from './ClassicAbout'
@@ -11,6 +13,7 @@ import ClassicFooter from './ClassicFooter'
 import ClassicCustomCursor from './ClassicCustomCursor'
 import ClassicScrollIndicator from './ClassicScrollIndicator'
 import ClassicBackToTop from './ClassicBackToTop'
+import ClassicTerminalDrawer from './ClassicTerminalDrawer'
 import MouseSpotlight from '../../components/MouseSpotlight'
 
 import {
@@ -37,20 +40,16 @@ export default function ClassicPortfolio({
   dynamicCertificates,
   hasCertificates,
 }: ClassicPortfolioProps) {
+  const [terminalOpen, setTerminalOpen] = useState(false)
+
+  const handleOpenTerminal = useCallback(() => setTerminalOpen(true), [])
+  const handleCloseTerminal = useCallback(() => setTerminalOpen(false), [])
+
   return (
     <>
       <div className="app-background" aria-hidden="true">
         <div className="site-backdrop" />
         <div className="tech-grid" />
-        <div className="binary-field">
-          <span>01001100 10110010 00110101 11001010</span>
-          <span>10100101 01101001 11010011 00011100</span>
-          <span>00111010 11100100 01010111 10010001</span>
-          <span>11001001 00010111 10110100 01101010</span>
-          <span>01110100 10011011 01001010 11100001</span>
-          <span>10010110 01100101 00101110 11010100</span>
-        </div>
-        <div className="scanline" />
       </div>
 
       <ClassicCustomCursor />
@@ -59,12 +58,16 @@ export default function ClassicPortfolio({
       <MouseSpotlight />
 
       <div className="relative z-10">
-        <ClassicNavbar hasCertificates={hasCertificates} />
+        <ClassicNavbar hasCertificates={hasCertificates} onOpenTerminal={handleOpenTerminal} />
         <main>
-          <ClassicHero heroStats={heroStats} techBadges={techBadges} />
-          <ClassicAbout highlights={profileHighlights} principles={designPrinciples} />
-          <ClassicSkills skillGroups={skillGroups} />
+          <ClassicHero
+            heroStats={heroStats}
+            techBadges={techBadges}
+            onOpenTerminal={handleOpenTerminal}
+          />
           <ClassicProjects projects={activeProjects} />
+          <ClassicSkills skillGroups={skillGroups} />
+          <ClassicAbout highlights={profileHighlights} principles={designPrinciples} />
           {hasCertificates && <ClassicCertificates certificates={dynamicCertificates} />}
           <ClassicJourney journey={journey} />
           <ClassicServices services={services} />
@@ -72,6 +75,26 @@ export default function ClassicPortfolio({
         </main>
         <ClassicFooter socialLinks={socialLinks} />
       </div>
+
+      {/* Floating CLI launch button for quick terminal access without cluttering Hero */}
+      {!terminalOpen && (
+        <button
+          type="button"
+          onClick={handleOpenTerminal}
+          className="fixed bottom-4 left-4 sm:bottom-8 sm:left-8 z-50 inline-flex items-center gap-2 rounded-full border border-[rgba(var(--portfolio-accent-rgb,45,212,191),0.35)] bg-[#10141A] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#E8EDF2] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--portfolio-accent,#2DD4BF)] hover:text-[var(--portfolio-accent,#2DD4BF)] cursor-pointer"
+          aria-label="Open interactive terminal"
+          title="Open Terminal (press t)"
+        >
+          <Terminal size={15} className="text-[var(--portfolio-accent,#2DD4BF)]" />
+          <span>CLI</span>
+        </button>
+      )}
+
+      <ClassicTerminalDrawer
+        isOpen={terminalOpen}
+        onOpen={handleOpenTerminal}
+        onClose={handleCloseTerminal}
+      />
     </>
   )
 }

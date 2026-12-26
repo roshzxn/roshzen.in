@@ -50,7 +50,7 @@ function About({ highlights, principles }: AboutProps) {
                   key={item.label}
                   className="red-corner glass-panel group rounded-3xl p-6 transition duration-300 hover:-translate-y-2 hover:border-red-400/50 hover:shadow-[0_12px_36px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.18)] cursor-default"
                 >
-                  <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:scale-105">
+                  <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-[var(--portfolio-accent,#2DD4BF)] group-hover:text-[var(--portfolio-accent-fg,#07090C)] group-hover:scale-105">
                     <Icon size={22} />
                   </span>
                   <h3 className="font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-red-100">

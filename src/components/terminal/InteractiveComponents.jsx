@@ -594,7 +594,7 @@ export function GitHubCard() {
               <span>Arun Roshan</span>
               <span className="text-xs text-slate-400 font-normal">@roshzxn</span>
             </div>
-            <div className="text-xs text-slate-400">Full-Stack Engineer & Mobile App Developer</div>
+            <div className="text-xs text-slate-400">CSE Student • Frontend & App Builder</div>
           </div>
         </div>
 

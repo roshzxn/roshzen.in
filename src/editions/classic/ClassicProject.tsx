@@ -1,40 +1,76 @@
 import { useState, useMemo } from 'react'
-import { ArrowUpRight, GitBranch, LockKeyhole, Sparkles } from 'lucide-react'
+import { ArrowUpRight, GitBranch, Sparkles } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import type { Project } from '../../types/portfolio'
 
-interface ProjectActionProps {
-  href?: string
-  children: React.ReactNode
-  icon: React.ComponentType<{ size: number }>
+const FEATURED_ORDER = new Map<string, number>([
+  ['default-love-vault', 1],
+  ['love vault', 1],
+  ['default-zenith', 2],
+  ['zenith — finance app', 2],
+  ['zenith', 2],
+  ['default-agm', 3],
+  ['agm — antigravity multi-account', 3],
+  ['agm', 3],
+])
+
+function isFeaturedProject(project: Project): boolean {
+  if (typeof project.featured === 'boolean') return project.featured
+  const id = typeof project.id === 'string' ? project.id.toLowerCase() : ''
+  const title = (project.title || '').trim().toLowerCase()
+  return FEATURED_ORDER.has(id) || FEATURED_ORDER.has(title)
 }
 
-function ProjectAction({ href, children, icon: Icon }: ProjectActionProps) {
-  const safeHref = href ? sanitizeSafeUrl(href, { allowRelative: true }) : null
-  if (!safeHref) {
+function getFeaturedRank(project: Project): number {
+  const id = typeof project.id === 'string' ? project.id.toLowerCase() : ''
+  const title = (project.title || '').trim().toLowerCase()
+  return FEATURED_ORDER.get(id) ?? FEATURED_ORDER.get(title) ?? (project.position || 99)
+}
+
+interface ProjectLinksProps {
+  github?: string
+  live?: string
+}
+
+function ProjectLinks({ github, live }: ProjectLinksProps) {
+  const safeGithub = github ? sanitizeSafeUrl(github, { allowRelative: true }) : null
+  const safeLive = live ? sanitizeSafeUrl(live, { allowRelative: true }) : null
+
+  if (!safeGithub && !safeLive) {
     return (
-      <span
-        className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-red-500/15 bg-black/20 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-500 select-none"
-        aria-disabled="true"
-      >
-        <LockKeyhole size={15} />
-        Coming Soon
+      <span className="font-mono text-xs text-[#9AA6B2]">
+        Repository and demo URL not publicly listed
       </span>
     )
   }
 
   return (
-    <a
-      href={safeHref}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs sm:text-sm font-semibold text-red-100 transition duration-200 hover:-translate-y-0.5 hover:bg-red-500 hover:text-white hover:shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.35)]"
-    >
-      <Icon size={15} />
-      {children}
-    </a>
+    <>
+      {safeGithub && (
+        <a
+          href={safeGithub}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(154,166,178,0.24)] bg-[#07090C] px-4 py-2 text-xs sm:text-sm font-semibold text-[#E8EDF2] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--portfolio-accent,#2DD4BF)]"
+        >
+          <GitBranch size={15} className="text-[var(--portfolio-accent,#2DD4BF)]" />
+          <span>GitHub</span>
+        </a>
+      )}
+      {safeLive && (
+        <a
+          href={safeLive}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--portfolio-accent,#2DD4BF)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--portfolio-accent-fg,#07090C)] transition duration-200 hover:-translate-y-0.5 hover:opacity-95"
+        >
+          <ArrowUpRight size={15} />
+          <span>Open Link</span>
+        </a>
+      )}
+    </>
   )
 }
 
@@ -43,9 +79,22 @@ interface ProjectsProps {
 }
 
 function Projects({ projects }: ProjectsProps) {
+  const [viewScope, setViewScope] = useState<'featured' | 'all'>('featured')
   const [selectedTag, setSelectedTag] = useState('ALL')
 
-  // Extract all unique tech tags from projects
+  const featuredProjects = useMemo(() => {
+    const picked = projects.filter(isFeaturedProject)
+    return picked.sort((a, b) => getFeaturedRank(a) - getFeaturedRank(b))
+  }, [projects])
+
+  const hasSplitView = featuredProjects.length > 0 && featuredProjects.length < projects.length
+
+  const baseProjects = useMemo(() => {
+    if (selectedTag !== 'ALL') return projects
+    if (hasSplitView && viewScope === 'featured') return featuredProjects
+    return projects
+  }, [projects, featuredProjects, hasSplitView, viewScope, selectedTag])
+
   const allTags = useMemo(() => {
     const tags = new Set<string>()
     projects.forEach((p) => {
@@ -54,167 +103,167 @@ function Projects({ projects }: ProjectsProps) {
     return ['ALL', ...Array.from(tags).slice(0, 7)]
   }, [projects])
 
-  // Filter projects by selected tag
   const filteredProjects = useMemo(() => {
-    if (selectedTag === 'ALL') return projects
-    return projects.filter((project) => project.stack?.includes(selectedTag))
-  }, [projects, selectedTag])
-
-  const updateCardGlow = (event: React.MouseEvent<HTMLElement>) => {
-    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
-      return
-    }
-
-    const card = event.currentTarget
-    const rect = card.getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
-    card.style.setProperty('--mouse-x', `${x}px`)
-    card.style.setProperty('--mouse-y', `${y}px`)
-    const rotateX = ((y - rect.height / 2) / rect.height) * -5
-    const rotateY = ((x - rect.width / 2) / rect.width) * 5
-    card.style.transform = `perspective(850px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(0)`
-    card.style.zIndex = '40'
-    if (card.parentElement) {
-      card.parentElement.style.zIndex = '40'
-    }
-  }
-
-  const resetCardTilt = (event: React.MouseEvent<HTMLElement>) => {
-    event.currentTarget.style.transform =
-      'perspective(850px) rotateX(0deg) rotateY(0deg) translateZ(0)'
-    event.currentTarget.style.zIndex = ''
-    if (event.currentTarget.parentElement) {
-      event.currentTarget.parentElement.style.zIndex = ''
-    }
-  }
+    if (selectedTag === 'ALL') return baseProjects
+    return baseProjects.filter((project) => project.stack?.includes(selectedTag))
+  }, [baseProjects, selectedTag])
 
   return (
     <section id="projects" className="section-shell py-14 sm:py-20 md:py-24 relative z-20">
       <SectionHeader
         eyebrow="Projects"
-        title="Real builds, app concepts, and developer experiments."
-        text="Every project here is a step in my journey — from polished production builds to creative full-stack apps and user-centric concepts."
+        title="Featured builds and real student engineering work."
+        text="Showing highlighted projects first, with the full project list available below."
       />
 
-      {/* Tech Tag Filter Pills */}
-      <div className="mb-8 sm:mb-10 flex flex-wrap items-center justify-center gap-2">
-        {allTags.map((tag) => {
-          const isActive = selectedTag === tag
-          return (
+      {/* Featured / Full List Scope + Tech Tag Filter */}
+      <div className="mb-8 sm:mb-10 flex flex-col items-center gap-3">
+        {hasSplitView && (
+          <div
+            className="inline-flex rounded-xl border border-[rgba(154,166,178,0.2)] bg-[#10141A] p-1"
+            role="group"
+            aria-label="Project list filter"
+          >
             <button
-              key={tag}
               type="button"
-              onClick={() => setSelectedTag(tag)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
-                isActive
-                  ? 'bg-red-500 text-white font-semibold shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)] scale-105'
-                  : 'border border-red-500/20 bg-black/40 text-slate-300 hover:border-red-400/40 hover:text-white'
+              onClick={() => {
+                setViewScope('featured')
+                setSelectedTag('ALL')
+              }}
+              className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+                viewScope === 'featured' && selectedTag === 'ALL'
+                  ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)]'
+                  : 'text-[#9AA6B2] hover:text-[#E8EDF2]'
               }`}
             >
-              {tag}
+              Featured ({featuredProjects.length})
             </button>
-          )
-        })}
+            <button
+              type="button"
+              onClick={() => {
+                setViewScope('all')
+                setSelectedTag('ALL')
+              }}
+              className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+                viewScope === 'all' && selectedTag === 'ALL'
+                  ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)]'
+                  : 'text-[#9AA6B2] hover:text-[#E8EDF2]'
+              }`}
+            >
+              All Projects ({projects.length})
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {allTags.map((tag) => {
+            const isActive = selectedTag === tag && (tag !== 'ALL' || !hasSplitView)
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => {
+                  setSelectedTag(tag)
+                  if (tag !== 'ALL') setViewScope('all')
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition duration-200 cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)] font-semibold'
+                    : 'border border-[rgba(154,166,178,0.22)] bg-[#10141A] text-[#9AA6B2] hover:border-[var(--portfolio-accent,#2DD4BF)] hover:text-[#E8EDF2]'
+                }`}
+              >
+                {tag}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {filteredProjects.length === 0 ? (
-        <div className="rounded-3xl border border-red-500/20 bg-black/30 p-12 text-center">
-          <p className="text-slate-400">No projects found matching this tag.</p>
+        <div className="rounded-2xl border border-[rgba(154,166,178,0.2)] bg-[#10141A] p-10 text-center">
+          <p className="text-[#9AA6B2]">No projects found matching this filter.</p>
           <button
             type="button"
             onClick={() => setSelectedTag('ALL')}
-            className="mt-4 rounded-xl bg-red-500/20 px-4 py-2 text-xs font-mono text-red-200 hover:bg-red-500/30 cursor-pointer"
+            className="mt-4 rounded-xl bg-[var(--portfolio-accent,#2DD4BF)] px-4 py-2 text-xs font-mono font-semibold text-[var(--portfolio-accent-fg,#07090C)] cursor-pointer"
           >
-            Show All Projects
+            Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid gap-6 lg:gap-8 lg:grid-cols-2 p-1">
-          {filteredProjects.map((project, index) => (
-            <Reveal
-              key={project.id || project.title}
-              delay={index * 0.05}
-              className="relative z-10 transition-[z-index] duration-150 hover:z-40 h-full"
-            >
-              <article
-                className="project-card red-corner glass-panel group relative z-10 flex h-full flex-col overflow-hidden rounded-3xl p-6 sm:p-7 transition-[border-color,box-shadow,z-index] duration-300 hover:z-40 hover:border-red-400/50 hover:shadow-[0_16px_40px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.18)] m-0.5"
-                onMouseMove={updateCardGlow}
-                onMouseLeave={resetCardTilt}
-                style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-              >
-                <div className="flex items-start justify-between gap-5">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-red-400 tabular-nums">
-                        Project {String(index + 1).padStart(2, '0')}
-                      </span>
-                      {project.is_custom && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 font-mono text-[10px] text-purple-300 border border-purple-500/20">
-                          Custom
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filteredProjects.map((project, index) => {
+            const featured = isFeaturedProject(project)
+            return (
+              <Reveal key={project.id || project.title} delay={index * 0.04} className="h-full">
+                <article className="project-card flex h-full flex-col rounded-2xl border border-[rgba(154,166,178,0.18)] bg-[#10141A] p-5 sm:p-6 transition duration-200 hover:-translate-y-1 hover:border-[rgba(var(--portfolio-accent-rgb,45,212,191),0.5)]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--portfolio-accent,#2DD4BF)] tabular-nums">
+                          {String(index + 1).padStart(2, '0')}
                         </span>
-                      )}
-                      {project.live && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400 border border-emerald-500/20">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                          Live
-                        </span>
-                      )}
+                        {featured && (
+                          <span className="inline-flex items-center rounded-full border border-[rgba(var(--portfolio-accent-rgb,45,212,191),0.35)] bg-[rgba(var(--portfolio-accent-rgb,45,212,191),0.1)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--portfolio-accent,#2DD4BF)]">
+                            Featured
+                          </span>
+                        )}
+                        {project.is_custom && (
+                          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#9AA6B2]">
+                            Custom
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="font-display mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-[#E8EDF2]">
+                        {project.title}
+                      </h3>
                     </div>
-                    <h3 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-white transition-colors group-hover:text-red-100 sm:text-3xl">
-                      {project.title}
-                    </h3>
                   </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:scale-105 shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.15)]">
-                    <ArrowUpRight size={20} />
-                  </span>
-                </div>
 
-                <p className="mt-4 leading-7 text-slate-300 text-sm sm:text-base flex-1">{project.idea}</p>
+                  <p className="mt-3 flex-1 text-sm leading-6 text-[#9AA6B2]">{project.idea}</p>
 
-                <div className="mt-6">
-                  <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-500">
-                    Tech Stack
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {project.stack?.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-full border border-red-400/20 bg-red-500/[0.06] px-3 py-1 text-xs font-medium text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-red-400/45"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {project.features && project.features.length > 0 && (
                   <div className="mt-5">
-                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-500">
-                      Key Highlights
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9AA6B2]">
+                      Stack
                     </p>
-                    <ul className="mt-2.5 flex flex-wrap gap-2 text-xs sm:text-sm text-slate-300">
-                      {project.features.map((feature) => (
-                        <li key={feature} className="rounded-xl border border-red-400/15 bg-black/40 px-3 py-1.5 flex items-center gap-1.5">
-                          <Sparkles size={12} className="text-red-400 shrink-0" />
-                          <span>{feature}</span>
-                        </li>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {project.stack?.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-lg border border-[rgba(154,166,178,0.18)] bg-[#07090C] px-2.5 py-1 font-mono text-xs text-[#E8EDF2]"
+                        >
+                          {item}
+                        </span>
                       ))}
-                    </ul>
+                    </div>
                   </div>
-                )}
 
-                <div className="mt-6 flex flex-wrap gap-3 border-t border-red-400/15 pt-5">
-                  <ProjectAction href={project.github} icon={GitBranch}>
-                    GitHub
-                  </ProjectAction>
-                  <ProjectAction href={project.live} icon={ArrowUpRight}>
-                    Live Demo
-                  </ProjectAction>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+                  {project.features && project.features.length > 0 && (
+                    <div className="mt-4">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9AA6B2]">
+                        Highlights
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-xs text-[#E8EDF2]">
+                        {project.features.map((feature) => (
+                          <li key={feature} className="flex items-start gap-2">
+                            <Sparkles
+                              size={12}
+                              className="mt-0.5 shrink-0 text-[var(--portfolio-accent,#2DD4BF)]"
+                            />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
+                    <ProjectLinks github={project.github} live={project.live} />
+                  </div>
+                </article>
+              </Reveal>
+            )
+          })}
         </div>
       )}
     </section>
