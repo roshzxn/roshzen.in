@@ -9,12 +9,12 @@
 
 ## 1. Framework, Versions, Folder Structure, Routes & Hosting Setup
 
-### 1.1 Runtime & Main Web App Versions ([package.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/package.json), [package-lock.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/package-lock.json))
+### 1.1 Runtime & Main Web App Versions ([package.json](../package.json), [package-lock.json](../package-lock.json))
 - **Node / npm (audit environment):** Node `v24.22.1`, npm `11.19.1`
 - **Build & Tooling:**
   - `vite`: `^8.3.2` (installed `8.3.2`, Rolldown bundler)
   - `@vitejs/plugin-react`: `^6.1.2` (installed `6.1.2`)
-  - `typescript`: `^7.0.2` (installed `7.0.2`, `strict: true`, `allowJs: true` in [tsconfig.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/tsconfig.json))
+  - `typescript`: `^7.0.2` (installed `7.0.2`, `strict: true`, `allowJs: true` in [tsconfig.json](../tsconfig.json))
   - `tailwindcss` / `@tailwindcss/vite`: `^4.3.2` (installed `4.3.3`, Tailwind CSS v4)
   - `eslint`: `^10.12.0` (`@eslint/js` `10.0.1`, `eslint-plugin-react-hooks` `^7.1.1`, `eslint-plugin-react-refresh` `^0.5.7`, `globals` `^17.13.0`)
   - `concurrently`: `^10.0.5`
@@ -31,9 +31,9 @@
   - `@google/genai`: `^2.27.0` (installed `2.27.0`)
   - `cors`: `^2.8.6`, `dotenv`: `^18.0.5`
 - **Sub-Projects in Repository:**
-  - `links-app/` ([links-app/package.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/links-app/package.json)): Standalone Vite + React `^19.2.7` + `react-router-dom` `^7.3.0` + `@supabase/supabase-js` `^2.49.1` + Tailwind `^4.3.2` + Vite `^8.1.1` app (excluded from root ESLint).
-  - `cli/` ([cli/package.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/cli/package.json)): `roshzen-links@1.0.0` Node CLI (`commander` `^13.1.0`, `@supabase/supabase-js` `^2.49.1`, `dotenv` `^17.4.2`, `open` `^10.1.0`).
-  - `ai_agent/` & `agent.py` & [requirements.txt](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/requirements.txt): Python standard-library ReAct agent + tutorial (`# No external Python dependencies required`).
+  - `links-app/` ([links-app/package.json](../links-app/package.json)): Standalone Vite + React `^19.2.7` + `react-router-dom` `^7.3.0` + `@supabase/supabase-js` `^2.49.1` + Tailwind `^4.3.2` + Vite `^8.1.1` app (excluded from root ESLint).
+  - `cli/` ([cli/package.json](../cli/package.json)): `roshzen-links@1.0.0` Node CLI (`commander` `^13.1.0`, `@supabase/supabase-js` `^2.49.1`, `dotenv` `^17.4.2`, `open` `^10.1.0`).
+  - `ai_agent/` & `agent.py` & [requirements.txt](../requirements.txt): Python standard-library ReAct agent + tutorial (`# No external Python dependencies required`).
 
 ### 1.2 Folder Structure
 ```text
@@ -100,30 +100,30 @@ roshzen.in/
 ```
 
 ### 1.3 Routes
-**Frontend SPA Routes ([src/App.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/App.tsx), `resolveRouteFromLocation()`):**
+**Frontend SPA Routes ([src/App.tsx](../src/App.tsx), `resolveRouteFromLocation()`):**
 No router library (`react-router-dom`) is used in the main app; routing reads `window.location.pathname` and `window.location.hash` with `hashchange`/`popstate` listeners:
 - `/` (and any unmatched path): Renders Portfolio (`ClassicPortfolio` by default; `SpiderversePortfolio` session-only via terminal `switch` command).
 - `/links`, `/private-links`, `#links`: Lazy-loads `LinkTreePublic`.
 - `/login`, `/private-links/login`, `#login`: Lazy-loads `Login`.
 - `/admin`, `/admin/<tab>`, `/private-links/admin`, `#admin`, `#admin/<tab>`: Lazy-loads `ProtectedRoute` -> `AdminDashboard` (stores sub-tab via `setPendingAdminTab`).
 
-**Express API Routes ([server/index.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/server/index.js)):**
+**Express API Routes ([server/index.js](../server/index.js)):**
 - `POST /api/chat` — Gemini (`gemini-2.0-flash`, fallback `gemini-1.5-flash`) terminal AI endpoint (rate-limited: 20 req / 60s / IP).
 - `POST /api/contact` — Validates & writes submissions to `server/submissions.json` (10 req / 15m / IP).
 - `GET /api/submissions` — Returns `submissions.json` when `X-Submissions-Secret` matches `SUBMISSIONS_SECRET` via `timingSafeEqual` (30 req / 5m / IP).
 - `GET /api/health` — Returns `{ status: 'ok', time }`.
 - `GET {/*path}` — Serves `dist/index.html` if `dist/` exists.
 
-**Standalone Sub-App Routes ([links-app/src/App.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/links-app/src/App.jsx)):**
+**Standalone Sub-App Routes ([links-app/src/App.jsx](../links-app/src/App.jsx)):**
 Uses `react-router-dom` with `/`, `/login`, `/admin`, and `* -> /`.
 
 ### 1.4 Hosting Setup
-- **Frontend Hosting:** Linked to Vercel project `roshzen.in` (`prj_zUB1NDU9Dxo7bBJFGwd2vhNMtGBW`, org `team_Niios8zPhch95fXBNMuaJjUT` in [.vercel/repo.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/.vercel/repo.json)) with catch-all SPA rewrite in [vercel.json](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/vercel.json).
+- **Frontend Hosting:** Linked to Vercel project `roshzen.in` (`prj_zUB1NDU9Dxo7bBJFGwd2vhNMtGBW`, org `team_Niios8zPhch95fXBNMuaJjUT` in [.vercel/repo.json](../.vercel/repo.json)) with catch-all SPA rewrite in [vercel.json](../vercel.json).
 - **CDN / DNS Fronting (Live Verified):** Live DNS/HTTPS traffic routes through **Cloudflare** (`server: cloudflare`, `cf-ray`) in front of **Vercel** (`x-vercel-cache: HIT`, `x-vercel-id: sin1::...`, HSTS `max-age=63072000`). Apex `roshzen.in` redirects `308` to `https://www.roshzen.in/`.
-- **Alternative Static Hosting Artifacts:** [public/_redirects](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/public/_redirects) (Netlify) and [public/.htaccess](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/public/.htaccess) (Apache) are also bundled into `dist/`.
-- **Subdomain Support:** [SUBDOMAIN_GUIDE.md](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/SUBDOMAIN_GUIDE.md) documents hosting `feat/spiderverse-ui` on `spiderverse.roshzen.in`; [server/index.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/server/index.js) permits `https://*.roshzen.in` origins by default when `FRONTEND_URL` is unset.
-- **Database / Auth:** Supabase (`@supabase/supabase-js`) with `profiles`, `links`, `certificates`, `projects`, `contact_submissions`, `analytics`, and `admin_users` tables + `public.is_admin()` RLS policies ([supabase_master_setup.sql](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/supabase_master_setup.sql)). Gracefully falls back to `localStorage` + static seeds when unconfigured.
-- **Backend Server Status:** Express server runs separately (`npm run server` on port `3001`); no Vercel serverless `/api` directory exists in the repo, and `resolveApiBaseUrl()` in [src/utils/urlUtils.ts](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/utils/urlUtils.ts) automatically skips `/api/*` calls on remote origins if `VITE_API_URL` is unset or points to `localhost`.
+- **Alternative Static Hosting Artifacts:** [public/_redirects](../public/_redirects) (Netlify) and [public/.htaccess](../public/.htaccess) (Apache) are also bundled into `dist/`.
+- **Subdomain Support:** [SUBDOMAIN_GUIDE.md](../SUBDOMAIN_GUIDE.md) documents hosting `feat/spiderverse-ui` on `spiderverse.roshzen.in`; [server/index.js](../server/index.js) permits `https://*.roshzen.in` origins by default when `FRONTEND_URL` is unset.
+- **Database / Auth:** Supabase (`@supabase/supabase-js`) with `profiles`, `links`, `certificates`, `projects`, `contact_submissions`, `analytics`, and `admin_users` tables + `public.is_admin()` RLS policies ([supabase_master_setup.sql](../supabase_master_setup.sql)). Gracefully falls back to `localStorage` + static seeds when unconfigured.
+- **Backend Server Status:** Express server runs separately (`npm run server` on port `3001`); no Vercel serverless `/api` directory exists in the repo, and `resolveApiBaseUrl()` in [src/utils/urlUtils.ts](../src/utils/urlUtils.ts) automatically skips `/api/*` calls on remote origins if `VITE_API_URL` is unset or points to `localhost`.
 
 ---
 
@@ -131,58 +131,58 @@ Uses `react-router-dom` with `/`, `/login`, `/admin`, and `* -> /`.
 
 ### 2.1 Dual Portfolio Editions
 - **Classic Edition (`default` on page load):**
-  - Shell & background (radial gradient, tech grid, binary drift, scanline): [ClassicPortfolio.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicPortfolio.tsx), [classic.css](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/classic.css)
-  - Entry preloader (0–100% circular HUD, `sessionStorage` once-per-session, Esc/Enter/Space/Skip dismiss, reduced-motion skip): [ClassicPreloader.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicPreloader.jsx)
-  - Desktop scrollspy navbar + Mobile `StaggeredMenu` drawer: [ClassicNavbar.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicNavbar.tsx), [StaggeredMenu.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/StaggeredMenu.jsx)
-  - Hero with typing roles, marquee strip, WebP avatar card, embedded interactive `TypingTerminal`, and `heroStats`: [ClassicHero.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicHero.tsx)
-  - Sections: [ClassicAbout.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicAbout.tsx), [ClassicSkills.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicSkills.tsx), [ClassicProject.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicProject.tsx) (tech-tag filters + 3D pointer tilt/glow), [ClassicCertificates.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicCertificates.tsx) (issuer filters, copy ID, modal preview), [ClassicJourney.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicJourney.tsx), [ClassicServices.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicServices.tsx), [ClassicContact.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicContact.tsx), [ClassicFooter.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicFooter.tsx)
-  - Visual polish: [ClassicCustomCursor.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicCustomCursor.tsx), [MouseSpotlight.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/MouseSpotlight.tsx), [ClassicScrollIndicator.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicScrollIndicator.tsx), [ClassicBackToTop.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicBackToTop.tsx), [Reveal.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/Reveal.tsx)
+  - Shell & background (radial gradient, tech grid, binary drift, scanline): [ClassicPortfolio.tsx](../src/editions/classic/ClassicPortfolio.tsx), [classic.css](../src/editions/classic/classic.css)
+  - Entry preloader (0–100% circular HUD, `sessionStorage` once-per-session, Esc/Enter/Space/Skip dismiss, reduced-motion skip): [ClassicPreloader.jsx](../src/editions/classic/ClassicPreloader.jsx)
+  - Desktop scrollspy navbar + Mobile `StaggeredMenu` drawer: [ClassicNavbar.tsx](../src/editions/classic/ClassicNavbar.tsx), [StaggeredMenu.jsx](../src/components/StaggeredMenu.jsx)
+  - Hero with typing roles, marquee strip, WebP avatar card, embedded interactive `TypingTerminal`, and `heroStats`: [ClassicHero.tsx](../src/editions/classic/ClassicHero.tsx)
+  - Sections: [ClassicAbout.tsx](../src/editions/classic/ClassicAbout.tsx), [ClassicSkills.tsx](../src/editions/classic/ClassicSkills.tsx), [ClassicProject.tsx](../src/editions/classic/ClassicProject.tsx) (tech-tag filters + 3D pointer tilt/glow), [ClassicCertificates.tsx](../src/editions/classic/ClassicCertificates.tsx) (issuer filters, copy ID, modal preview), [ClassicJourney.tsx](../src/editions/classic/ClassicJourney.tsx), [ClassicServices.tsx](../src/editions/classic/ClassicServices.tsx), [ClassicContact.tsx](../src/editions/classic/ClassicContact.tsx), [ClassicFooter.tsx](../src/editions/classic/ClassicFooter.tsx)
+  - Visual polish: [ClassicCustomCursor.tsx](../src/editions/classic/ClassicCustomCursor.tsx), [MouseSpotlight.tsx](../src/components/MouseSpotlight.tsx), [ClassicScrollIndicator.tsx](../src/editions/classic/ClassicScrollIndicator.tsx), [ClassicBackToTop.tsx](../src/editions/classic/ClassicBackToTop.tsx), [Reveal.tsx](../src/components/Reveal.tsx)
 - **Spider-Verse Edition (activated via terminal `switch` / `switch spiderverse`, lazy-loaded):**
-  - Orchestrator (`spread` 5-issue comic mode with `ArrowLeft`/`ArrowRight` navigation vs `scroll` mode, dimensional portal transition overlay, `PORTAL JUMP` toast): [SpiderversePortfolio.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderversePortfolio.tsx), [spiderverse.css](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/spiderverse.css), [spiderverseIssues.ts](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/data/spiderverseIssues.ts)
-  - Dynamic multiverse SVG/hex backdrops (`E-1610` web, `E-65` rings, `E-928` hex grid): [MultiverseBackdrop.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/MultiverseBackdrop.tsx)
-  - HUD Navbar + Bottom `IssueDock` + Slide-up `HoloTerminalDrawer` (supports global `'t'` shortcut): [SpiderverseNavbar.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseNavbar.tsx), [IssueDock.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/IssueDock.tsx), [HoloTerminalDrawer.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/HoloTerminalDrawer.tsx)
-  - Comic Hero with Miles/Gwen/2099 live dimension switcher: [SpiderverseHero.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseHero.tsx)
-  - Case deck + Spotlight + `ProjectDossierModal`: [SpiderverseProject.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseProject.tsx), [ProjectDossierModal.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/ProjectDossierModal.tsx)
-  - Services prefilling Contact `projectType`: [SpiderverseServices.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseServices.tsx), [SpiderverseContact.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseContact.tsx)
-  - Remaining Spider-Verse views: [SpiderverseAbout.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseAbout.tsx), [SpiderverseSkills.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseSkills.tsx), [SpiderverseJourney.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseJourney.tsx), [SpiderverseCertificates.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseCertificates.tsx), [SpiderverseFooter.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseFooter.tsx), [SpiderverseCustomCursor.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseCustomCursor.tsx), [SpiderverseScrollIndicator.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseScrollIndicator.tsx), [SpiderverseBackToTop.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseBackToTop.tsx)
+  - Orchestrator (`spread` 5-issue comic mode with `ArrowLeft`/`ArrowRight` navigation vs `scroll` mode, dimensional portal transition overlay, `PORTAL JUMP` toast): [SpiderversePortfolio.tsx](../src/editions/spiderverse/SpiderversePortfolio.tsx), [spiderverse.css](../src/editions/spiderverse/spiderverse.css), [spiderverseIssues.ts](../src/data/spiderverseIssues.ts)
+  - Dynamic multiverse SVG/hex backdrops (`E-1610` web, `E-65` rings, `E-928` hex grid): [MultiverseBackdrop.tsx](../src/editions/spiderverse/MultiverseBackdrop.tsx)
+  - HUD Navbar + Bottom `IssueDock` + Slide-up `HoloTerminalDrawer` (supports global `'t'` shortcut): [SpiderverseNavbar.tsx](../src/editions/spiderverse/SpiderverseNavbar.tsx), [IssueDock.tsx](../src/editions/spiderverse/IssueDock.tsx), [HoloTerminalDrawer.tsx](../src/editions/spiderverse/HoloTerminalDrawer.tsx)
+  - Comic Hero with Miles/Gwen/2099 live dimension switcher: [SpiderverseHero.tsx](../src/editions/spiderverse/SpiderverseHero.tsx)
+  - Case deck + Spotlight + `ProjectDossierModal`: [SpiderverseProject.tsx](../src/editions/spiderverse/SpiderverseProject.tsx), [ProjectDossierModal.tsx](../src/editions/spiderverse/ProjectDossierModal.tsx)
+  - Services prefilling Contact `projectType`: [SpiderverseServices.tsx](../src/editions/spiderverse/SpiderverseServices.tsx), [SpiderverseContact.tsx](../src/editions/spiderverse/SpiderverseContact.tsx)
+  - Remaining Spider-Verse views: [SpiderverseAbout.tsx](../src/editions/spiderverse/SpiderverseAbout.tsx), [SpiderverseSkills.tsx](../src/editions/spiderverse/SpiderverseSkills.tsx), [SpiderverseJourney.tsx](../src/editions/spiderverse/SpiderverseJourney.tsx), [SpiderverseCertificates.tsx](../src/editions/spiderverse/SpiderverseCertificates.tsx), [SpiderverseFooter.tsx](../src/editions/spiderverse/SpiderverseFooter.tsx), [SpiderverseCustomCursor.tsx](../src/editions/spiderverse/SpiderverseCustomCursor.tsx), [SpiderverseScrollIndicator.tsx](../src/editions/spiderverse/SpiderverseScrollIndicator.tsx), [SpiderverseBackToTop.tsx](../src/editions/spiderverse/SpiderverseBackToTop.tsx)
 
 ### 2.2 Interactive Terminal CLI, VFS, Sound Synth, AI Co-Pilot, Games & Root Shell
-- **Core Shell & Input/History:** [Terminal.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/Terminal.jsx), [TerminalInput.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/TerminalInput.jsx), [TerminalHistory.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/TerminalHistory.jsx), [terminal.css](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/terminal.css)
+- **Core Shell & Input/History:** [Terminal.jsx](../src/components/terminal/Terminal.jsx), [TerminalInput.jsx](../src/components/terminal/TerminalInput.jsx), [TerminalHistory.jsx](../src/components/terminal/TerminalHistory.jsx), [terminal.css](../src/components/terminal/terminal.css)
   - BIOS boot animation (`roshzen_visited`), typewriter welcome, `localStorage` command history (`roshzen_term_history`, max 100), Tab autocomplete with LCP + cycling, `;` and `&&` command chaining, `Ctrl+C`/`L`/`D`/`Z`/`U`/`K`/`W`/`A`/`E`, global `'t'` shortcut, fullscreen portal (`dt-fullscreen-root`), CRT scanline toggle (`crt`), Matrix rain (`matrix`/`stop`).
   - *Note:* Quick-action pill bar in `TerminalInput.jsx` is present in code but deactivated via `ENABLE_QUICK_ACTIONS = false`.
-- **Command Registry & Virtual File System:** [command.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/command.js), [vfs.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/vfs.js)
+- **Command Registry & Virtual File System:** [command.js](../src/components/terminal/command.js), [vfs.js](../src/components/terminal/vfs.js)
   - Live-synced `projects`, `project <ref>`, `certificates`/`certs` queries; portfolio info & navigation (`open`, `goto`, `roshzen-links`); `localStorage`-persisted VFS (`roshzen_vfs`: `pwd`, `ls`, `cd`, `mkdir`, `touch`, `rm`, `rmdir`, `cp`, `mv`, `tree`, `cat`, `head`, `tail`, `wc`, `grep`, `find`, `chmod`, `chown`); Unix tools (`sed`, `awk`, `sort`, `uniq`, `tr`, `tee`, `diff`, `df`, `free`, `who`, `id`, `groups`, `alias`, `export`, `basename`, `dirname`); `calc` via dynamic `mathjs/number` + recursive fallback; `download`; `runall` batch runner.
-- **Procedural Audio & Lo-Fi Synth:** [sound.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/sound.js)
+- **Procedural Audio & Lo-Fi Synth:** [sound.js](../src/components/terminal/sound.js)
   - Web Audio API synthesizer (muted on initial page load; typing clicks, enter, error, boot, access granted/denied, notification, and 4-chord ambient Lo-Fi generator).
 - **Rich Embedded Components & Mini-Games:**
-  - [InteractiveComponents.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/InteractiveComponents.jsx): `LiveClock`, `Stopwatch`, `FakeHacker`, `QrCodeGenerator` (`api.qrserver.com` + `quickchart.io` fallback), `InteractiveContactCard`, `LoFiPlayerCard`, `GitHubCard`, and `AiChatBox` (calls `POST /api/chat` with 3.5s timeout, seamlessly falling back to [aiKnowledgeEngine.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/utils/aiKnowledgeEngine.js)).
-  - [TerminalGames.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/TerminalGames.jsx): 7 playable games — `TicTacToeGame`, `SnakeGame`, `PongGame`, `MemoryGame`, `Game2048`, `DeveloperQuizGame` (persists `roshzen_quiz_highscore`), and `TypingSpeedGame`.
-- **Root / Godmode Admin Shell:** [adminCommands.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/adminCommands.js)
+  - [InteractiveComponents.jsx](../src/components/terminal/InteractiveComponents.jsx): `LiveClock`, `Stopwatch`, `FakeHacker`, `QrCodeGenerator` (`api.qrserver.com` + `quickchart.io` fallback), `InteractiveContactCard`, `LoFiPlayerCard`, `GitHubCard`, and `AiChatBox` (calls `POST /api/chat` with 3.5s timeout, seamlessly falling back to [aiKnowledgeEngine.js](../src/utils/aiKnowledgeEngine.js)).
+  - [TerminalGames.jsx](../src/components/terminal/TerminalGames.jsx): 7 playable games — `TicTacToeGame`, `SnakeGame`, `PongGame`, `MemoryGame`, `Game2048`, `DeveloperQuizGame` (persists `roshzen_quiz_highscore`), and `TypingSpeedGame`.
+- **Root / Godmode Admin Shell:** [adminCommands.js](../src/components/terminal/adminCommands.js)
   - Hidden root commands (`sudo rosh`, `godmode`, `godhelp`, `admin gui`, `proj`, `certs`, `link`, `inbox`, `profile`, `analytics`, `backup`, `db`, `nav`, `ui`) authenticating via `AuthContext.login()`, supporting masked password prompts, multi-step creation wizards, delete confirmations, password redaction in history, and live portfolio sync.
 
 ### 2.3 Universal Theme Synchronization Engine
-- [portfolioTheme.ts](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/utils/portfolioTheme.ts) & [theme.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/theme.js):
+- [portfolioTheme.ts](../src/utils/portfolioTheme.ts) & [theme.js](../src/components/terminal/theme.js):
   - **18 synced themes** (`default`, `red`, `green`, `blue`, `amber`, `purple`, `cyan`, `cyber`, `matrix`, `dracula`, `github`, `vscode`, `nord`, `synthwave`, `tokyo`, `spiderverse`, `gwen`, `2099`).
   - Persists uniformly to `roshzen_portfolio_theme`, `portfolio-theme`, and `roshzen_term_theme`; injects `--portfolio-*`, `--sv-*`, and Tailwind v4 `--color-red-50..950` CSS variables onto `:root`; emits `portfolio-theme-change` so Navbar, `StaggeredMenu`, Terminal, and Spider-Verse FX update in sync.
   - Triggerable via terminal `theme <name|random|reset>`, terminal header theme pill, or Spider-Verse dimension buttons.
 
 ### 2.4 Resume Download
-- Static PDF served from [public/AR-resume.pdf](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/public/AR-resume.pdf):
-  - `<a href="/AR-resume.pdf" download="Arun_Roshan_Resume.pdf">` in [ClassicNavbar.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicNavbar.tsx), [ClassicHero.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicHero.tsx), [SpiderverseNavbar.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseNavbar.tsx), and [SpiderverseHero.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseHero.tsx).
-  - Terminal triggers: `resume`, `cv`, `download resume`, `open resume` in [command.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/command.js).
-  - LinkHub link #6 in [supabaseService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/supabaseService.js) (`https://www.roshzen.in/AR-resume.pdf`).
+- Static PDF served from [public/AR-resume.pdf](../public/AR-resume.pdf):
+  - `<a href="/AR-resume.pdf" download="Arun_Roshan_Resume.pdf">` in [ClassicNavbar.tsx](../src/editions/classic/ClassicNavbar.tsx), [ClassicHero.tsx](../src/editions/classic/ClassicHero.tsx), [SpiderverseNavbar.tsx](../src/editions/spiderverse/SpiderverseNavbar.tsx), and [SpiderverseHero.tsx](../src/editions/spiderverse/SpiderverseHero.tsx).
+  - Terminal triggers: `resume`, `cv`, `download resume`, `open resume` in [command.js](../src/components/terminal/command.js).
+  - LinkHub link #6 in [supabaseService.js](../src/private-links/lib/supabaseService.js) (`https://www.roshzen.in/AR-resume.pdf`).
 
 ### 2.5 Contact Form & Submissions Pipeline
-- Shared hook [useContactForm.ts](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/hooks/useContactForm.ts) used by both [ClassicContact.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicContact.tsx) and [SpiderverseContact.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseContact.tsx).
+- Shared hook [useContactForm.ts](../src/hooks/useContactForm.ts) used by both [ClassicContact.tsx](../src/editions/classic/ClassicContact.tsx) and [SpiderverseContact.tsx](../src/editions/spiderverse/SpiderverseContact.tsx).
 - Validates non-empty Name/Email/Message and email regex, then runs `Promise.allSettled` across **3 paths**:
-  1. [submissionService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/submissionService.js): Inserts into Supabase `contact_submissions` (if configured) and saves to `localStorage` (`roshzen_inquiries`).
+  1. [submissionService.js](../src/private-links/lib/submissionService.js): Inserts into Supabase `contact_submissions` (if configured) and saves to `localStorage` (`roshzen_inquiries`).
   2. `@emailjs/browser`: Sends email using `VITE_EMAILJS_*` or hardcoded public fallback IDs (`service_eo8uktg`, `template_mlzrdgm`, `rhqTqDs_ZjQQv3mBy`). *Important:* UI success/error depends exclusively on `emailResult`; if EmailJS fails while Supabase/backend succeeds, the user sees an error banner noting inbox save succeeded.
-  3. `POST ${apiUrl}/api/contact` in [server/index.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/server/index.js): Skipped on remote hosts when `VITE_API_URL` is localhost/unset; otherwise persists to `server/submissions.json`.
+  3. `POST ${apiUrl}/api/contact` in [server/index.js](../server/index.js): Skipped on remote hosts when `VITE_API_URL` is localhost/unset; otherwise persists to `server/submissions.json`.
 
 ### 2.6 Certificates Inspection, Private LinkHub, Auth & Admin CMS
-- **Credential Lightbox:** [CertificateInspectModal.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/CertificateInspectModal.tsx) with Esc/scroll-lock (`useModalEscapeAndLock.ts`) and URL sanitization (`sanitizeSafeUrl`).
-- **Private LinkHub (`/links`):** [LinkTreePublic.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/LinkTreePublic.jsx), [ProfileHeader.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/ProfileHeader.jsx), [LinkCard.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/LinkCard.jsx), [supabaseService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/supabaseService.js) (records click events to Supabase `analytics`).
-- **Auth & Protected Admin CMS (`/login`, `/admin`):** [AuthContext.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/context/AuthContext.jsx), [Login.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/Login.jsx), [ProtectedRoute.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/ProtectedRoute.jsx), [AdminDashboard.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/AdminDashboard.jsx) (8 tabs: Certificates, Projects + master Custom Projects toggle, Links, Inquiries inbox, Profile, Analytics, Backup & Tools JSON export/import/reset, Live Hub preview), backed by [projectService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/projectService.js), [certificateService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/certificateService.js), and [linkService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/linkService.js).
+- **Credential Lightbox:** [CertificateInspectModal.tsx](../src/components/CertificateInspectModal.tsx) with Esc/scroll-lock (`useModalEscapeAndLock.ts`) and URL sanitization (`sanitizeSafeUrl`).
+- **Private LinkHub (`/links`):** [LinkTreePublic.jsx](../src/private-links/components/LinkTreePublic.jsx), [ProfileHeader.jsx](../src/private-links/components/ProfileHeader.jsx), [LinkCard.jsx](../src/private-links/components/LinkCard.jsx), [supabaseService.js](../src/private-links/lib/supabaseService.js) (records click events to Supabase `analytics`).
+- **Auth & Protected Admin CMS (`/login`, `/admin`):** [AuthContext.jsx](../src/private-links/context/AuthContext.jsx), [Login.jsx](../src/private-links/components/Login.jsx), [ProtectedRoute.jsx](../src/private-links/components/ProtectedRoute.jsx), [AdminDashboard.jsx](../src/private-links/components/AdminDashboard.jsx) (8 tabs: Certificates, Projects + master Custom Projects toggle, Links, Inquiries inbox, Profile, Analytics, Backup & Tools JSON export/import/reset, Live Hub preview), backed by [projectService.js](../src/private-links/lib/projectService.js), [certificateService.js](../src/private-links/lib/certificateService.js), and [linkService.js](../src/private-links/lib/linkService.js).
 
 ---
 
@@ -193,7 +193,7 @@ Executed on `redesign/audit` in `/home/arun-roshan-gj/Projects/mif/roshzen.in`:
 | Check | Command | Exit Code | Errors / Warnings | Notes |
 | :--- | :--- | :---: | :--- | :--- |
 | TypeScript | `npm run typecheck` (`tsc --noEmit`) | `0` | `0` errors, `0` warnings | Strict mode enabled (`allowJs: true`) |
-| ESLint | `npm run lint` (`eslint .`) | `0` | `0` errors, `0` warnings | **Blind spot:** [eslint.config.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/eslint.config.js) only matches `**/*.{js,jsx}` — `.ts`/`.tsx` files are not linted (`react-hooks/set-state-in-effect` and `react-hooks/purity` are disabled) |
+| ESLint | `npm run lint` (`eslint .`) | `0` | `0` errors, `0` warnings | **Blind spot:** [eslint.config.js](../eslint.config.js) only matches `**/*.{js,jsx}` — `.ts`/`.tsx` files are not linted (`react-hooks/set-state-in-effect` and `react-hooks/purity` are disabled) |
 | Production Build | `npm run build` (`vite build`) | `0` | `0` errors, `0` warnings | `vite v8.3.2`, 3,113 modules transformed in `1.12s` |
 
 ### 3.1 `dist/` Build Output & Bundle Sizes
@@ -232,9 +232,9 @@ Observed live on `2026-12-26` via `curl -sIL`:
 - `http://www.roshzen.in` -> `308` -> `https://www.roshzen.in/` -> `200 OK`
 - `https://roshzen.in` -> `308` -> `https://www.roshzen.in/` -> `200 OK`
 - `https://www.roshzen.in/robots.txt` & `https://www.roshzen.in/sitemap.xml` -> both return `HTTP/2 200` with `content-type: text/html; charset=utf-8` and `content-disposition: inline; filename="index.html"` because `public/` lacks `robots.txt`/`sitemap.xml` and `vercel.json` rewrites `/(.*)` to `/index.html`.
-- **Canonical / `www` Conflict:** Live production enforces **`https://www.roshzen.in/`** via `308` redirect, whereas [index.html](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/index.html) declares `<link rel="canonical" href="https://roshzen.in" />`, `og:url="https://roshzen.in"`, `twitter:url="https://roshzen.in"`, `og:image="https://roshzen.in/AR%20Logo.png"`, and JSON-LD `"url": "https://roshzen.in"`. Codebase URLs are split too (`portfolio.ts` and `aiKnowledgeEngine.js` use `https://roshzen.in`, while `supabaseService.js` LinkHub defaults use `https://www.roshzen.in`).
+- **Canonical / `www` Conflict:** Live production enforces **`https://www.roshzen.in/`** via `308` redirect, whereas [index.html](../index.html) declares `<link rel="canonical" href="https://roshzen.in" />`, `og:url="https://roshzen.in"`, `twitter:url="https://roshzen.in"`, `og:image="https://roshzen.in/AR%20Logo.png"`, and JSON-LD `"url": "https://roshzen.in"`. Codebase URLs are split too (`portfolio.ts` and `aiKnowledgeEngine.js` use `https://roshzen.in`, while `supabaseService.js` LinkHub defaults use `https://www.roshzen.in`).
 
-### 4.2 Meta Tags & SEO ([index.html](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/index.html))
+### 4.2 Meta Tags & SEO ([index.html](../index.html))
 - **Present:** `<title>`, `meta[name="title"]`, `description`, `keywords`, `author`, `robots="index, follow"`, `canonical`, `theme-color="#050505"`, Open Graph tags (`og:type`, `og:url`, `og:title`, `og:description`, `og:image`), Twitter tags, and Schema.org `Person` JSON-LD.
 - **Issues Found:**
   1. **Canonical & `og:url` mismatch** with live `https://www.roshzen.in/` redirect (above).
@@ -249,23 +249,23 @@ Observed live on `2026-12-26` via `curl -sIL`:
 - **Issues Found:**
   1. **No skip-to-content link** in any edition or `/links`.
   2. **Unfocusable/keyboard-inaccessible controls:**
-     - Window controls (`.dt-close`, `.dt-minimize`, `.dt-maximize`) in [Terminal.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/Terminal.jsx#L834-L872) use `<span role="button" tabIndex={0} onClick={...}>` without `onKeyDown` for `Enter`/`Space`.
-     - TAB suggestion pills in [TerminalInput.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/TerminalInput.jsx#L305-L315) use clickable `<span>` elements instead of `<button>`.
-  3. **Closed mobile drawer remains Tab-focusable:** [StaggeredMenu.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/StaggeredMenu.jsx#L454-L511) sets `aria-hidden={!open}` on `#staggered-menu-panel`, but without `inert` or `visibility: hidden` when closed, off-screen links stay in the keyboard Tab order and there is no `Escape` close handler.
-  4. **Incomplete modal focus management:** `CertificateInspectModal`, `ProjectDossierModal`, and `HoloTerminalDrawer` lack Tab focus traps and do not restore focus to the triggering element on close; modals inside [AdminDashboard.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/AdminDashboard.jsx) lack `role="dialog"`, `aria-modal="true"`, Escape handling, and body scroll locking.
-  5. **Unassociated `<label>` elements:** [Login.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/Login.jsx#L117-L143) and [AdminDashboard.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/components/AdminDashboard.jsx) form inputs use sibling `<label>` tags without `htmlFor`/`id`.
-  6. **Reduced motion gaps in Terminal:** [terminal.css](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/terminal.css) has no `@media (prefers-reduced-motion: reduce)` rule for `.dt-cursor` blink, `.dt-pulse`, `.dt-matrix`, or `.is-crt` `crt-flicker`.
+     - Window controls (`.dt-close`, `.dt-minimize`, `.dt-maximize`) in [Terminal.jsx](../src/components/terminal/Terminal.jsx#L834-L872) use `<span role="button" tabIndex={0} onClick={...}>` without `onKeyDown` for `Enter`/`Space`.
+     - TAB suggestion pills in [TerminalInput.jsx](../src/components/terminal/TerminalInput.jsx#L305-L315) use clickable `<span>` elements instead of `<button>`.
+  3. **Closed mobile drawer remains Tab-focusable:** [StaggeredMenu.jsx](../src/components/StaggeredMenu.jsx#L454-L511) sets `aria-hidden={!open}` on `#staggered-menu-panel`, but without `inert` or `visibility: hidden` when closed, off-screen links stay in the keyboard Tab order and there is no `Escape` close handler.
+  4. **Incomplete modal focus management:** `CertificateInspectModal`, `ProjectDossierModal`, and `HoloTerminalDrawer` lack Tab focus traps and do not restore focus to the triggering element on close; modals inside [AdminDashboard.jsx](../src/private-links/components/AdminDashboard.jsx) lack `role="dialog"`, `aria-modal="true"`, Escape handling, and body scroll locking.
+  5. **Unassociated `<label>` elements:** [Login.jsx](../src/private-links/components/Login.jsx#L117-L143) and [AdminDashboard.jsx](../src/private-links/components/AdminDashboard.jsx) form inputs use sibling `<label>` tags without `htmlFor`/`id`.
+  6. **Reduced motion gaps in Terminal:** [terminal.css](../src/components/terminal/terminal.css) has no `@media (prefers-reduced-motion: reduce)` rule for `.dt-cursor` blink, `.dt-pulse`, `.dt-matrix`, or `.is-crt` `crt-flicker`.
   7. **Low-contrast muted metadata:** Multiple micro-labels (`text-slate-500` on `#050505` / `#0c0914`, ~3.8:1–4.1:1) fall under WCAG 2.1 AA 4.5:1 contrast.
   8. **Custom cursor overlap:** `.custom-cursor` (`z-[9999]`) stays active when hovering the non-fullscreen terminal or `HoloTerminalDrawer` (`z-[95]`), while `terminal.css` enforces `cursor: auto !important` inside the terminal.
 
 ### 4.4 Mobile Layout & Responsiveness
-- **Good foundations:** `body { min-width: 300px; overflow-x: hidden; }` ([Index.css](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/Index.css)), `overflow-x-clip` in `App.tsx`, mobile `StaggeredMenu` under `1024px`, `backdrop-filter: none` and reduced binary-field opacity on coarse pointers / `<767px`, and `h-[78dvh]` on `HoloTerminalDrawer`.
+- **Good foundations:** `body { min-width: 300px; overflow-x: hidden; }` ([Index.css](../src/Index.css)), `overflow-x-clip` in `App.tsx`, mobile `StaggeredMenu` under `1024px`, `backdrop-filter: none` and reduced binary-field opacity on coarse pointers / `<767px`, and `h-[78dvh]` on `HoloTerminalDrawer`.
 - **Issues Found:**
-  1. **Terminal header controls hidden on mobile (`<= 640px`):** `.dt-activity { display: none; }` in [terminal.css](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/terminal.css#L579-L581) hides CRT, Sound mute/unmute, and Online indicator outside fullscreen mode.
-  2. **Mobile typing game unusable without physical keyboard:** `TypingSpeedGame` in [TerminalGames.jsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/TerminalGames.jsx#L1223-L1228) listens to `keydown` (`e.key.length === 1`) on a `tabIndex={0}` `<div>` with no `<input>`, so mobile virtual keyboards cannot trigger software IME input or type characters reliably.
+  1. **Terminal header controls hidden on mobile (`<= 640px`):** `.dt-activity { display: none; }` in [terminal.css](../src/components/terminal/terminal.css#L579-L581) hides CRT, Sound mute/unmute, and Online indicator outside fullscreen mode.
+  2. **Mobile typing game unusable without physical keyboard:** `TypingSpeedGame` in [TerminalGames.jsx](../src/components/terminal/TerminalGames.jsx#L1223-L1228) listens to `keydown` (`e.key.length === 1`) on a `tabIndex={0}` `<div>` with no `<input>`, so mobile virtual keyboards cannot trigger software IME input or type characters reliably.
   3. **iOS Safari input zoom risk:** `.dt-hidden-input` inherits mobile terminal `font-size: 0.78rem` (~12.5px < 16px).
-  4. **Classic Hero mobile density & inline flex style:** [ClassicHero.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/classic/ClassicHero.tsx#L151-L157) places inline `flex: '1 1 0'` on the right column wrapper inside `flex-col lg:flex-row` and renders the full `Terminal` inside the hero card, creating a very tall vertical fold on phones (`min-h-screen` rather than `min-h-dvh`).
-  5. **Spider-Verse mobile header crowding (`< 430px`) & dock overlap risk:** [SpiderverseNavbar.tsx](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/editions/spiderverse/SpiderverseNavbar.tsx#L114-L143) hides the Spread/Scroll toggle below `430px` and the `CLI` text label below `460px` to fit beside `StaggeredMenu`; in scroll mode, `SpiderverseBackToTop` (`bottom-4 right-4 z-50`) sits near footer social buttons on narrow screens.
+  4. **Classic Hero mobile density & inline flex style:** [ClassicHero.tsx](../src/editions/classic/ClassicHero.tsx#L151-L157) places inline `flex: '1 1 0'` on the right column wrapper inside `flex-col lg:flex-row` and renders the full `Terminal` inside the hero card, creating a very tall vertical fold on phones (`min-h-screen` rather than `min-h-dvh`).
+  5. **Spider-Verse mobile header crowding (`< 430px`) & dock overlap risk:** [SpiderverseNavbar.tsx](../src/editions/spiderverse/SpiderverseNavbar.tsx#L114-L143) hides the Spread/Scroll toggle below `430px` and the `CLI` text label below `460px` to fit beside `StaggeredMenu`; in scroll mode, `SpiderverseBackToTop` (`bottom-4 right-4 z-50`) sits near footer social buttons on narrow screens.
 
 ---
 
@@ -274,13 +274,13 @@ Observed live on `2026-12-26` via `curl -sIL`:
 *(Strictly observed from repository files and live endpoints; nothing invented.)*
 
 ### 5.1 Outdated / Contradictory Content
-1. **Resume PDF ([public/AR-resume.pdf](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/public/AR-resume.pdf)):**
+1. **Resume PDF ([public/AR-resume.pdf](../public/AR-resume.pdf)):**
    - Lists old GitHub handle `github.com/roshzxn1003` (site uses `github.com/roshzxn`).
    - Lists old URL `roshzens-portfolio.vercel.app` (site uses `roshzen.in` / `www.roshzen.in`).
    - Has **2 pages where Page 2 is completely blank**.
-   - Lists `1st Year Completed` (`B.Tech, Computer Science Engineering`, `St. Peter's Institute of Higher Education and Research`), whereas [command.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/command.js) `education` states `B.E Computer Science & Engineering (2022 - 2026)` and [aiKnowledgeEngine.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/utils/aiKnowledgeEngine.js) states `B.E. / B.Tech CSE` (portfolio UI only says `CSE Student`).
+   - Lists `1st Year Completed` (`B.Tech, Computer Science Engineering`, `St. Peter's Institute of Higher Education and Research`), whereas [command.js](../src/components/terminal/command.js) `education` states `B.E Computer Science & Engineering (2022 - 2026)` and [aiKnowledgeEngine.js](../src/utils/aiKnowledgeEngine.js) states `B.E. / B.Tech CSE` (portfolio UI only says `CSE Student`).
    - Lists older/concept projects (`Zen Coder Learning App`, `Python Daily Practice App`, `Church Website & Poster Design`, `Love Vault App`) and omits `Zenith — Finance App`, `Study Vault`, and `AGM — Antigravity Multi-Account`.
-2. **Terminal vs Portfolio Skill & Timeline Claims ([command.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/command.js) vs [portfolio.ts](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/data/portfolio.ts)):**
+2. **Terminal vs Portfolio Skill & Timeline Claims ([command.js](../src/components/terminal/command.js) vs [portfolio.ts](../src/data/portfolio.ts)):**
    - `command.js` claims `React (2.5 yrs, 92%, 12+ projects)`, `JavaScript (3.5 yrs, 95%, 25+ projects)`, `Python (3.0 yrs, 88%, 10+ projects)`, `HTML5/CSS3 (4.0 yrs, 96%, 30+ projects)`, `MongoDB (2.0 yrs, 82%, 8+ projects)`, `Next.js`, `Django`, `Flask`, `Redux`, and `Riverpod` — none of which appear in `portfolio.ts` (which describes `React Learner` and `Python Basics`).
    - `command.js` `timeline` starts in `2024` (`2024`, `2025`, `2026`), conflicting with `education` (`2022 - 2026`) in the same file.
    - `command.js` usage string still references legacy project name `project zensave` (renamed to `Zenith`).
@@ -291,9 +291,9 @@ Observed live on `2026-12-26` via `curl -sIL`:
    - Gemini models referenced: `gemini-2.0-flash` / `gemini-1.5-flash` (`server/index.js`, `chat.js`, `InteractiveComponents.jsx`) vs `gemini-2.5-flash` / `gemini-1.5-flash` (`ai_agent/README.md`).
 
 ### 5.2 Unverified / Hardcoded Mock Data
-- **Fake Terminal Analytics & Diagnostics ([command.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/components/terminal/command.js)):** `github stats` (`18 Repos`, `42 Followers`, `64 Stars`, `480+ Commits`), `visitors` (`142` today, `5,280` total, country breakdown), `stats`/`analytics`, `uptime` (`42 days`), `weather` (`Chennai, TN, India`, `29°C`), `git log`, `df`, `free`, `who`, `ifconfig`, `nslookup`, `traceroute`, `netstat`, and `top` are hardcoded strings rather than live data.
-- **Sample Inquiries Seed ([submissionService.js](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/private-links/lib/submissionService.js)):** Seeds fictional inquiries from `Alex Rivera` and `Sarah Chen` into the Admin Inbox whenever `localStorage` and Supabase `contact_submissions` are empty.
-- **Hardcoded Public EmailJS Fallback Keys ([useContactForm.ts](file:///home/arun-roshan-gj/Projects/mif/roshzen.in/src/hooks/useContactForm.ts)):** Falls back to hardcoded `service_eo8uktg`, `template_mlzrdgm`, `rhqTqDs_ZjQQv3mBy` if `VITE_EMAILJS_*` vars are absent.
+- **Fake Terminal Analytics & Diagnostics ([command.js](../src/components/terminal/command.js)):** `github stats` (`18 Repos`, `42 Followers`, `64 Stars`, `480+ Commits`), `visitors` (`142` today, `5,280` total, country breakdown), `stats`/`analytics`, `uptime` (`42 days`), `weather` (`Chennai, TN, India`, `29°C`), `git log`, `df`, `free`, `who`, `ifconfig`, `nslookup`, `traceroute`, `netstat`, and `top` are hardcoded strings rather than live data.
+- **Sample Inquiries Seed ([submissionService.js](../src/private-links/lib/submissionService.js)):** Seeds fictional inquiries from `Alex Rivera` and `Sarah Chen` into the Admin Inbox whenever `localStorage` and Supabase `contact_submissions` are empty.
+- **Hardcoded Public EmailJS Fallback Keys ([useContactForm.ts](../src/hooks/useContactForm.ts)):** Falls back to hardcoded `service_eo8uktg`, `template_mlzrdgm`, `rhqTqDs_ZjQQv3mBy` if `VITE_EMAILJS_*` vars are absent.
 
 ### 5.3 Missing Content & Infrastructure
 - **Certificates (`src/data/certificates.ts`):** `defaultCertificates = []`. If Supabase has no active certificate rows (or env vars are missing), the entire `#certificates` section is hidden (`hasCertificates === false`).
@@ -306,7 +306,7 @@ Observed live on `2026-12-26` via `curl -sIL`:
 ## 6. What in the Phase 01 Plan Should Change Based on the Real Code
 
 > **Status: Pending Phase 01 Plan Input.**
-> The **Phase 01 plan** was not attached to the prompt and does not exist in this repository or local user folders (`~/Downloads`, `~/Documents`, `~/Desktop`). Direct item-by-item comparison against Phase 01 assumptions cannot be completed until you share or attach it.
+> The **Phase 01 plan** was not attached to either prompt and does not exist in this repository or local user folders (`~/Downloads`, `~/Documents`, `~/Desktop`). Direct item-by-item mapping against Phase 01 assumptions cannot be completed until you share or paste the Phase 01 plan text/file. (See also [SECURITY.md](./SECURITY.md) for the read-only security findings on `redesign/audit`.)
 
 However, based on the **real codebase inspected above**, any Phase 01 / redesign plan should account for and revise around these verified facts:
 1. **Dual Edition Surface (`Classic` + `Spider-Verse`):** `roshzen.in` is not a single-layout site — it ships two full parallel component trees (`src/editions/classic` and `src/editions/spiderverse`) plus `StaggeredMenu`, `CertificateInspectModal`, and `useContactForm`. Redesign changes must clarify whether both editions are kept, unified, or deprecated (and whether Spider-Verse remains session-only behind `switch`).
