@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { ArrowUpRight, CheckCircle2, Loader2, Send, XCircle } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
@@ -9,7 +10,16 @@ interface ContactProps {
 }
 
 function Contact({ socialLinks }: ContactProps) {
-  const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm()
+  const {
+    form,
+    status,
+    errorMsg,
+    handleChange,
+    handleSubmit,
+    turnstileEnabled,
+    turnstileContainerRef,
+  } = useContactForm()
+  const honeypotId = useId()
 
   return (
     <section id="contact" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
@@ -78,6 +88,35 @@ function Contact({ socialLinks }: ContactProps) {
 
         <Reveal delay={0.08}>
           <form className="glass-panel rounded-3xl p-6 md:p-8" onSubmit={handleSubmit} noValidate>
+            {/* Invisible anti-spam honeypot (offscreen, non-interactive) */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                width: '1px',
+                height: '1px',
+                padding: 0,
+                margin: '-1px',
+                overflow: 'hidden',
+                clip: 'rect(0, 0, 0, 0)',
+                whiteSpace: 'nowrap',
+                border: 0,
+                pointerEvents: 'none',
+              }}
+            >
+              <label htmlFor={honeypotId}>Website</label>
+              <input
+                id={honeypotId}
+                type="text"
+                name="website"
+                value={form.website}
+                onChange={handleChange}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+            </div>
+
             {/* Success banner */}
             {status === 'success' && (
               <div className="mb-6 flex items-start gap-3 rounded-2xl border border-green-500/30 bg-green-500/10 p-4 text-green-300 animate-fadeIn">
@@ -105,6 +144,7 @@ function Contact({ socialLinks }: ContactProps) {
                   placeholder="Your name"
                   className="contact-input"
                   autoComplete="name"
+                  maxLength={120}
                   required
                   disabled={status === 'loading'}
                 />
@@ -119,6 +159,7 @@ function Contact({ socialLinks }: ContactProps) {
                   placeholder="you@example.com"
                   className="contact-input"
                   autoComplete="email"
+                  maxLength={254}
                   required
                   disabled={status === 'loading'}
                 />
@@ -152,10 +193,14 @@ function Contact({ socialLinks }: ContactProps) {
                 rows={6}
                 placeholder="Tell me about your idea or project..."
                 className="contact-input resize-none"
+                minLength={10}
+                maxLength={4000}
                 required
                 disabled={status === 'loading'}
               />
             </label>
+
+            {turnstileEnabled && <div ref={turnstileContainerRef} className="mt-5" />}
 
             <button
               type="submit"

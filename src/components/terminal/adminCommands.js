@@ -260,8 +260,42 @@ function scrollSection(id) {
   return true
 }
 
+const ADMIN_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function getCandidateAdminEmails(customEmail) {
+  if (customEmail && customEmail.trim()) {
+    return [customEmail.trim()]
+  }
+  let storedEmail = null
+  try {
+    const raw = localStorage.getItem('roshzen_admin_email')
+    if (raw && ADMIN_EMAIL_RE.test(raw.trim())) {
+      storedEmail = raw.trim()
+    }
+  } catch {
+    // ignore
+  }
+  const envEmail =
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADMIN_EMAIL?.trim() : undefined
+  const validEnvEmail = envEmail && ADMIN_EMAIL_RE.test(envEmail) ? envEmail : null
+  return Array.from(new Set([validEnvEmail, storedEmail].filter(Boolean)))
+}
+
 function denyNonRoot(actionLabel, rawCommand, context) {
   if (context.requestAuth) {
+    const candidates = getCandidateAdminEmails()
+    if (candidates.length === 0) {
+      return {
+        outputs: [
+          makeOutput('warning', `🔒 Root privilege required to ${actionLabel}. Enter admin credentials:`),
+        ],
+        interaction: {
+          type: 'email',
+          promptLabel: '[sudo] admin email:',
+          pendingCommand: rawCommand,
+        },
+      }
+    }
     return {
       outputs: [
         makeOutput('warning', `🔒 Root privilege required to ${actionLabel}. Authenticate as 'rosh':`),
@@ -281,17 +315,14 @@ function denyNonRoot(actionLabel, rawCommand, context) {
 }
 
 export async function authenticateRootCredentials(password, customEmail, authLogin) {
-  let storedEmail = null
-  try {
-    storedEmail = localStorage.getItem('roshzen_admin_email')
-  } catch {
-    // ignore
+  const candidates = getCandidateAdminEmails(customEmail)
+  if (candidates.length === 0) {
+    return {
+      ok: false,
+      missingEmail: true,
+      error: 'Admin email required. Run "sudo rosh" interactively or pass -u <email>.',
+    }
   }
-  const envEmail = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_ADMIN_EMAIL : undefined
-  const rawCandidates = customEmail
-    ? [customEmail.trim()]
-    : [envEmail, storedEmail, 'admin@roshzen.in', 'arunroshan1003@gmail.com']
-  const candidates = Array.from(new Set(rawCandidates.filter(Boolean)))
 
   let lastErr = null
   for (const email of candidates) {
@@ -313,7 +344,7 @@ export function getGodmodeBanner(email) {
       '⚡ [GODMODE ACTIVATED] AUTHENTICATED AS ROOT',
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
       `❯ Identity      : rosh (uid=0(root) gid=0(root) groups=0(root),roshzen-admin)`,
-      `❯ Auth Account  : ${email || 'admin@roshzen.in'}`,
+      `❯ Auth Account  : ${email || 'Authenticated Admin'}`,
       `❯ Live Sync Bus : Portfolio UI + Supabase + Admin CMS synchronized`,
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
       'Type "godhelp" for full Root CLI controls, "admin gui" for Web CMS, or "exit" to drop root.',
@@ -1141,7 +1172,10 @@ async function handleBackupAndSystem(cmd, subCmd, rawArgs, context) {
 
 // ─── CONFIRM & WIZARD COMPLETIONS ──────────────────────────────────────────────
 
-export async function executeConfirmedAction(confirmAction) {
+export async function executeConfirmedAction(confirmAction, isRoot = false) {
+  if (!isRoot) {
+    return [makeOutput('error', 'Permission denied: root privileges required.')]
+  }
   if (!confirmAction) return [makeOutput('output', 'No action specified.')]
   switch (confirmAction.kind) {
     case 'delete-project':
@@ -1175,7 +1209,10 @@ export async function executeConfirmedAction(confirmAction) {
   }
 }
 
-export async function completeWizard(wizardId, data) {
+export async function completeWizard(wizardId, data, isRoot = false) {
+  if (wizardId !== 'inbox-send' && !isRoot) {
+    return [makeOutput('error', 'Permission denied: root privileges required.')]
+  }
   if (wizardId === 'proj-add') {
     const created = await createProject({
       title: data.title,
@@ -1316,8 +1353,11 @@ export async function executeAdminOrGodmodeCommand(rawCommand, context = {}) {
     if (inlinePassword) {
       const authRes = await authenticateRootCredentials(inlinePassword, emailFlag, context.login)
       if (!authRes.ok) {
+        const errMsg = authRes.missingEmail
+          ? 'sudo: no admin email available. Run "sudo rosh" interactively or pass -u <email>.'
+          : `sudo: incorrect password attempt for user '${emailFlag || 'rosh'}'. Access denied.`
         return {
-          outputs: [makeOutput('error', `sudo: incorrect password attempt for user '${emailFlag || 'rosh'}'. Access denied.`)],
+          outputs: [makeOutput('error', errMsg)],
           sound: 'denied',
         }
       }
@@ -1326,6 +1366,7 @@ export async function executeAdminOrGodmodeCommand(rawCommand, context = {}) {
         const subResult = await executeAdminOrGodmodeCommand(subCommandAfterSudo, {
           ...context,
           isRoot: true,
+          isAdmin: true,
           rawCommand: subCommandAfterSudo,
         })
         return {
@@ -1348,8 +1389,8 @@ export async function executeAdminOrGodmodeCommand(rawCommand, context = {}) {
       }
     }
 
-    // Check if already logged into Admin AuthContext (e.g. visited #admin earlier) unless specifying a custom email/password flag
-    if (context.authUser && !flags.p && !flags.password && !emailFlag) {
+    // Check if already logged into verified Admin AuthContext (e.g. visited #admin earlier) unless specifying a custom email/password flag
+    if (context.authUser && context.isAdmin && !flags.p && !flags.password && !emailFlag) {
       const banner = getGodmodeBanner(context.authUser.email)
       if (subCommandAfterSudo) {
         const subResult = await executeAdminOrGodmodeCommand(subCommandAfterSudo, {
@@ -1368,6 +1409,18 @@ export async function executeAdminOrGodmodeCommand(rawCommand, context = {}) {
         outputs: banner,
         setRoot: true,
         sound: 'granted',
+      }
+    }
+
+    // Prompt for admin email first if no candidate email is configured or remembered
+    if (!emailFlag && getCandidateAdminEmails().length === 0) {
+      return {
+        outputs: [],
+        interaction: {
+          type: 'email',
+          promptLabel: '[sudo] admin email:',
+          pendingCommand: subCommandAfterSudo || null,
+        },
       }
     }
 
@@ -1408,7 +1461,7 @@ export async function executeAdminOrGodmodeCommand(rawCommand, context = {}) {
     return null
   }
 
-  if (command === 'open' && restTokens[0]?.toLowerCase() === 'admin' && (context.isRoot || context.authUser)) {
+  if (command === 'open' && restTokens[0]?.toLowerCase() === 'admin' && (context.isRoot || (context.authUser && context.isAdmin))) {
     const tab = (restTokens[1] || '').toLowerCase()
     if (tab && ADMIN_TABS.includes(tab)) setPendingAdminTab(tab)
     navigateSpa(tab && ADMIN_TABS.includes(tab) ? `#admin/${tab}` : '#admin')
@@ -1430,7 +1483,7 @@ export async function executeAdminOrGodmodeCommand(rawCommand, context = {}) {
       return { outputs: renderGodHelp() }
     }
     if (sub === 'gui' || sub === 'ui' || sub === 'open' || sub === 'dashboard') {
-      if (!context.isRoot && !context.authUser) {
+      if (!context.isRoot && !(context.authUser && context.isAdmin)) {
         return denyNonRoot('launch Admin Dashboard GUI', rawCommand, { ...context, requestAuth: true })
       }
       const tab = (subRest[0] || '').toLowerCase()

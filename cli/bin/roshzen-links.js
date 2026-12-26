@@ -16,14 +16,51 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') })
 dotenv.config({ path: path.resolve(__dirname, '../../.env.local') })
 dotenv.config({ path: path.resolve(__dirname, '../../.env') })
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
-const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY
-const TARGET_HUB_URL = process.env.ROSHZEN_HUB_URL || 'http://localhost:5173/links'
+const PLACEHOLDER_PATTERNS = [
+  'your-supabase-project',
+  'placeholder-project',
+  'your-supabase-anon-key',
+  'placeholder-anon-key',
+]
+
+function normalizeEnv(value) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+const SUPABASE_URL = normalizeEnv(process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL)
+const SUPABASE_ANON_KEY = normalizeEnv(process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY)
+const TARGET_HUB_URL = normalizeEnv(process.env.ROSHZEN_HUB_URL) || 'http://localhost:5173/links'
 const SESSION_FILE = path.join(os.homedir(), '.roshzen-links-session.json')
 
+function isValidHttpUrl(url) {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+function stripControlChars(value) {
+  let out = ''
+  const str = String(value ?? '')
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i)
+    if ((code >= 0 && code <= 31) || code === 127 || (code >= 128 && code <= 159)) {
+      if (code === 10 || code === 13 || code === 9) out += ' '
+      continue
+    }
+    out += str[i]
+  }
+  return out.replace(/\s+/g, ' ').trim()
+}
+
 function getSupabaseClient() {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    console.error('❌ Missing Supabase credentials.')
+  const hasPlaceholder =
+    PLACEHOLDER_PATTERNS.some((p) => SUPABASE_URL.includes(p)) ||
+    PLACEHOLDER_PATTERNS.some((p) => SUPABASE_ANON_KEY.includes(p))
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || hasPlaceholder || !isValidHttpUrl(SUPABASE_URL)) {
+    console.error('❌ Missing or invalid Supabase credentials.')
     console.error('Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (or SUPABASE_URL / SUPABASE_ANON_KEY) in .env.local or your environment.')
     process.exit(1)
   }
@@ -113,6 +150,11 @@ function saveSession(session) {
     ),
     { mode: 0o600 }
   )
+  try {
+    fs.chmodSync(SESSION_FILE, 0o600)
+  } catch {
+    // Ignore chmod error on platforms without POSIX modes
+  }
 }
 
 function loadSession() {
@@ -131,6 +173,49 @@ function clearSession() {
   }
 }
 
+function isMissingRpcError(error) {
+  if (!error) return false
+  const code = String(error.code || '').toUpperCase()
+  const msg = String(error.message || '').toLowerCase()
+  return (
+    code === 'PGRST202' ||
+    code === '42883' ||
+    msg.includes('could not find the function') ||
+    msg.includes('does not exist')
+  )
+}
+
+async function verifyCliAdmin(supabase, userId) {
+  if (!userId) {
+    return { ok: false, error: 'Missing authenticated user ID.' }
+  }
+
+  try {
+    const { data: rpcIsAdmin, error: rpcError } = await supabase.rpc('is_admin')
+    if (!rpcError) {
+      return rpcIsAdmin === true
+        ? { ok: true, error: null }
+        : { ok: false, error: 'Access denied: this account is not authorized as a RoshZen admin.' }
+    }
+
+    if (isMissingRpcError(rpcError)) {
+      const { data: adminRow, error: adminErr } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (!adminErr && adminRow?.user_id === userId) {
+        return { ok: true, error: null }
+      }
+    }
+
+    return { ok: false, error: rpcError.message || 'Administrator verification failed.' }
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Administrator verification failed.' }
+  }
+}
+
 async function requireAuthenticatedClient() {
   const session = loadSession()
   if (!session?.access_token || !session?.refresh_token) {
@@ -145,7 +230,16 @@ async function requireAuthenticatedClient() {
   })
 
   if (error || !data?.session) {
+    clearSession()
     console.error('❌ Stored CLI session expired or invalid. Please log in again: roshzen-links login')
+    process.exit(1)
+  }
+
+  const adminCheck = await verifyCliAdmin(supabase, data.session.user?.id)
+  if (!adminCheck.ok) {
+    await supabase.auth.signOut().catch(() => {})
+    clearSession()
+    console.error(`❌ ${adminCheck.error}`)
     process.exit(1)
   }
 
@@ -187,6 +281,14 @@ program
       process.exit(1)
     }
 
+    const adminCheck = await verifyCliAdmin(supabase, data.user?.id || data.session.user?.id)
+    if (!adminCheck.ok) {
+      await supabase.auth.signOut().catch(() => {})
+      clearSession()
+      console.error(`❌ ${adminCheck.error}`)
+      process.exit(1)
+    }
+
     saveSession(data.session)
     console.log(`\n✅ Login successful! Session active as [${data.user.email}]`)
     console.log(`📁 Secure token stored at: ${SESSION_FILE}\n`)
@@ -203,7 +305,7 @@ program
       console.log('   $ roshzen-links login\n')
       process.exit(1)
     }
-    if (!isValidUrl(TARGET_HUB_URL)) {
+    if (!isValidHttpUrl(TARGET_HUB_URL)) {
       console.error(`❌ Refusing to open invalid hub URL: ${TARGET_HUB_URL}`)
       process.exit(1)
     }
@@ -267,22 +369,34 @@ program
   .command('add <title> <url> [description]')
   .description('Add a new link card')
   .action(async (title, url, description = '') => {
-    if (!isValidUrl(url)) {
+    const cleanTitle = stripControlChars(title)
+    const cleanDescription = stripControlChars(description)
+    const cleanUrl = typeof url === 'string' ? url.trim() : ''
+
+    if (!cleanTitle || cleanTitle.length > 120) {
+      console.error('❌ Invalid title. Title must be between 1 and 120 characters.')
+      process.exit(1)
+    }
+    if (cleanDescription.length > 300) {
+      console.error('❌ Invalid description. Description must be 300 characters or fewer.')
+      process.exit(1)
+    }
+    if (!cleanUrl || cleanUrl.length > 2048 || !isValidUrl(cleanUrl)) {
       console.error('❌ Invalid URL. Only http://, https://, and mailto: URLs are permitted.')
       process.exit(1)
     }
 
     const { supabase, session } = await requireAuthenticatedClient()
 
-    console.log(`\n⚡ Adding new link card: "${title}" -> ${url}`)
+    console.log(`\n⚡ Adding new link card: "${cleanTitle}" -> ${cleanUrl}`)
     const { data, error } = await supabase
       .from('links')
       .insert([
         {
           user_id: session.user.id,
-          title,
-          url,
-          description,
+          title: cleanTitle,
+          url: cleanUrl,
+          description: cleanDescription,
           is_active: true,
           position: 99,
         },
@@ -302,10 +416,16 @@ program
   .command('remove <id>')
   .description('Delete a link by ID')
   .action(async (id) => {
+    const cleanId = stripControlChars(id)
+    if (!cleanId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$|^\d+$/i.test(cleanId)) {
+      console.error('❌ Invalid link ID.')
+      process.exit(1)
+    }
+
     const { supabase } = await requireAuthenticatedClient()
 
-    console.log(`\n⚡ Deleting link ID: ${id}...`)
-    const { error } = await supabase.from('links').delete().eq('id', id)
+    console.log(`\n⚡ Deleting link ID: ${cleanId}...`)
+    const { error } = await supabase.from('links').delete().eq('id', cleanId)
 
     if (error) {
       console.error(`❌ Failed to delete link: ${error.message}`)

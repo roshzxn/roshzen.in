@@ -148,12 +148,26 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
     if (typeof window === 'undefined') return []
     try {
       const stored = localStorage.getItem('roshzen_term_history')
-      return stored ? JSON.parse(stored) : []
+      const parsed = stored ? JSON.parse(stored) : []
+      return Array.isArray(parsed)
+        ? parsed.filter((item) => typeof item === 'string').slice(-100)
+        : []
     } catch {
       return []
     }
   })
   const [historyIndex, setHistoryIndex] = useState(null)
+  const prevIsAdminRef = useRef(Boolean(auth?.isAdmin))
+
+  // Drop root shell automatically if admin auth is revoked or logged out
+  useEffect(() => {
+    const currentlyAdmin = Boolean(auth?.isAdmin && auth?.user)
+    if (prevIsAdminRef.current && !currentlyAdmin) {
+      setIsRoot(false)
+      setInteraction((prev) => (prev?.wizardId === 'inbox-send' ? prev : null))
+    }
+    prevIsAdminRef.current = currentlyAdmin
+  }, [auth?.isAdmin, auth?.user])
 
   // Theme persistence - Universal Portfolio Synchronization
   const [themeName, setThemeName] = useState(() => {
@@ -261,6 +275,9 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
 
   const getActivePromptLabel = () => {
     if (!interaction) return basePrompt
+    if (interaction.type === 'email') {
+      return interaction.promptLabel || '[sudo] admin email:'
+    }
     if (interaction.type === 'password') {
       return `[sudo] password for ${interaction.user || 'rosh'}:`
     }
@@ -276,6 +293,7 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
 
   const getActivePlaceholderHint = () => {
     if (!interaction) return ''
+    if (interaction.type === 'email') return 'enter admin email, Esc to cancel'
     if (interaction.type === 'password') return '(hidden input, Esc to cancel)'
     if (interaction.type === 'wizard') {
       const step = interaction.steps[interaction.stepIndex]
@@ -293,7 +311,9 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
       : '^C'
 
     const activePrompt = interaction
-      ? interaction.type === 'password'
+      ? interaction.type === 'email'
+        ? interaction.promptLabel || '[sudo] admin email:'
+        : interaction.type === 'password'
         ? `[sudo] password for ${interaction.user || 'rosh'}:`
         : interaction.type === 'wizard'
         ? `${interaction.steps[interaction.stepIndex]?.label || 'wizard'}:`
@@ -513,10 +533,39 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
     if (isBusy) return
     const raw = typeof explicitCommand === 'string' ? explicitCommand : input
 
-    // 1. INTERACTIVE MODES: Password / Confirmation / Multi-step Wizard
+    // 1. INTERACTIVE MODES: Email / Password / Confirmation / Multi-step Wizard
     if (interaction) {
       const currentPromptLabel = getActivePromptLabel()
       setInput('')
+
+      if (interaction.type === 'email') {
+        const enteredEmail = raw.trim()
+        setEntries((prev) => [
+          ...prev,
+          createCommandEntry(enteredEmail || '(empty)', currentPromptLabel, false),
+        ].slice(-120))
+
+        if (!enteredEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredEmail)) {
+          setEntries((prev) => [
+            ...prev,
+            createOutputEntry({
+              type: 'warning',
+              lines: ['Please enter a valid admin email address (or press Esc / Ctrl+C to cancel).'],
+            }),
+          ].slice(-120))
+          scrollToBottom()
+          return
+        }
+
+        setInteraction({
+          type: 'password',
+          user: enteredEmail,
+          email: enteredEmail,
+          pendingCommand: interaction.pendingCommand || null,
+        })
+        scrollToBottom()
+        return
+      }
 
       if (interaction.type === 'password') {
         const maskedDisplay = raw.length > 0 ? '•'.repeat(raw.length) : '(empty)'
@@ -578,8 +627,13 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
         if (['y', 'yes'].includes(answer.toLowerCase())) {
           setIsBusy(true)
           try {
-            const outs = await executeConfirmedAction(actionToRun)
+            const outs = await executeConfirmedAction(actionToRun, isRoot)
             setEntries((prev) => [...prev, ...outs.map(createOutputEntry)].slice(-120))
+          } catch (err) {
+            setEntries((prev) => [
+              ...prev,
+              createOutputEntry({ type: 'error', lines: [err?.message || 'Action failed.'] }),
+            ].slice(-120))
           } finally {
             setIsBusy(false)
             scrollToBottom()
@@ -630,8 +684,13 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
         setInteraction(null)
         setIsBusy(true)
         try {
-          const outs = await completeWizard(wizId, nextData)
+          const outs = await completeWizard(wizId, nextData, isRoot)
           setEntries((prev) => [...prev, ...outs.map(createOutputEntry)].slice(-120))
+        } catch (err) {
+          setEntries((prev) => [
+            ...prev,
+            createOutputEntry({ type: 'error', lines: [err?.message || 'Operation failed.'] }),
+          ].slice(-120))
         } finally {
           setIsBusy(false)
           scrollToBottom()
@@ -701,7 +760,8 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
           crtMode,
           soundEnabled,
           isRoot: currentRoot,
-          authUser: auth?.user || null,
+          isAdmin: Boolean(auth?.isAdmin),
+          authUser: auth?.isAdmin ? auth?.user || null : null,
           login: auth?.login,
           logout: auth?.logout,
         }

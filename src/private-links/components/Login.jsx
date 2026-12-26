@@ -21,13 +21,13 @@ export default function Login({ onLoginSuccess }) {
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { user, loading, login } = useAuth()
+  const { user, isAdmin, loading, login } = useAuth()
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && user && isAdmin) {
       onLoginSuccess?.()
     }
-  }, [loading, user, onLoginSuccess])
+  }, [loading, user, isAdmin, onLoginSuccess])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -120,7 +120,7 @@ export default function Login({ onLoginSuccess }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@roshzen.in"
+                placeholder="Enter admin email"
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/40 border border-white/10 focus:border-red-500 focus:outline-none text-sm text-white font-mono"
               />
             </div>

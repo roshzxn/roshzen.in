@@ -47,42 +47,47 @@ export function switchPortfolioEdition(target: SwitchEditionTarget = 'toggle'): 
 }
 const LOCAL_OVERRIDE_PREFIX = 'roshzen_local_override_'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const ALL_SCOPES: PortfolioDataScope[] = ['projects', 'certificates', 'links', 'profile', 'inquiries']
+const activeLocalOverrides = new Set<PortfolioDataScope>()
+
+function purgeLegacyLocalOverrideStorage(scope?: PortfolioDataScope): void {
+  if (typeof window === 'undefined') return
+  try {
+    const scopesToClear = !scope || scope === 'all' ? ALL_SCOPES : [scope]
+    scopesToClear.forEach((s) => localStorage.removeItem(`${LOCAL_OVERRIDE_PREFIX}${s}`))
+  } catch {
+    // Ignore
+  }
+}
 
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID_RE.test(value)
 }
 
 export function markLocalOverride(scope: PortfolioDataScope): void {
-  if (typeof window === 'undefined') return
-  try {
-    localStorage.setItem(`${LOCAL_OVERRIDE_PREFIX}${scope}`, 'true')
-  } catch {
-    // Ignore
+  if (scope === 'all') {
+    ALL_SCOPES.forEach((s) => activeLocalOverrides.add(s))
+  } else {
+    activeLocalOverrides.add(scope)
   }
+  purgeLegacyLocalOverrideStorage(scope)
 }
 
 export function clearLocalOverride(scope: PortfolioDataScope): void {
-  if (typeof window === 'undefined') return
-  try {
-    if (scope === 'all') {
-      ;['projects', 'certificates', 'links', 'profile', 'inquiries'].forEach((s) =>
-        localStorage.removeItem(`${LOCAL_OVERRIDE_PREFIX}${s}`)
-      )
-    } else {
-      localStorage.removeItem(`${LOCAL_OVERRIDE_PREFIX}${scope}`)
-    }
-  } catch {
-    // Ignore
+  if (scope === 'all') {
+    activeLocalOverrides.clear()
+  } else {
+    activeLocalOverrides.delete(scope)
   }
+  purgeLegacyLocalOverrideStorage(scope)
 }
 
 export function hasLocalOverride(scope: PortfolioDataScope): boolean {
-  if (typeof window === 'undefined') return false
-  try {
-    return localStorage.getItem(`${LOCAL_OVERRIDE_PREFIX}${scope}`) === 'true'
-  } catch {
-    return false
+  purgeLegacyLocalOverrideStorage(scope)
+  if (scope === 'all') {
+    return activeLocalOverrides.size > 0
   }
+  return activeLocalOverrides.has(scope)
 }
 
 export function emitPortfolioDataChange(scope: PortfolioDataScope = 'all'): void {

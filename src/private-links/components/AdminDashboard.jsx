@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -90,7 +90,7 @@ const VALID_ADMIN_TABS = new Set([
 ])
 
 export default function AdminDashboard({ onLogout }) {
-  const { user, logout } = useAuth()
+  const { user, isAdmin, loading: authLoading, logout } = useAuth()
   const [activeTab, setActiveTab] = useState(() => {
     const requested = consumePendingAdminTab()
     return requested && VALID_ADMIN_TABS.has(requested) ? requested : 'certificates'
@@ -179,24 +179,8 @@ export default function AdminDashboard({ onLogout }) {
     setTimeout(() => setToastMsg(''), 3500)
   }
 
-  useEffect(() => {
-    loadDashboardData()
-    const syncListener = () => loadDashboardData()
-    const tabSyncListener = () => {
-      const requested = consumePendingAdminTab()
-      if (requested && VALID_ADMIN_TABS.has(requested)) {
-        setActiveTab(requested)
-      }
-    }
-    window.addEventListener(PORTFOLIO_DATA_EVENT, syncListener)
-    window.addEventListener('hashchange', tabSyncListener)
-    return () => {
-      window.removeEventListener(PORTFOLIO_DATA_EVENT, syncListener)
-      window.removeEventListener('hashchange', tabSyncListener)
-    }
-  }, [])
-
-  async function loadDashboardData() {
+  const loadDashboardData = useCallback(async () => {
+    if (!user || !isAdmin) return
     setLoading(true)
     try {
       const [profData, linksData, certsData, projsData, inqData, analyticsData, customFlag] =
@@ -225,7 +209,26 @@ export default function AdminDashboard({ onLogout }) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [user, isAdmin])
+
+  useEffect(() => {
+    if (authLoading || !user || !isAdmin) return undefined
+
+    loadDashboardData()
+    const syncListener = () => loadDashboardData()
+    const tabSyncListener = () => {
+      const requested = consumePendingAdminTab()
+      if (requested && VALID_ADMIN_TABS.has(requested)) {
+        setActiveTab(requested)
+      }
+    }
+    window.addEventListener(PORTFOLIO_DATA_EVENT, syncListener)
+    window.addEventListener('hashchange', tabSyncListener)
+    return () => {
+      window.removeEventListener(PORTFOLIO_DATA_EVENT, syncListener)
+      window.removeEventListener('hashchange', tabSyncListener)
+    }
+  }, [authLoading, user, isAdmin, loadDashboardData])
 
   // -------------------------------------------------------------
   // CERTIFICATES HANDLERS (TEMPLATE-BASED)
@@ -566,6 +569,7 @@ export default function AdminDashboard({ onLogout }) {
   }
 
   const handleImportBackup = (e) => {
+    if (!user || !isAdmin) return
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
@@ -617,6 +621,7 @@ export default function AdminDashboard({ onLogout }) {
   }
 
   const handleResetToDefaults = () => {
+    if (!user || !isAdmin) return
     if (!confirm('Reset local certificates and projects to factory defaults?')) return
     localStorage.removeItem('roshzen_certificates')
     localStorage.removeItem('roshzen_projects')
@@ -634,6 +639,18 @@ export default function AdminDashboard({ onLogout }) {
   }
 
   const unreadInquiriesCount = inquiries.filter((i) => !i.isRead).length
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#050508] text-white">
+        <Loader2 className="w-8 h-8 text-red-500 animate-spin" />
+      </div>
+    )
+  }
+
+  if (!user || !isAdmin) {
+    return null
+  }
 
   if (loading && !profile && certificates.length === 0) {
     return (
@@ -678,7 +695,7 @@ export default function AdminDashboard({ onLogout }) {
               </span>
             </h1>
             <p className="text-xs text-slate-400 font-mono">
-              {user?.email || 'admin@roshzen.in'}
+              {user?.email || 'Authenticated Admin'}
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient'
+import { requireVerifiedAdmin } from './supabaseService'
 import { projects as defaultProjects } from '../../data/portfolio'
 import {
   clearLocalOverride,
@@ -7,6 +8,7 @@ import {
   isUuid,
   markLocalOverride,
 } from '../../utils/portfolioEvents'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
 
 const STORAGE_KEY = 'roshzen_projects'
 const STORAGE_SEED_KEY = 'roshzen_projects_seed_v2'
@@ -57,34 +59,60 @@ export async function fetchCustomProjectsEnabled() {
 }
 
 export async function setCustomProjectsEnabled(enabled) {
+  const adminUser = await requireVerifiedAdmin()
   const boolVal = Boolean(enabled)
-  setStoredCustomProjectsEnabled(boolVal, true)
 
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { data: currentProfile } = await supabase
-          .from('profiles')
-          .select('id')
-          .limit(1)
-          .maybeSingle()
-        if (currentProfile?.id) {
-          await supabase
-            .from('profiles')
-            .update({
-              custom_projects_enabled: boolVal,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', currentProfile.id)
-        }
-      }
-    }
-  } catch {
-    // fallback
+  const { data: currentProfile, error: fetchError } = await supabase
+    .from('profiles')
+    .select('id')
+    .limit(1)
+    .maybeSingle()
+
+  if (fetchError) {
+    throw new Error(fetchError.message || 'Failed to load profile settings.')
   }
 
+  if (currentProfile?.id) {
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({
+        custom_projects_enabled: boolVal,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', currentProfile.id)
+    if (updateError) {
+      throw new Error(updateError.message || 'Failed to update custom projects display setting.')
+    }
+  } else {
+    const { error: insertError } = await supabase.from('profiles').insert([
+      {
+        user_id: adminUser.id,
+        custom_projects_enabled: boolVal,
+        updated_at: new Date().toISOString(),
+      },
+    ])
+    if (insertError) {
+      throw new Error(insertError.message || 'Failed to save custom projects display setting.')
+    }
+  }
+
+  setStoredCustomProjectsEnabled(boolVal, true)
   return boolVal
+}
+
+function getDefaultProjectsNormalized() {
+  return defaultProjects.map((p, i) =>
+    normalizeProject(
+      {
+        id: p.id || `proj-${i + 1}`,
+        ...p,
+        is_custom: p.is_custom ?? false,
+        is_active: p.is_active ?? true,
+        position: p.position || i + 1,
+      },
+      i
+    )
+  )
 }
 
 function getLocalProjects() {
@@ -101,19 +129,19 @@ function getLocalProjects() {
       }
     }
 
-    // If seed migration v2 hasn't run yet or local storage is empty, initialize defaults
-    if (!seed || !Array.isArray(parsed) || parsed.length === 0) {
-      const existingCustom = Array.isArray(parsed)
-        ? parsed.filter((p) => p.is_custom === true)
+    const sanitizedParsed = Array.isArray(parsed)
+      ? parsed
+          .filter((p) => p && typeof p === 'object' && !Array.isArray(p) && typeof p.title === 'string' && p.title.trim())
+          .map((p, i) => normalizeProject(p, i))
+      : null
+
+    // If seed migration v2 hasn't run yet or local storage is empty/invalid, initialize defaults
+    if (!seed || !sanitizedParsed || sanitizedParsed.length === 0) {
+      const existingCustom = sanitizedParsed
+        ? sanitizedParsed.filter((p) => p.is_custom === true)
         : []
 
-      const defaults = defaultProjects.map((p, i) => ({
-        id: p.id || `proj-${i + 1}`,
-        ...p,
-        is_custom: p.is_custom ?? false,
-        is_active: p.is_active ?? true,
-        position: p.position || i + 1,
-      }))
+      const defaults = getDefaultProjectsNormalized()
 
       const combined = [...defaults, ...existingCustom].map((p, i) => ({
         ...p,
@@ -129,23 +157,20 @@ function getLocalProjects() {
       return combined
     }
 
-    return parsed
+    return sanitizedParsed
   } catch {
     // ignore error
   }
 
-  return defaultProjects.map((p, i) => ({
-    id: p.id || `proj-${i + 1}`,
-    ...p,
-    is_custom: p.is_custom ?? false,
-    is_active: p.is_active ?? true,
-    position: p.position || i + 1,
-  }))
+  return getDefaultProjectsNormalized()
 }
 
 function saveLocalProjects(items) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    const sanitized = Array.isArray(items)
+      ? items.map((p, i) => normalizeProject(p, i))
+      : getDefaultProjectsNormalized()
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized))
   } catch {
     // ignore
   }
@@ -154,20 +179,20 @@ function saveLocalProjects(items) {
 function normalizeProject(item, index = 0) {
   return {
     id: item.id || `proj-${Date.now()}-${index}`,
-    title: item.title || '',
-    idea: item.idea || item.description || '',
+    title: typeof item.title === 'string' ? item.title : '',
+    idea: typeof item.idea === 'string' ? item.idea : typeof item.description === 'string' ? item.description : '',
     stack: Array.isArray(item.stack)
-      ? item.stack
+      ? item.stack.map((s) => String(s).trim()).filter(Boolean)
       : typeof item.stack === 'string'
       ? item.stack.split(',').map((s) => s.trim()).filter(Boolean)
       : [],
     features: Array.isArray(item.features)
-      ? item.features
+      ? item.features.map((s) => String(s).trim()).filter(Boolean)
       : typeof item.features === 'string'
       ? item.features.split(',').map((s) => s.trim()).filter(Boolean)
       : [],
-    github: item.github || '',
-    live: item.live || '',
+    github: sanitizeSafeUrl(item.github, { allowRelative: true }),
+    live: sanitizeSafeUrl(item.live, { allowRelative: true }),
     is_active: item.is_active ?? true,
     is_custom: item.is_custom ?? false,
     position: Number(item.position) || index + 1,
@@ -197,143 +222,122 @@ export async function fetchProjects() {
 }
 
 export async function createProject(payload) {
+  const adminUser = await requireVerifiedAdmin()
+
   const newProj = normalizeProject({
     ...payload,
     is_custom: payload.is_custom !== undefined ? payload.is_custom : true,
     id: `proj-${Date.now()}`,
   })
 
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { data, error } = await supabase
-          .from('projects')
-          .insert([
-            {
-              user_id: userData.user.id,
-              title: newProj.title,
-              idea: newProj.idea,
-              stack: newProj.stack,
-              features: newProj.features,
-              github: newProj.github,
-              live: newProj.live,
-              is_active: newProj.is_active,
-              is_custom: newProj.is_custom,
-              position: newProj.position,
-            },
-          ])
-          .select()
+  const { data, error } = await supabase
+    .from('projects')
+    .insert([
+      {
+        user_id: adminUser.id,
+        title: newProj.title,
+        idea: newProj.idea,
+        stack: newProj.stack,
+        features: newProj.features,
+        github: newProj.github,
+        live: newProj.live,
+        is_active: newProj.is_active,
+        is_custom: newProj.is_custom,
+        position: newProj.position,
+      },
+    ])
+    .select()
 
-        if (!error && data?.[0]) {
-          const saved = normalizeProject(data[0])
-          const local = getLocalProjects()
-          saveLocalProjects([...local, saved])
-          clearLocalOverride('projects')
-          emitPortfolioDataChange('projects')
-          return saved
-        }
-      }
-    }
-  } catch {
-    // fallback
+  if (error || !data?.[0]) {
+    throw new Error(error?.message || 'Failed to create project in database.')
   }
 
+  const saved = normalizeProject(data[0])
   const local = getLocalProjects()
-  const updated = [...local, newProj]
-  saveLocalProjects(updated)
-  markLocalOverride('projects')
+  saveLocalProjects([...local, saved])
+  clearLocalOverride('projects')
   emitPortfolioDataChange('projects')
-  return newProj
+  return saved
 }
 
 export async function updateProject(id, updates) {
+  const adminUser = await requireVerifiedAdmin()
   const local = getLocalProjects()
-  const existing = local.find((p) => p.id === id) || {}
-  const merged = normalizeProject({ ...existing, ...updates, id })
 
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const dbPayload = { updated_at: new Date().toISOString() }
-        if (updates.title !== undefined) dbPayload.title = updates.title
-        if (updates.idea !== undefined) dbPayload.idea = updates.idea
-        if (updates.stack !== undefined) {
-          dbPayload.stack = Array.isArray(updates.stack)
-            ? updates.stack
-            : updates.stack.split(',').map((s) => s.trim()).filter(Boolean)
-        }
-        if (updates.features !== undefined) {
-          dbPayload.features = Array.isArray(updates.features)
-            ? updates.features
-            : updates.features.split(',').map((s) => s.trim()).filter(Boolean)
-        }
-        if (updates.github !== undefined) dbPayload.github = updates.github
-        if (updates.live !== undefined) dbPayload.live = updates.live
-        if (updates.is_active !== undefined) dbPayload.is_active = updates.is_active
-        if (updates.is_custom !== undefined) dbPayload.is_custom = Boolean(updates.is_custom)
-        if (updates.position !== undefined) dbPayload.position = updates.position
+  const dbPayload = { updated_at: new Date().toISOString() }
+  if (updates.title !== undefined) dbPayload.title = String(updates.title)
+  if (updates.idea !== undefined) dbPayload.idea = String(updates.idea)
+  if (updates.stack !== undefined) {
+    dbPayload.stack = Array.isArray(updates.stack)
+      ? updates.stack.map((s) => String(s).trim()).filter(Boolean)
+      : String(updates.stack).split(',').map((s) => s.trim()).filter(Boolean)
+  }
+  if (updates.features !== undefined) {
+    dbPayload.features = Array.isArray(updates.features)
+      ? updates.features.map((s) => String(s).trim()).filter(Boolean)
+      : String(updates.features).split(',').map((s) => s.trim()).filter(Boolean)
+  }
+  if (updates.github !== undefined) {
+    dbPayload.github = sanitizeSafeUrl(updates.github, { allowRelative: true })
+  }
+  if (updates.live !== undefined) {
+    dbPayload.live = sanitizeSafeUrl(updates.live, { allowRelative: true })
+  }
+  if (updates.is_active !== undefined) dbPayload.is_active = Boolean(updates.is_active)
+  if (updates.is_custom !== undefined) dbPayload.is_custom = Boolean(updates.is_custom)
+  if (updates.position !== undefined) dbPayload.position = Number(updates.position) || 0
 
-        const { data, error } = isUuid(id)
-          ? await supabase
-              .from('projects')
-              .update(dbPayload)
-              .eq('id', id)
-              .select()
-          : await supabase
-              .from('projects')
-              .insert([
-                {
-                  user_id: userData.user.id,
-                  title: merged.title,
-                  idea: merged.idea,
-                  stack: merged.stack,
-                  features: merged.features,
-                  github: merged.github,
-                  live: merged.live,
-                  is_active: merged.is_active,
-                  is_custom: merged.is_custom,
-                  position: merged.position,
-                },
-              ])
-              .select()
-
-        if (!error && data?.[0]) {
-          const saved = normalizeProject(data[0])
-          const updatedList = local.map((p) => (p.id === id ? saved : p))
-          saveLocalProjects(updatedList)
-          emitPortfolioDataChange('projects')
-          return saved
-        }
-      }
-    }
-  } catch {
-    // fallback
+  let res
+  if (isUuid(id)) {
+    res = await supabase.from('projects').update(dbPayload).eq('id', id).select()
+  } else {
+    // Only merge against trusted static defaults when promoting a non-UUID default project into Supabase
+    const trustedBase = getDefaultProjectsNormalized().find((p) => p.id === id) || {}
+    const merged = normalizeProject({ ...trustedBase, ...updates, id })
+    res = await supabase
+      .from('projects')
+      .insert([
+        {
+          user_id: adminUser.id,
+          title: merged.title,
+          idea: merged.idea,
+          stack: merged.stack,
+          features: merged.features,
+          github: merged.github,
+          live: merged.live,
+          is_active: merged.is_active,
+          is_custom: merged.is_custom,
+          position: merged.position,
+        },
+      ])
+      .select()
   }
 
-  const updatedList = local.map((p) => (p.id === id ? merged : p))
+  if (res.error || !res.data?.[0]) {
+    throw new Error(res.error?.message || 'Failed to update project in database.')
+  }
+
+  const saved = normalizeProject(res.data[0])
+  const updatedList = local.some((p) => p.id === id)
+    ? local.map((p) => (p.id === id ? saved : p))
+    : [...local, saved]
   saveLocalProjects(updatedList)
-  markLocalOverride('projects')
   emitPortfolioDataChange('projects')
-  return merged
+  return saved
 }
 
 export async function deleteProject(id) {
-  let remoteDeleted = false
-  try {
-    if (supabase && isUuid(id)) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { error } = await supabase.from('projects').delete().eq('id', id)
-        if (!error) remoteDeleted = true
-      }
+  await requireVerifiedAdmin()
+
+  if (isUuid(id)) {
+    const { error } = await supabase.from('projects').delete().eq('id', id)
+    if (error) {
+      throw new Error(error.message || 'Failed to delete project from database.')
     }
-  } catch {
-    // fallback
+  } else {
+    markLocalOverride('projects')
   }
 
-  if (!remoteDeleted) markLocalOverride('projects')
   const local = getLocalProjects()
   const updated = local.filter((p) => p.id !== id)
   saveLocalProjects(updated)
@@ -342,35 +346,33 @@ export async function deleteProject(id) {
 }
 
 export async function reorderProjects(orderedProjects) {
+  await requireVerifiedAdmin()
+
   const normalized = orderedProjects.map((p, idx) => ({
-    ...normalizeProject(p),
+    ...normalizeProject(p, idx),
     position: idx + 1,
   }))
 
-  saveLocalProjects(normalized)
-
-  let remoteSynced = false
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      const remoteProjects = normalized.filter((p) => isUuid(p.id))
-      if (userData?.user?.id && remoteProjects.length === normalized.length && remoteProjects.length > 0) {
-        const results = await Promise.all(
-          remoteProjects.map((p) =>
-            supabase
-              .from('projects')
-              .update({ position: p.position, updated_at: new Date().toISOString() })
-              .eq('id', p.id)
-          )
-        )
-        remoteSynced = results.every((r) => !r.error)
-      }
+  const remoteProjects = normalized.filter((p) => isUuid(p.id))
+  if (remoteProjects.length > 0) {
+    const results = await Promise.all(
+      remoteProjects.map((p) =>
+        supabase
+          .from('projects')
+          .update({ position: p.position, updated_at: new Date().toISOString() })
+          .eq('id', p.id)
+      )
+    )
+    const failed = results.find((r) => r.error)
+    if (failed?.error) {
+      throw new Error(failed.error.message || 'Failed to reorder projects in database.')
     }
-  } catch {
-    // fallback
   }
 
-  if (!remoteSynced) markLocalOverride('projects')
+  if (remoteProjects.length !== normalized.length) {
+    markLocalOverride('projects')
+  }
+  saveLocalProjects(normalized)
   emitPortfolioDataChange('projects')
   return normalized
 }

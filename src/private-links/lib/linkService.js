@@ -1,9 +1,10 @@
 import { supabase } from './supabaseClient'
 import {
   defaultLinks,
+  defaultProfile,
   getLocalLinks,
+  requireVerifiedAdmin,
   saveLocalLinks,
-  getLocalProfile,
   saveLocalProfile,
 } from './supabaseService'
 import {
@@ -13,13 +14,14 @@ import {
   isUuid,
   markLocalOverride,
 } from '../../utils/portfolioEvents'
+import { sanitizeSafeUrl } from '../../utils/urlUtils'
 
 function normalizeLink(item, index = 0) {
   return {
     id: item.id || `link-${Date.now()}-${index}`,
-    title: item.title || '',
-    description: item.description || '',
-    url: item.url || '',
+    title: typeof item.title === 'string' ? item.title : '',
+    description: typeof item.description === 'string' ? item.description : '',
+    url: sanitizeSafeUrl(item.url, { allowRelative: true }),
     iconName: item.iconName || item.icon || 'Globe',
     platform: item.platform || 'web',
     position: Number(item.position) || index + 1,
@@ -29,6 +31,8 @@ function normalizeLink(item, index = 0) {
 }
 
 export async function getAllLinksAdmin() {
+  await requireVerifiedAdmin()
+
   if (!hasLocalOverride('links') && supabase) {
     try {
       const { data, error } = await supabase
@@ -51,6 +55,7 @@ export async function getAllLinksAdmin() {
 }
 
 export async function createLink(linkPayload) {
+  const adminUser = await requireVerifiedAdmin()
   const local = getLocalLinks()
   const newLink = normalizeLink(
     {
@@ -61,121 +66,110 @@ export async function createLink(linkPayload) {
     local.length
   )
 
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { data, error } = await supabase
-          .from('links')
-          .insert([
-            {
-              user_id: userData.user.id,
-              title: newLink.title,
-              description: newLink.description,
-              url: newLink.url,
-              icon: newLink.iconName,
-              platform: newLink.platform,
-              position: newLink.position,
-              is_active: newLink.is_active,
-              color: newLink.color,
-            },
-          ])
-          .select()
-
-        if (!error && data?.[0]) {
-          const saved = normalizeLink(data[0])
-          saveLocalLinks([...local, saved])
-          clearLocalOverride('links')
-          emitPortfolioDataChange('links')
-          return saved
-        }
-      }
-    }
-  } catch {
-    // fallback to local
+  if (!newLink.url) {
+    throw new Error('A valid http, https, mailto, or relative URL is required.')
   }
 
-  saveLocalLinks([...local, newLink])
-  markLocalOverride('links')
+  const { data, error } = await supabase
+    .from('links')
+    .insert([
+      {
+        user_id: adminUser.id,
+        title: newLink.title,
+        description: newLink.description,
+        url: newLink.url,
+        icon: newLink.iconName,
+        platform: newLink.platform,
+        position: newLink.position,
+        is_active: newLink.is_active,
+        color: newLink.color,
+      },
+    ])
+    .select()
+
+  if (error || !data?.[0]) {
+    throw new Error(error?.message || 'Failed to create link in database.')
+  }
+
+  const saved = normalizeLink(data[0])
+  saveLocalLinks([...local, saved])
+  clearLocalOverride('links')
   emitPortfolioDataChange('links')
-  return newLink
+  return saved
 }
 
 export async function updateLink(id, updates) {
+  const adminUser = await requireVerifiedAdmin()
   const local = getLocalLinks()
-  const existing = local.find((l) => l.id === id) || {}
-  const merged = normalizeLink({ ...existing, ...updates, id })
 
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const payload = { updated_at: new Date().toISOString() }
-        if (updates.title !== undefined) payload.title = updates.title
-        if (updates.description !== undefined) payload.description = updates.description
-        if (updates.url !== undefined) payload.url = updates.url
-        if (updates.iconName !== undefined) payload.icon = updates.iconName
-        if (updates.platform !== undefined) payload.platform = updates.platform
-        if (updates.position !== undefined) payload.position = updates.position
-        if (updates.is_active !== undefined) payload.is_active = updates.is_active
-        if (updates.color !== undefined) payload.color = updates.color
-
-        const { data, error } = isUuid(id)
-          ? await supabase
-              .from('links')
-              .update(payload)
-              .eq('id', id)
-              .select()
-          : await supabase
-              .from('links')
-              .insert([
-                {
-                  user_id: userData.user.id,
-                  title: merged.title,
-                  description: merged.description,
-                  url: merged.url,
-                  icon: merged.iconName,
-                  platform: merged.platform,
-                  position: merged.position,
-                  is_active: merged.is_active,
-                  color: merged.color,
-                },
-              ])
-              .select()
-
-        if (!error && data?.[0]) {
-          const saved = normalizeLink(data[0])
-          saveLocalLinks(local.map((l) => (l.id === id ? saved : l)))
-          emitPortfolioDataChange('links')
-          return saved
-        }
-      }
+  const payload = { updated_at: new Date().toISOString() }
+  if (updates.title !== undefined) payload.title = String(updates.title)
+  if (updates.description !== undefined) payload.description = String(updates.description)
+  if (updates.url !== undefined) {
+    const safeUrl = sanitizeSafeUrl(updates.url, { allowRelative: true })
+    if (!safeUrl) {
+      throw new Error('A valid http, https, mailto, or relative URL is required.')
     }
-  } catch {
-    // fallback to local
+    payload.url = safeUrl
+  }
+  if (updates.iconName !== undefined) payload.icon = String(updates.iconName)
+  if (updates.platform !== undefined) payload.platform = String(updates.platform)
+  if (updates.position !== undefined) payload.position = Number(updates.position) || 0
+  if (updates.is_active !== undefined) payload.is_active = Boolean(updates.is_active)
+  if (updates.color !== undefined) payload.color = String(updates.color)
+
+  let res
+  if (isUuid(id)) {
+    res = await supabase.from('links').update(payload).eq('id', id).select()
+  } else {
+    const trustedBase = defaultLinks.find((l) => l.id === id) || {}
+    const merged = normalizeLink({ ...trustedBase, ...updates, id })
+    if (!merged.url) {
+      throw new Error('A valid http, https, mailto, or relative URL is required.')
+    }
+    res = await supabase
+      .from('links')
+      .insert([
+        {
+          user_id: adminUser.id,
+          title: merged.title,
+          description: merged.description,
+          url: merged.url,
+          icon: merged.iconName,
+          platform: merged.platform,
+          position: merged.position,
+          is_active: merged.is_active,
+          color: merged.color,
+        },
+      ])
+      .select()
   }
 
-  saveLocalLinks(local.map((l) => (l.id === id ? merged : l)))
-  markLocalOverride('links')
+  if (res.error || !res.data?.[0]) {
+    throw new Error(res.error?.message || 'Failed to update link in database.')
+  }
+
+  const saved = normalizeLink(res.data[0])
+  const updatedList = local.some((l) => l.id === id)
+    ? local.map((l) => (l.id === id ? saved : l))
+    : [...local, saved]
+  saveLocalLinks(updatedList)
   emitPortfolioDataChange('links')
-  return merged
+  return saved
 }
 
 export async function deleteLink(id) {
-  let remoteDeleted = false
-  try {
-    if (supabase && isUuid(id)) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { error } = await supabase.from('links').delete().eq('id', id)
-        if (!error) remoteDeleted = true
-      }
+  await requireVerifiedAdmin()
+
+  if (isUuid(id)) {
+    const { error } = await supabase.from('links').delete().eq('id', id)
+    if (error) {
+      throw new Error(error.message || 'Failed to delete link from database.')
     }
-  } catch {
-    // fallback to local
+  } else {
+    markLocalOverride('links')
   }
 
-  if (!remoteDeleted) markLocalOverride('links')
   const local = getLocalLinks()
   saveLocalLinks(local.filter((l) => l.id !== id))
   emitPortfolioDataChange('links')
@@ -183,106 +177,115 @@ export async function deleteLink(id) {
 }
 
 export async function reorderLinks(orderedLinks) {
+  await requireVerifiedAdmin()
+
   const normalized = orderedLinks.map((l, i) => ({
     ...normalizeLink(l, i),
     position: i + 1,
   }))
-  saveLocalLinks(normalized)
 
-  let remoteSynced = false
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      const remoteLinks = normalized.filter((l) => isUuid(l.id))
-      if (userData?.user?.id && remoteLinks.length === normalized.length && remoteLinks.length > 0) {
-        const results = await Promise.all(
-          remoteLinks.map((l) =>
-            supabase
-              .from('links')
-              .update({ position: l.position, updated_at: new Date().toISOString() })
-              .eq('id', l.id)
-          )
-        )
-        remoteSynced = results.every((r) => !r.error)
-      }
+  const remoteLinks = normalized.filter((l) => isUuid(l.id))
+  if (remoteLinks.length > 0) {
+    const results = await Promise.all(
+      remoteLinks.map((l) =>
+        supabase
+          .from('links')
+          .update({ position: l.position, updated_at: new Date().toISOString() })
+          .eq('id', l.id)
+      )
+    )
+    const failed = results.find((r) => r.error)
+    if (failed?.error) {
+      throw new Error(failed.error.message || 'Failed to reorder links in database.')
     }
-  } catch {
-    // fallback
   }
 
-  if (!remoteSynced) markLocalOverride('links')
+  if (remoteLinks.length !== normalized.length) {
+    markLocalOverride('links')
+  }
+  saveLocalLinks(normalized)
   emitPortfolioDataChange('links')
   return normalized
 }
 
 export async function updateProfile(profileUpdates) {
-  const current = getLocalProfile()
-  const merged = { ...current, ...profileUpdates }
-  saveLocalProfile(merged)
+  const adminUser = await requireVerifiedAdmin()
 
-  let remoteSynced = false
-  try {
-    if (supabase) {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        const { data: currentProfile } = await supabase
-          .from('profiles')
-          .select('id')
-          .limit(1)
-          .maybeSingle()
+  const { data: currentProfile, error: fetchError } = await supabase
+    .from('profiles')
+    .select('*')
+    .limit(1)
+    .maybeSingle()
 
-        const payload = {
-          name: merged.name,
-          username: merged.username,
-          bio: merged.bio,
-          avatar_url: merged.avatarUrl,
-          verified: merged.verified,
-          theme: merged.theme,
-          primary_color: merged.primaryColor,
-          updated_at: new Date().toISOString(),
-        }
-
-        const res = currentProfile?.id
-          ? await supabase.from('profiles').update(payload).eq('id', currentProfile.id)
-          : await supabase.from('profiles').insert([payload])
-        if (!res.error) remoteSynced = true
-      }
-    }
-  } catch {
-    // fallback to local profile
+  if (fetchError) {
+    throw new Error(fetchError.message || 'Failed to load current profile.')
   }
 
-  if (!remoteSynced) markLocalOverride('profile')
-  else clearLocalOverride('profile')
+  const baseProfile = currentProfile
+    ? {
+        name: currentProfile.name || defaultProfile.name,
+        username: currentProfile.username || defaultProfile.username,
+        bio: currentProfile.bio || defaultProfile.bio,
+        avatarUrl: currentProfile.avatar_url || defaultProfile.avatarUrl,
+        verified: currentProfile.verified ?? defaultProfile.verified,
+        theme: currentProfile.theme || defaultProfile.theme,
+        primaryColor: currentProfile.primary_color || defaultProfile.primaryColor,
+      }
+    : { ...defaultProfile }
+
+  const merged = {
+    ...baseProfile,
+    ...profileUpdates,
+  }
+  merged.avatarUrl =
+    sanitizeSafeUrl(merged.avatarUrl, { allowRelative: true }) || defaultProfile.avatarUrl
+
+  const payload = {
+    name: merged.name,
+    username: merged.username,
+    bio: merged.bio,
+    avatar_url: merged.avatarUrl,
+    verified: Boolean(merged.verified),
+    theme: merged.theme,
+    primary_color: merged.primaryColor,
+    updated_at: new Date().toISOString(),
+  }
+
+  const res = currentProfile?.id
+    ? await supabase.from('profiles').update(payload).eq('id', currentProfile.id)
+    : await supabase.from('profiles').insert([{ user_id: adminUser.id, ...payload }])
+
+  if (res.error) {
+    throw new Error(res.error.message || 'Failed to update profile in database.')
+  }
+
+  saveLocalProfile(merged)
+  clearLocalOverride('profile')
   emitPortfolioDataChange('profile')
   return merged
 }
 
 export async function getAnalyticsSummary() {
-  try {
-    if (supabase) {
-      const { data: analyticsData, error } = await supabase
-        .from('analytics')
-        .select('id, link_id, created_at')
-        .order('created_at', { ascending: false })
+  await requireVerifiedAdmin()
 
-      if (!error && analyticsData) {
-        const linkCounts = {}
-        analyticsData.forEach((row) => {
-          if (row.link_id) {
-            linkCounts[row.link_id] = (linkCounts[row.link_id] || 0) + 1
-          }
-        })
+  const { data: analyticsData, error } = await supabase
+    .from('analytics')
+    .select('id, link_id, created_at')
+    .order('created_at', { ascending: false })
 
-        return {
-          totalClicks: analyticsData.length,
-          recentClicks: analyticsData.slice(0, 10),
-          linkCounts,
-        }
+  if (!error && analyticsData) {
+    const linkCounts = {}
+    analyticsData.forEach((row) => {
+      if (row.link_id) {
+        linkCounts[row.link_id] = (linkCounts[row.link_id] || 0) + 1
       }
+    })
+
+    return {
+      totalClicks: analyticsData.length,
+      recentClicks: analyticsData.slice(0, 10),
+      linkCounts,
     }
-  } catch {
-    // fallback
   }
   return { totalClicks: 0, recentClicks: [], linkCounts: {} }
 }

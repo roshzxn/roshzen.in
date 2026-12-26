@@ -13,8 +13,20 @@ dotenv.config() // fallback to .env
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
+// Trust the first reverse-proxy hop (e.g. Vercel, Cloudflare, Nginx) so req.ip
+// reflects the client's IP for per-IP rate limiting and Turnstile checks instead
+// of collapsing every visitor to the upstream proxy's IP address.
+app.set('trust proxy', 1)
 const PORT = process.env.PORT || 3001
 const DATA_FILE = path.join(__dirname, 'submissions.json')
+
+function getTurnstileSecretKey() {
+  const raw = typeof process.env.TURNSTILE_SECRET_KEY === 'string'
+    ? process.env.TURNSTILE_SECRET_KEY.trim()
+    : ''
+  if (!raw || raw.startsWith('your-')) return ''
+  return raw
+}
 
 const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:5173',
@@ -118,8 +130,69 @@ function enqueueSubmissionWrite(entry) {
   return task
 }
 
+function stripControlChars(value, { allowNewlines = false } = {}) {
+  const normalized = allowNewlines ? value.replace(/\r\n?/g, '\n') : value
+  let out = ''
+  for (let i = 0; i < normalized.length; i += 1) {
+    const code = normalized.charCodeAt(i)
+    if (allowNewlines && (code === 10 || code === 9)) {
+      out += normalized[i]
+      continue
+    }
+    if ((code >= 0 && code <= 31) || code === 127 || (code >= 128 && code <= 159)) {
+      if (!allowNewlines && (code === 10 || code === 13 || code === 9)) {
+        out += ' '
+      }
+      continue
+    }
+    out += normalized[i]
+  }
+  return out
+}
+
 function isValidEmail(email) {
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+}
+
+async function verifyTurnstileToken(token, remoteIp) {
+  const secretKey = getTurnstileSecretKey()
+  if (!secretKey) return { ok: true, skipped: true }
+
+  if (typeof token !== 'string' || !token.trim() || token.length > 4096) {
+    return { ok: false, status: 400, error: 'CAPTCHA verification required.' }
+  }
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 5000)
+  try {
+    const params = new URLSearchParams({
+      secret: secretKey,
+      response: token.trim(),
+    })
+    if (remoteIp && remoteIp !== 'unknown') {
+      params.set('remoteip', remoteIp)
+    }
+
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params,
+      signal: controller.signal,
+    })
+
+    if (!response.ok) {
+      return { ok: false, status: 502, error: 'CAPTCHA verification service unavailable.' }
+    }
+    const payload = await response.json()
+    if (!payload?.success) {
+      return { ok: false, status: 403, error: 'CAPTCHA verification failed. Please try again.' }
+    }
+    return { ok: true, skipped: false }
+  } catch {
+    return { ok: false, status: 502, error: 'Unable to verify CAPTCHA right now. Please try again.' }
+  } finally {
+    clearTimeout(timeoutId)
+  }
 }
 
 function timingSafeMatches(provided, expected) {
@@ -186,16 +259,39 @@ Style guide:
 
 // POST /api/contact  — receive a new submission
 app.post('/api/contact', contactLimiter, async (req, res) => {
-  const { name, email, projectType, message } = req.body || {}
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    return res.status(400).json({ success: false, error: 'Invalid request payload.' })
+  }
+
+  const { name, email, projectType, message, turnstileToken } = req.body
+
+  for (const key of ['website', 'honeypot', '_gotcha']) {
+    const val = req.body[key]
+    if (val === undefined || val === null) continue
+    if (typeof val !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid request payload.' })
+    }
+    if (val.trim().length > 0) {
+      return res.status(400).json({ success: false, error: 'Submission rejected.' })
+    }
+  }
 
   if (typeof name !== 'string' || typeof email !== 'string' || typeof message !== 'string') {
     return res.status(400).json({ success: false, error: 'Name, email, and message must be strings.' })
   }
+  if (projectType !== undefined && projectType !== null && typeof projectType !== 'string') {
+    return res.status(400).json({ success: false, error: 'Project type must be a string.' })
+  }
+  if (name.length > 500 || email.length > 500 || (projectType && projectType.length > 300) || message.length > 10000) {
+    return res.status(400).json({ success: false, error: 'One or more fields exceed the maximum allowed size.' })
+  }
 
-  const cleanName = name.trim()
-  const cleanEmail = email.trim().toLowerCase()
-  const cleanMessage = message.trim()
-  const cleanType = typeof projectType === 'string' && projectType.trim() ? projectType.trim().slice(0, 80) : 'Not specified'
+  const cleanName = stripControlChars(name, { allowNewlines: false }).replace(/\s+/g, ' ').trim()
+  const cleanEmail = stripControlChars(email, { allowNewlines: false }).trim().toLowerCase()
+  const cleanMessage = stripControlChars(message, { allowNewlines: true }).trim()
+  const rawCleanType = typeof projectType === 'string'
+    ? stripControlChars(projectType, { allowNewlines: false }).replace(/\s+/g, ' ').trim()
+    : ''
 
   if (!cleanName || !cleanEmail || !cleanMessage) {
     return res.status(400).json({ success: false, error: 'Name, email, and message are required.' })
@@ -206,8 +302,17 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
   if (!isValidEmail(cleanEmail)) {
     return res.status(400).json({ success: false, error: 'Please enter a valid email address.' })
   }
+  if (rawCleanType.length > 80) {
+    return res.status(400).json({ success: false, error: 'Project type must be 80 characters or fewer.' })
+  }
+  const cleanType = rawCleanType || 'Not specified'
   if (cleanMessage.length < 10 || cleanMessage.length > 4000) {
     return res.status(400).json({ success: false, error: 'Message must be between 10 and 4000 characters.' })
+  }
+
+  const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip)
+  if (!turnstileCheck.ok) {
+    return res.status(turnstileCheck.status).json({ success: false, error: turnstileCheck.error })
   }
 
   const entry = {

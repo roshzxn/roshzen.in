@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { Loader2 } from 'lucide-react'
 
 export default function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
+  const { user, isAdmin, loading } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -15,7 +15,7 @@ export default function ProtectedRoute({ children }) {
     )
   }
 
-  if (!user) {
+  if (!user || !isAdmin) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
