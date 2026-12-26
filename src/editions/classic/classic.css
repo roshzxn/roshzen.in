@@ -824,7 +824,23 @@
   }
 }
 
+@keyframes signal-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+[data-ui-edition='classic'] .signal-trace {
+  stroke-dasharray: 6 6;
+  animation: signal-flow 1.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-ui-edition='classic'] .signal-trace,
   [data-ui-edition='classic'] .motion-strip-track,
   [data-ui-edition='classic'] .site-backdrop::before,
   [data-ui-edition='classic'] .scanline,

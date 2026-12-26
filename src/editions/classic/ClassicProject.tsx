@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { ArrowUpRight, GitBranch, Sparkles } from 'lucide-react'
+import { ArrowUpRight, GitBranch } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
@@ -29,6 +29,14 @@ function getFeaturedRank(project: Project): number {
   return FEATURED_ORDER.get(id) ?? FEATURED_ORDER.get(title) ?? (project.position || 99)
 }
 
+function getProjectAnchorId(project: Project, index: number): string {
+  const raw = String(project.id || project.title || index)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-|-$/g, '')
+  return `project-${raw}`
+}
+
 interface ProjectLinksProps {
   github?: string
   live?: string
@@ -41,21 +49,21 @@ function ProjectLinks({ github, live }: ProjectLinksProps) {
   if (!safeGithub && !safeLive) {
     return (
       <span className="font-mono text-xs text-[#9AA6B2]">
-        Repository and demo URL not publicly listed
+        No public repository or live URL published
       </span>
     )
   }
 
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-2.5">
       {safeGithub && (
         <a
           href={safeGithub}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(154,166,178,0.24)] bg-[#07090C] px-4 py-2 text-xs sm:text-sm font-semibold text-[#E8EDF2] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--portfolio-accent,#2DD4BF)]"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/15 bg-[#10141A] px-3.5 py-2 text-xs font-semibold text-[#E8EDF2] transition duration-150 hover:border-[var(--portfolio-accent,#2DD4BF)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portfolio-accent,#2DD4BF)]"
         >
-          <GitBranch size={15} className="text-[var(--portfolio-accent,#2DD4BF)]" />
+          <GitBranch size={14} className="text-[var(--portfolio-accent,#2DD4BF)]" />
           <span>GitHub</span>
         </a>
       )}
@@ -64,13 +72,13 @@ function ProjectLinks({ github, live }: ProjectLinksProps) {
           href={safeLive}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--portfolio-accent,#2DD4BF)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--portfolio-accent-fg,#07090C)] transition duration-200 hover:-translate-y-0.5 hover:opacity-95"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--portfolio-accent,#2DD4BF)] px-3.5 py-2 text-xs font-semibold text-[var(--portfolio-accent-fg,#07090C)] transition duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portfolio-accent,#2DD4BF)]"
         >
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={14} />
           <span>Open Link</span>
         </a>
       )}
-    </>
+    </div>
   )
 }
 
@@ -112,25 +120,26 @@ function Projects({ projects }: ProjectsProps) {
     <section id="projects" className="section-shell py-14 sm:py-20 md:py-24 relative z-20">
       <SectionHeader
         eyebrow="Projects"
-        title="Featured builds and real student engineering work."
-        text="Showing highlighted projects first, with the full project list available below."
+        title="Signal Index — Featured Builds & Full Catalog."
+        text="Numbered architectural index showcasing highlighted work upfront with full-list filtering."
       />
 
-      {/* Featured / Full List Scope + Tech Tag Filter */}
-      <div className="mb-8 sm:mb-10 flex flex-col items-center gap-3">
+      {/* Index Scope + Stack Filter Controls */}
+      <div className="mb-8 flex flex-col gap-4 border-y border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
         {hasSplitView && (
           <div
-            className="inline-flex rounded-xl border border-[rgba(154,166,178,0.2)] bg-[#10141A] p-1"
+            className="inline-flex w-fit rounded-lg border border-white/15 bg-[#10141A] p-1"
             role="group"
-            aria-label="Project list filter"
+            aria-label="Project list view scope"
           >
             <button
               type="button"
+              aria-pressed={viewScope === 'featured' && selectedTag === 'ALL'}
               onClick={() => {
                 setViewScope('featured')
                 setSelectedTag('ALL')
               }}
-              className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+              className={`min-h-[36px] rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
                 viewScope === 'featured' && selectedTag === 'ALL'
                   ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)]'
                   : 'text-[#9AA6B2] hover:text-[#E8EDF2]'
@@ -140,11 +149,12 @@ function Projects({ projects }: ProjectsProps) {
             </button>
             <button
               type="button"
+              aria-pressed={viewScope === 'all' && selectedTag === 'ALL'}
               onClick={() => {
                 setViewScope('all')
                 setSelectedTag('ALL')
               }}
-              className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+              className={`min-h-[36px] rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
                 viewScope === 'all' && selectedTag === 'ALL'
                   ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)]'
                   : 'text-[#9AA6B2] hover:text-[#E8EDF2]'
@@ -155,21 +165,22 @@ function Projects({ projects }: ProjectsProps) {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by technology">
           {allTags.map((tag) => {
             const isActive = selectedTag === tag && (tag !== 'ALL' || !hasSplitView)
             return (
               <button
                 key={tag}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => {
                   setSelectedTag(tag)
                   if (tag !== 'ALL') setViewScope('all')
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition duration-200 cursor-pointer ${
+                className={`min-h-[34px] rounded-md px-3 py-1 font-mono text-xs transition cursor-pointer ${
                   isActive
                     ? 'bg-[var(--portfolio-accent,#2DD4BF)] text-[var(--portfolio-accent-fg,#07090C)] font-semibold'
-                    : 'border border-[rgba(154,166,178,0.22)] bg-[#10141A] text-[#9AA6B2] hover:border-[var(--portfolio-accent,#2DD4BF)] hover:text-[#E8EDF2]'
+                    : 'border border-white/12 bg-[#10141A] text-[#9AA6B2] hover:border-[var(--portfolio-accent,#2DD4BF)] hover:text-[#E8EDF2]'
                 }`}
               >
                 {tag}
@@ -180,91 +191,98 @@ function Projects({ projects }: ProjectsProps) {
       </div>
 
       {filteredProjects.length === 0 ? (
-        <div className="rounded-2xl border border-[rgba(154,166,178,0.2)] bg-[#10141A] p-10 text-center">
-          <p className="text-[#9AA6B2]">No projects found matching this filter.</p>
+        <div className="border-y border-white/15 py-10 text-center">
+          <p className="font-mono text-sm text-[#9AA6B2]">No projects match this filter.</p>
           <button
             type="button"
             onClick={() => setSelectedTag('ALL')}
-            className="mt-4 rounded-xl bg-[var(--portfolio-accent,#2DD4BF)] px-4 py-2 text-xs font-mono font-semibold text-[var(--portfolio-accent-fg,#07090C)] cursor-pointer"
+            className="mt-4 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--portfolio-accent,#2DD4BF)] px-4 py-2 font-mono text-xs font-semibold text-[var(--portfolio-accent-fg,#07090C)] cursor-pointer"
           >
-            Reset Filters
+            Show Projects
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ol className="divide-y divide-white/10 border-b border-white/10">
           {filteredProjects.map((project, index) => {
             const featured = isFeaturedProject(project)
+            const anchorId = getProjectAnchorId(project, index)
+
             return (
-              <Reveal key={project.id || project.title} delay={index * 0.04} className="h-full">
-                <article className="project-card flex h-full flex-col rounded-2xl border border-[rgba(154,166,178,0.18)] bg-[#10141A] p-5 sm:p-6 transition duration-200 hover:-translate-y-1 hover:border-[rgba(var(--portfolio-accent-rgb,45,212,191),0.5)]">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--portfolio-accent,#2DD4BF)] tabular-nums">
+              <li
+                key={project.id || project.title}
+                id={anchorId}
+                className="scroll-mt-24 py-6 sm:py-8"
+              >
+                <Reveal delay={index * 0.03}>
+                  <div className="grid gap-5 md:grid-cols-12 md:items-start md:gap-8">
+                    {/* Col 1: Index Pin, Title, & Real Links */}
+                    <div className="min-w-0 md:col-span-4">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
+                        <span className="text-[var(--portfolio-accent,#2DD4BF)] tabular-nums">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         {featured && (
-                          <span className="inline-flex items-center rounded-full border border-[rgba(var(--portfolio-accent-rgb,45,212,191),0.35)] bg-[rgba(var(--portfolio-accent-rgb,45,212,191),0.1)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--portfolio-accent,#2DD4BF)]">
+                          <span className="border border-[rgba(var(--portfolio-accent-rgb,45,212,191),0.4)] px-1.5 py-0.5 text-[10px] text-[var(--portfolio-accent,#2DD4BF)]">
                             Featured
                           </span>
                         )}
                         {project.is_custom && (
-                          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#9AA6B2]">
+                          <span className="border border-white/20 px-1.5 py-0.5 text-[10px] text-[#9AA6B2]">
                             Custom
                           </span>
                         )}
                       </div>
-                      <h3 className="font-display mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-[#E8EDF2]">
+
+                      <h3 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#E8EDF2]">
                         {project.title}
                       </h3>
+
+                      <div className="mt-4">
+                        <ProjectLinks github={project.github} live={project.live} />
+                      </div>
                     </div>
-                  </div>
 
-                  <p className="mt-3 flex-1 text-sm leading-6 text-[#9AA6B2]">{project.idea}</p>
+                    {/* Col 2: Description & Highlights */}
+                    <div className="min-w-0 md:col-span-5">
+                      <p className="text-sm leading-7 text-[#9AA6B2] sm:text-base">{project.idea}</p>
 
-                  <div className="mt-5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9AA6B2]">
-                      Stack
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {project.stack?.map((item) => (
-                        <span
-                          key={item}
-                          className="rounded-lg border border-[rgba(154,166,178,0.18)] bg-[#07090C] px-2.5 py-1 font-mono text-xs text-[#E8EDF2]"
-                        >
-                          {item}
-                        </span>
-                      ))}
+                      {project.features && project.features.length > 0 && (
+                        <ul className="mt-3.5 space-y-1.5 font-mono text-xs text-[#E8EDF2]">
+                          {project.features.map((feature) => (
+                            <li key={feature} className="flex items-start gap-2">
+                              <span
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[var(--portfolio-accent,#2DD4BF)]"
+                                aria-hidden="true"
+                              />
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                  </div>
 
-                  {project.features && project.features.length > 0 && (
-                    <div className="mt-4">
+                    {/* Col 3: Stack Ledger */}
+                    <div className="min-w-0 md:col-span-3">
                       <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9AA6B2]">
-                        Highlights
+                        Stack
                       </p>
-                      <ul className="mt-2 space-y-1.5 text-xs text-[#E8EDF2]">
-                        {project.features.map((feature) => (
-                          <li key={feature} className="flex items-start gap-2">
-                            <Sparkles
-                              size={12}
-                              className="mt-0.5 shrink-0 text-[var(--portfolio-accent,#2DD4BF)]"
-                            />
-                            <span>{feature}</span>
-                          </li>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {project.stack?.map((item) => (
+                          <span
+                            key={item}
+                            className="border border-white/12 bg-[#10141A] px-2.5 py-1 font-mono text-xs text-[#E8EDF2]"
+                          >
+                            {item}
+                          </span>
                         ))}
-                      </ul>
+                      </div>
                     </div>
-                  )}
-
-                  <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
-                    <ProjectLinks github={project.github} live={project.live} />
                   </div>
-                </article>
-              </Reveal>
+                </Reveal>
+              </li>
             )
           })}
-        </div>
+        </ol>
       )}
     </section>
   )
