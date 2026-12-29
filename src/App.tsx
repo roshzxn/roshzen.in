@@ -230,8 +230,10 @@ function App() {
   return (
     <AuthProvider>
       <div
-        className={`relative isolate min-h-screen overflow-x-clip text-slate-100 ${
-          uiEdition === 'spiderverse' ? 'bg-[var(--portfolio-bg-solid,#07060d)]' : 'bg-[#050505]'
+        className={`relative isolate min-h-screen overflow-x-clip ${
+          uiEdition === 'spiderverse'
+            ? 'bg-[var(--portfolio-bg-solid,#07060d)] text-slate-100'
+            : 'bg-[#09090b] text-[#f4f2ee]'
         }`}
       >
         {routeMode === 'portfolio' && <ClassicPreloader />}

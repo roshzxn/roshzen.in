@@ -25,16 +25,16 @@ function BackToTop() {
     <AnimatePresence>
       {visible && (
         <motion.button
-          initial={{ scale: 0, opacity: 0 }}
+          initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ scale: 0.85, opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-50 grid h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white shadow-[0_0_30px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.35)] transition-all duration-300 hover:scale-110 hover:shadow-[0_0_50px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.5)] active:scale-95"
+          className="fixed bottom-5 right-5 z-50 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-white/[0.12] bg-[#111114]/90 text-[#f4f2ee] backdrop-blur-md transition-transform duration-200 hover:scale-105 hover:border-red-300/50 active:scale-95 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
           aria-label="Back to top"
         >
           <svg
-            className="absolute inset-0 -rotate-90 pointer-events-none h-full w-full"
+            className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
             viewBox="0 0 48 48"
           >
             <circle
@@ -42,23 +42,23 @@ function BackToTop() {
               cy="24"
               r="22"
               fill="none"
-              stroke="rgba(255,255,255,0.1)"
-              strokeWidth="2.5"
+              stroke="rgba(255,255,255,0.06)"
+              strokeWidth="1.5"
             />
             <circle
               cx="24"
               cy="24"
               r="22"
               fill="none"
-              stroke="rgba(var(--portfolio-accent-rgb, 239, 68, 68), 0.9)"
-              strokeWidth="2.5"
+              stroke="rgba(var(--portfolio-accent-rgb, 216, 168, 120), 0.85)"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
               style={{ transition: 'stroke-dashoffset 0.1s ease' }}
             />
           </svg>
-          <ArrowUp size={20} className="relative z-10" />
+          <ArrowUp size={17} className="relative z-10" />
         </motion.button>
       )}
     </AnimatePresence>

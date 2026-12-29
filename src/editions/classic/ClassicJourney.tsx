@@ -1,22 +1,31 @@
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
+import Tilt3DCard from './Tilt3DCard'
 import type { JourneyItem } from '../../types/portfolio'
 
 interface JourneyProps {
   journey: JourneyItem[]
+  indexLabel?: string
 }
 
-function Journey({ journey }: JourneyProps) {
+function Journey({ journey, indexLabel = '05' }: JourneyProps) {
   return (
-    <section id="journey" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
+    <section id="journey" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
       <SectionHeader
-        eyebrow="Learning Journey"
-        title="A growth path built through practice, projects, and steady improvement."
-        text="Milestones tracking my transition from curiosity to active project building and software craftsmanship."
+        indexLabel={indexLabel}
+        eyebrow="Journey"
+        title="Steady progression through practice, shipping, and iteration."
+        text="Key milestones tracking my growth from curiosity into building full-featured web and mobile products."
       />
 
       <div className="relative mx-auto max-w-5xl">
-        <div className="absolute left-5 top-0 h-full w-px bg-gradient-to-b from-red-500/80 via-red-600/50 to-transparent shadow-[0_0_24px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)] md:left-1/2" />
+        <div
+          className="absolute left-5 top-0 h-full w-px md:left-1/2"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(var(--portfolio-accent-rgb,216,168,120),0.55), rgba(255,255,255,0.08) 70%, transparent)',
+          }}
+        />
 
         <div className="grid gap-6">
           {journey.map((item, index) => {
@@ -26,23 +35,29 @@ function Journey({ journey }: JourneyProps) {
               <Reveal key={item.title} delay={index * 0.05}>
                 <div
                   className={`relative grid gap-5 pl-14 md:grid-cols-2 md:pl-0 ${
-                    isEven ? '' : 'md:[&>article]:col-start-2'
+                    isEven ? '' : 'md:[&>div]:col-start-2'
                   }`}
                 >
-                  <span className="absolute left-0 top-6 z-10 grid h-10 w-10 place-items-center rounded-2xl border border-red-400/50 bg-[var(--portfolio-node-bg,#0b0505)] text-red-300 shadow-[0_0_30px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.32)] md:left-1/2 md:-translate-x-1/2 transition-transform duration-300 hover:scale-110">
-                    <Icon size={19} />
+                  <span className="absolute left-0 top-6 z-10 grid h-10 w-10 place-items-center rounded-full border border-white/[0.15] bg-[#0e0e11] text-red-200 md:left-1/2 md:-translate-x-1/2">
+                    <Icon size={17} />
                   </span>
 
-                  <article className="journey-card glass-panel rounded-3xl p-6 md:p-7 transition duration-300 hover:-translate-y-1.5 hover:border-red-400/50 hover:shadow-[0_10px_35px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.18)]">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-red-400 tabular-nums">
+                  <div>
+                    <Tilt3DCard
+                      maxTilt={4.5}
+                      className="journey-card glass-panel rounded-3xl p-6 md:p-7"
+                    >
+                      <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-300/90 tabular-nums">
                         Step {String(index + 1).padStart(2, '0')}
                       </span>
-                      <span className="h-2 w-2 rounded-full bg-red-400/60 animate-ping" />
-                    </div>
-                    <h3 className="font-display mt-3 text-2xl font-bold tracking-tight text-white">{item.title}</h3>
-                    <p className="mt-3 leading-7 text-slate-300/90">{item.text}</p>
-                  </article>
+                      <h3 className="font-serif-editorial mt-2.5 text-[1.75rem] leading-tight text-[#f4f2ee]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-7 text-[#a19e97] sm:text-[0.95rem]">
+                        {item.text}
+                      </p>
+                    </Tilt3DCard>
+                  </div>
                 </div>
               </Reveal>
             )

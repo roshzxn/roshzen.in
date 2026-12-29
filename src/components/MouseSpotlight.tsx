@@ -19,10 +19,10 @@ function MouseSpotlight() {
   return (
     <div
       ref={ref}
-      className="pointer-events-none fixed inset-0 z-[1] opacity-50 transition-opacity duration-300"
+      className="pointer-events-none fixed inset-0 z-[1] opacity-40 transition-opacity duration-300"
       style={{
         background:
-          'radial-gradient(600px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--portfolio-accent-glow-rgb, 220, 38, 38), 0.07), transparent 42%)',
+          'radial-gradient(640px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--portfolio-accent-glow-rgb, 194, 138, 82), 0.065), transparent 46%)',
       }}
       aria-hidden="true"
     />

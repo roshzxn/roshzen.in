@@ -1,5 +1,6 @@
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
+import Tilt3DCard from './Tilt3DCard'
 import type { SkillGroup } from '../../types/portfolio'
 
 interface SkillsProps {
@@ -8,47 +9,51 @@ interface SkillsProps {
 
 function Skills({ skillGroups }: SkillsProps) {
   return (
-    <section id="skills" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
+    <section id="skills" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
       <SectionHeader
-        eyebrow="Skills"
-        title="A practical stack for frontend, programming, tools, and continuous learning."
-        text="Core tools and technologies I use to build responsive, performant, and aesthetic applications."
+        indexLabel="02"
+        eyebrow="Capabilities & Stack"
+        title="Practical tools for modern interfaces and growing systems."
+        text="Core languages, frameworks, and everyday developer tooling behind my builds."
       />
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {skillGroups.map((group, index) => {
           const Icon = group.icon
           return (
-            <Reveal key={group.title} delay={index * 0.06}>
-              <article className="skill-card red-corner glass-panel group h-full rounded-3xl p-6 transition duration-300 hover:-translate-y-2 hover:border-red-400/50 hover:shadow-[0_12px_36px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.16)] flex flex-col justify-between">
+            <Reveal key={group.title} delay={index * 0.06} className="h-full">
+              <Tilt3DCard
+                maxTilt={5.5}
+                className="skill-card glass-panel group flex h-full flex-col justify-between rounded-3xl p-6 sm:p-7"
+              >
                 <div>
-                  <div className="mb-6 flex items-center justify-between gap-4">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:scale-105 shadow-[0_0_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.12)]">
-                      <Icon size={24} />
+                  <div className="mb-8 flex items-center justify-between gap-4">
+                    <span className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-white/[0.03] text-red-200 transition-colors duration-300 group-hover:border-red-300/45 group-hover:bg-red-400/10">
+                      <Icon size={18} />
                     </span>
-                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-red-400/75 tabular-nums">
+                    <span className="font-mono text-[11px] tabular-nums text-[#6e6b65]">
                       0{index + 1}
                     </span>
                   </div>
-                  <h3 className="font-display text-2xl font-bold tracking-tight text-white transition-colors group-hover:text-red-100">
+                  <h3 className="font-serif-editorial text-[1.85rem] leading-tight text-[#f4f2ee]">
                     {group.title}
                   </h3>
-                  <p className="mt-1.5 text-xs font-mono uppercase tracking-[0.14em] text-slate-400">
-                    {group.skills.length} technologies
+                  <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7c7870]">
+                    {group.skills.length} items
                   </p>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-2">
+                <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.07] pt-5">
                   {group.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-full border border-red-400/20 bg-black/45 px-3 py-1.5 text-xs font-medium text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 group-hover:border-red-400/35 group-hover:bg-red-500/[0.09] hover:scale-105 hover:border-red-400 hover:text-white cursor-default sm:text-sm"
+                      className="rounded-full border border-white/[0.08] bg-white/[0.025] px-3 py-1 text-xs font-medium text-[#d4cfc6] transition-colors duration-200 hover:border-red-300/40 hover:text-[#f4f2ee]"
                     >
                       {skill}
                     </span>
                   ))}
                 </div>
-              </article>
+              </Tilt3DCard>
             </Reveal>
           )
         })}

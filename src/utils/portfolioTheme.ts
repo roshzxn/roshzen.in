@@ -122,27 +122,27 @@ export const THEME_PALETTES: Record<string, ThemePalette> = {
     menuColors: ['#050914', '#0f1c3f', '#ff003c'],
   },
   default: {
-    accent: '#ef4444',
-    accentRgb: '239, 68, 68',
-    glowRgb: '220, 38, 38',
-    lightRgb: '248, 113, 113',
-    bgSolid: '#07080c',
-    cardBg: '#140606',
-    nodeBg: '#0b0505',
+    accent: '#d8a878',
+    accentRgb: '216, 168, 120',
+    glowRgb: '194, 138, 82',
+    lightRgb: '238, 212, 180',
+    bgSolid: '#09090b',
+    cardBg: '#121215',
+    nodeBg: '#0e0e11',
     shades: {
-      50: '#fef2f2',
-      100: '#fee2e2',
-      200: '#fecaca',
-      300: '#fca5a5',
-      400: '#f87171',
-      500: '#ef4444',
-      600: '#dc2626',
-      700: '#b91c1c',
-      800: '#991b1b',
-      900: '#7f1d1d',
-      950: '#450a0a',
+      50: '#fbf7f2',
+      100: '#f4eadc',
+      200: '#e8d4b8',
+      300: '#dfb98f',
+      400: '#d8a878',
+      500: '#c48e59',
+      600: '#a67342',
+      700: '#865a31',
+      800: '#674425',
+      900: '#472f1b',
+      950: '#1c120a',
     },
-    menuColors: ['#1c0404', '#450a0a', '#991b1b'],
+    menuColors: ['#0c0c0f', '#1a1510', '#674425'],
   },
   red: {
     accent: '#ef4444',
@@ -510,18 +510,18 @@ export function applyPortfolioTheme(themeName: string = 'default'): void {
 
   // Set top-level dataset
   root.dataset.portfolioTheme = activeName
-  const isRedTheme = activeName === 'default' || activeName === 'red'
+  const isRedTheme = activeName === 'red'
 
   // Set primary portfolio CSS variables
   root.style.setProperty('--portfolio-accent', palette.accent)
   root.style.setProperty('--portfolio-accent-rgb', palette.accentRgb)
   root.style.setProperty('--portfolio-accent-glow-rgb', palette.glowRgb)
   root.style.setProperty('--portfolio-accent-light-rgb', palette.lightRgb)
-  root.style.setProperty('--portfolio-accent-soft', `rgba(${palette.accentRgb}, 0.18)`)
-  root.style.setProperty('--portfolio-accent-glow', `rgba(${palette.accentRgb}, 0.35)`)
+  root.style.setProperty('--portfolio-accent-soft', `rgba(${palette.accentRgb}, 0.14)`)
+  root.style.setProperty('--portfolio-accent-glow', `rgba(${palette.accentRgb}, 0.28)`)
   root.style.setProperty('--portfolio-bg-solid', palette.bgSolid)
-  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#140606')
-  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0b0505')
+  root.style.setProperty('--portfolio-card-bg', palette.cardBg || '#121215')
+  root.style.setProperty('--portfolio-node-bg', palette.nodeBg || '#0e0e11')
   root.style.setProperty('--sv-secondary', palette.secondary || '#00f0ff')
   root.style.setProperty('--sv-secondary-rgb', palette.secondaryRgb || palette.glowRgb)
   root.style.setProperty('--sv-yellow', palette.yellow || '#ffe600')

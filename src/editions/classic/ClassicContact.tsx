@@ -6,55 +6,61 @@ import type { SocialLink } from '../../types/portfolio'
 
 interface ContactProps {
   socialLinks: SocialLink[]
+  indexLabel?: string
 }
 
-function Contact({ socialLinks }: ContactProps) {
+function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
   const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm()
 
   return (
-    <section id="contact" className="section-shell py-14 sm:py-20 md:py-24 relative z-10">
+    <section id="contact" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
       <SectionHeader
+        indexLabel={indexLabel}
         eyebrow="Contact"
-        title="Have an idea, project, or collaboration? Send a message."
-        text="Fill in the form and your message will be sent directly to my inbox. I'll get back to you promptly."
+        title="Have an idea, project, or collaboration? Let's talk."
+        text="Send a message straight to my inbox and I'll reply promptly."
       />
 
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         <Reveal>
-          <div className="glass-panel h-full rounded-3xl p-6 md:p-8">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-red-400 font-semibold">
+          <div className="glass-panel h-full rounded-3xl p-7 md:p-9">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-300/90">
               Start a conversation
             </p>
-            <h3 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-white">
-              Let's build something clean.
+            <h3 className="font-serif-editorial mt-3 text-[2.25rem] leading-[1.06] text-[#f4f2ee] sm:text-[2.65rem]">
+              Let's build something <em className="italic text-red-200">worth</em> shipping.
             </h3>
-            <p className="mt-4 leading-8 text-slate-300/95">
-              I am open to student project websites, portfolio pages, React app ideas, freelance
-              builds, and creative digital work that helps me grow as a software engineer.
+            <p className="mt-4 text-sm leading-[1.8] text-[#a19e97] sm:text-[0.96rem]">
+              Open to portfolio websites, React web apps, student project collaborations, and
+              thoughtful freelance builds.
             </p>
 
-            <div className="mt-8 grid gap-3">
+            <div className="mt-9 divide-y divide-white/[0.07] border-y border-white/[0.07]">
               {socialLinks.map((item) => {
                 const Icon = item.icon
                 const content = (
                   <>
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-300 transition-colors group-hover:bg-red-500 group-hover:text-white">
-                      <Icon size={20} />
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/[0.1] bg-white/[0.03] text-red-200 transition-colors group-hover:border-red-300/50 group-hover:bg-red-400/10">
+                      <Icon size={16} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-white">{item.label}</span>
-                      <span className="block truncate text-sm text-slate-400">{item.handle}</span>
+                      <span className="block text-sm font-medium text-[#f4f2ee]">{item.label}</span>
+                      <span className="block truncate font-mono text-xs text-[#8d8981]">
+                        {item.handle}
+                      </span>
                     </span>
-                    {item.href && <ArrowUpRight className="ml-auto shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" size={18} />}
+                    {item.href && (
+                      <ArrowUpRight
+                        className="ml-auto shrink-0 text-[#6e6b65] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#f4f2ee]"
+                        size={16}
+                      />
+                    )}
                   </>
                 )
 
                 if (!item.href) {
                   return (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-4 rounded-2xl border border-red-400/15 bg-black/30 p-4 transition-colors duration-300"
-                    >
+                    <div key={item.label} className="flex items-center gap-4 py-4">
                       {content}
                     </div>
                   )
@@ -66,7 +72,7 @@ function Contact({ socialLinks }: ContactProps) {
                     href={item.href}
                     target={item.href.startsWith('http') ? '_blank' : undefined}
                     rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-                    className="group flex items-center gap-4 rounded-2xl border border-red-400/15 bg-black/30 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/40 hover:bg-red-500/10 hover:shadow-[0_4px_20px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.1)]"
+                    className="group flex items-center gap-4 py-4 transition-colors"
                   >
                     {content}
                   </a>
@@ -76,48 +82,55 @@ function Contact({ socialLinks }: ContactProps) {
           </div>
         </Reveal>
 
-        <Reveal delay={0.08}>
-          <form className="glass-panel rounded-3xl p-6 md:p-8" onSubmit={handleSubmit} noValidate>
-            {/* Success banner */}
+        <Reveal delay={0.08} className="h-full">
+          <form
+            className="glass-panel flex h-full flex-col rounded-3xl p-7 md:p-9"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             {status === 'success' && (
-              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-green-500/30 bg-green-500/10 p-4 text-green-300 animate-fadeIn">
-                <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-green-400" />
+              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-4 text-emerald-300">
+                <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-400" />
                 <span className="text-sm font-medium leading-6">
-                  Message sent! I'll get back to you soon. 🎉
+                  Message sent — I'll get back to you soon.
                 </span>
               </div>
             )}
             {status === 'error' && (
-              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-red-300 animate-fadeIn">
-                <XCircle size={20} className="mt-0.5 shrink-0 text-red-400" />
+              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-400/35 bg-red-500/[0.08] p-4 text-red-200">
+                <XCircle size={18} className="mt-0.5 shrink-0 text-red-300" />
                 <span className="text-sm font-medium leading-6">{errorMsg}</span>
               </div>
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                Name <span className="text-red-400">*</span>
+              <label className="grid gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+                <span>
+                  Name <span className="text-red-300">*</span>
+                </span>
                 <input
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
                   placeholder="Your name"
-                  className="contact-input"
+                  className="contact-input font-sans normal-case tracking-normal"
                   autoComplete="name"
                   required
                   disabled={status === 'loading'}
                 />
               </label>
-              <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                Email <span className="text-red-400">*</span>
+              <label className="grid gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+                <span>
+                  Email <span className="text-red-300">*</span>
+                </span>
                 <input
                   type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
-                  className="contact-input"
+                  className="contact-input font-sans normal-case tracking-normal"
                   autoComplete="email"
                   required
                   disabled={status === 'loading'}
@@ -125,13 +138,13 @@ function Contact({ socialLinks }: ContactProps) {
               </label>
             </div>
 
-            <label className="mt-5 grid gap-2 text-sm font-semibold text-slate-200">
-              Project Type
+            <label className="mt-5 grid gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+              <span>Project Type</span>
               <select
                 name="projectType"
                 value={form.projectType}
                 onChange={handleChange}
-                className="contact-input text-slate-200"
+                className="contact-input font-sans normal-case tracking-normal"
                 disabled={status === 'loading'}
               >
                 <option value="Portfolio website">Portfolio website</option>
@@ -143,15 +156,17 @@ function Contact({ socialLinks }: ContactProps) {
               </select>
             </label>
 
-            <label className="mt-5 grid gap-2 text-sm font-semibold text-slate-200">
-              Message <span className="text-red-400">*</span>
+            <label className="mt-5 flex flex-1 flex-col gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+              <span>
+                Message <span className="text-red-300">*</span>
+              </span>
               <textarea
                 name="message"
                 value={form.message}
                 onChange={handleChange}
                 rows={6}
                 placeholder="Tell me about your idea or project..."
-                className="contact-input resize-none"
+                className="contact-input min-h-[150px] flex-1 resize-none font-sans normal-case tracking-normal"
                 required
                 disabled={status === 'loading'}
               />
@@ -160,16 +175,16 @@ function Contact({ socialLinks }: ContactProps) {
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="classic-btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-500 to-red-700 px-6 py-4 font-bold tracking-tight text-white transition-all duration-300 hover:-translate-y-1 hover:from-red-400 hover:to-red-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="classic-btn-primary mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-tight disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'loading' ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin" />
                   Sending…
                 </>
               ) : (
                 <>
-                  <Send size={18} />
+                  <Send size={15} />
                   Send Message
                 </>
               )}

@@ -41,7 +41,6 @@ export default function ClassicPortfolio({
     <>
       <div className="app-background" aria-hidden="true">
         <div className="site-backdrop" />
-        <div className="tech-grid" />
         <div className="binary-field">
           <span>01001100 10110010 00110101 11001010</span>
           <span>10100101 01101001 11010011 00011100</span>
@@ -50,7 +49,7 @@ export default function ClassicPortfolio({
           <span>01110100 10011011 01001010 11100001</span>
           <span>10010110 01100101 00101110 11010100</span>
         </div>
-        <div className="scanline" />
+        <div className="grain-overlay" />
       </div>
 
       <ClassicCustomCursor />
@@ -66,9 +65,18 @@ export default function ClassicPortfolio({
           <ClassicSkills skillGroups={skillGroups} />
           <ClassicProjects projects={activeProjects} />
           {hasCertificates && <ClassicCertificates certificates={dynamicCertificates} />}
-          <ClassicJourney journey={journey} />
-          <ClassicServices services={services} />
-          <ClassicContact socialLinks={socialLinks} />
+          <ClassicJourney
+            journey={journey}
+            indexLabel={hasCertificates ? '05' : '04'}
+          />
+          <ClassicServices
+            services={services}
+            indexLabel={hasCertificates ? '06' : '05'}
+          />
+          <ClassicContact
+            socialLinks={socialLinks}
+            indexLabel={hasCertificates ? '07' : '06'}
+          />
         </main>
         <ClassicFooter socialLinks={socialLinks} />
       </div>
