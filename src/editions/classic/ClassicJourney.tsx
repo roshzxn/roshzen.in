@@ -44,7 +44,7 @@ function Journey({ journey, indexLabel = '05' }: JourneyProps) {
           style={{
             scaleY,
             transformOrigin: 'top',
-            background: 'var(--portfolio-accent, #ff5c2b)',
+            background: 'var(--portfolio-accent, #e50914)',
           }}
         />
 
@@ -65,7 +65,7 @@ function Journey({ journey, indexLabel = '05' }: JourneyProps) {
               >
                 <span
                   className="absolute left-0 top-6 z-10 grid h-10 w-10 place-items-center rounded-xl border border-white/[0.18] bg-[#0c0e13] md:left-1/2 md:-translate-x-1/2"
-                  style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                  style={{ color: 'var(--portfolio-accent, #e50914)' }}
                 >
                   <Icon size={17} />
                 </span>
@@ -77,7 +77,7 @@ function Journey({ journey, indexLabel = '05' }: JourneyProps) {
                   <div className="relative z-10">
                     <span
                       className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] tabular-nums"
-                      style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                      style={{ color: 'var(--portfolio-accent, #e50914)' }}
                     >
                       Step {String(index + 1).padStart(2, '0')}
                     </span>

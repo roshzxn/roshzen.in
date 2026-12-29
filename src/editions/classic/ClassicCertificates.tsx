@@ -154,7 +154,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
                     <p
                       className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] tabular-nums"
-                      style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                      style={{ color: 'var(--portfolio-accent, #e50914)' }}
                     >
                       Cert {String(index + 1).padStart(2, '0')}
                     </p>
@@ -174,7 +174,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                   <div className="flex items-start gap-3.5">
                     <span
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.04]"
-                      style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                      style={{ color: 'var(--portfolio-accent, #e50914)' }}
                     >
                       <Award size={18} />
                     </span>

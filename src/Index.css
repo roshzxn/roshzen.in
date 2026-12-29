@@ -1,12 +1,12 @@
 @import 'tailwindcss';
 
 :root {
-  --portfolio-accent: #ff5c2b;
-  --portfolio-accent-rgb: 255, 92, 43;
-  --portfolio-accent-glow-rgb: 255, 92, 43;
-  --portfolio-accent-light-rgb: 255, 146, 108;
-  --portfolio-accent-soft: rgba(255, 92, 43, 0.14);
-  --portfolio-accent-glow: rgba(255, 92, 43, 0.24);
+  --portfolio-accent: #e50914;
+  --portfolio-accent-rgb: 229, 9, 20;
+  --portfolio-accent-glow-rgb: 229, 9, 20;
+  --portfolio-accent-light-rgb: 255, 84, 93;
+  --portfolio-accent-soft: rgba(229, 9, 20, 0.14);
+  --portfolio-accent-glow: rgba(229, 9, 20, 0.24);
   --portfolio-bg-solid: #08090c;
   --portfolio-card-bg: #101218;
   --portfolio-node-bg: #0c0e13;
@@ -31,7 +31,7 @@
     'Segoe UI', sans-serif;
   color: #f5f6f8;
   background: #08090c;
-  scrollbar-color: rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.55) #08090c;
+  scrollbar-color: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.55) #08090c;
 }
 
 [data-ui-edition='classic'] :is(h1, h2, h3, .font-display):not(.font-mono) {
@@ -105,13 +105,13 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.45);
+  background: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.45);
   border-radius: 9999px;
   border: 1px solid #08090c;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.85);
+  background: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.85);
 }
 
 /* Spider-Verse Scrollbar Override */
@@ -135,7 +135,7 @@ a {
 /* Firefox custom scrollbar styling */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.5) #08090c;
+  scrollbar-color: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.5) #08090c;
 }
 
 /* Hide scrollbars for swipeable mobile containers */

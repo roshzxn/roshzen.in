@@ -15,7 +15,7 @@ const ScrollIndicator = () => {
         style={{
           scaleX,
           transformOrigin: '0%',
-          background: 'var(--portfolio-accent, #ff5c2b)',
+          background: 'var(--portfolio-accent, #e50914)',
         }}
       />
     </div>

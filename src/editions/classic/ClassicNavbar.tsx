@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { navLinks, socialLinks } from '../../data/portfolio'
 import StaggeredMenu from '../../components/StaggeredMenu'
+import { RoshZenMark, RoshZenWordmark } from '../../components/RoshZenLogo'
 import { THEME_PALETTES, getStoredTheme } from '../../utils/portfolioTheme'
 
 const resumeUrl = '/AR-resume.pdf'
@@ -83,7 +84,7 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
         socialItems={menuSocials as any}
         displaySocials={true}
         displayItemNumbering={true}
-        colors={themePalette.menuColors || ['#08090c', '#141720', '#ff5c2b']}
+        colors={themePalette.menuColors || ['#08090c', '#15080a', '#e50914']}
         accentColor={themePalette.accent}
         menuButtonColor="#f5f6f8"
         openMenuButtonColor="#f5f6f8"
@@ -92,8 +93,8 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
 
       <header className="fixed inset-x-0 top-4 z-50 hidden lg:block">
         <nav
-          className={`section-shell nav-shell flex min-h-14 items-center justify-between gap-4 rounded-2xl px-3 py-2 transition-all duration-300 ${
-            scrolled ? 'border-white/[0.14] bg-[#090b10]/90' : ''
+          className={`section-shell nav-shell flex min-h-14 items-center justify-between gap-4 rounded-2xl px-3.5 py-2 transition-all duration-300 ${
+            scrolled ? 'border-white/[0.14] bg-[#090b10]/92' : ''
           }`}
         >
           <a
@@ -101,15 +102,10 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
             className="group flex shrink-0 items-center gap-2.5 pl-1 text-white"
             aria-label="RoshZen home"
           >
-            <span
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-xl font-mono text-xs font-bold text-white transition-transform duration-200 group-hover:scale-105"
-              style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
-            >
-              AR
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/[0.1] bg-[#0b0d12] transition-transform duration-200 group-hover:scale-105 group-hover:border-white/25">
+              <RoshZenMark className="h-[19px] w-auto" />
             </span>
-            <span className="font-display text-sm font-bold tracking-tight text-white">
-              RoshZen
-            </span>
+            <RoshZenWordmark className="h-[13px] w-auto" />
           </a>
 
           <div className="flex items-center gap-0.5 rounded-xl border border-white/[0.06] bg-white/[0.025] p-1">

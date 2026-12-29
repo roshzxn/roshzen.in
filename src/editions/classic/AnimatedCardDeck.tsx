@@ -13,6 +13,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import arunAvatar from '../../assets/arun-roshan-avatar.webp'
+import { RoshZenMark } from '../../components/RoshZenLogo'
 
 interface DeckCard {
   id: string
@@ -130,7 +131,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
                   animationDelay: `${idx * 0.12}s`,
                   background:
                     idx % 3 === 0
-                      ? 'var(--portfolio-accent, #ff5c2b)'
+                      ? 'var(--portfolio-accent, #e50914)'
                       : 'rgba(255,255,255,0.22)',
                 }}
               />
@@ -147,7 +148,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
       <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-3.5">
         <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e8494]">
           <span>Monthly Cashflow</span>
-          <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>+ Voice AI</span>
+          <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>+ Voice AI</span>
         </div>
         <div className="flex h-[74px] items-end gap-2">
           {[38, 62, 48, 84, 58, 92, 74, 66].map((h, i) => (
@@ -161,7 +162,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
                 transformOrigin: 'bottom',
                 background:
                   i === 5
-                    ? 'var(--portfolio-accent, #ff5c2b)'
+                    ? 'var(--portfolio-accent, #e50914)'
                     : 'linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.08))',
               }}
               className="flex-1 rounded-t-md"
@@ -188,7 +189,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
               <span
                 className="h-1.5 w-1.5 rounded-full"
                 style={{
-                  background: idx === 0 ? 'var(--portfolio-accent, #ff5c2b)' : '#6e7688',
+                  background: idx === 0 ? 'var(--portfolio-accent, #e50914)' : '#6e7688',
                 }}
               />
               {row.label}
@@ -215,7 +216,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
             <span
               className="mx-auto mb-1.5 block h-2 w-2 rounded-full"
               style={{
-                background: slot.active ? 'var(--portfolio-accent, #ff5c2b)' : '#474f5e',
+                background: slot.active ? 'var(--portfolio-accent, #e50914)' : '#474f5e',
               }}
             />
             <span className="block truncate font-semibold text-[#f5f6f8]">{slot.name}</span>
@@ -239,7 +240,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
           <div className="flex h-4 gap-1">
             <span
               className="w-[38%] rounded-sm"
-              style={{ background: 'rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.72)' }}
+              style={{ background: 'rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.72)' }}
             />
             <span className="w-[26%] rounded-sm bg-white/25" />
             <span className="flex-1 rounded-sm bg-white/12" />
@@ -261,13 +262,13 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-black/45 p-3.5 font-mono text-[11px] leading-6 text-[#b9bfcc]">
       <div>
-        <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>roshzen</span>
+        <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>roshzen</span>
         <span className="text-[#5f6675]">@os:~$</span>{' '}
         <span className="text-[#f5f6f8]">skills --media</span>
       </div>
       <div className="text-[#7e8494]">→ Video · Photo · Photography · OBS</div>
       <div>
-        <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>roshzen</span>
+        <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>roshzen</span>
         <span className="text-[#5f6675]">@os:~$</span>{' '}
         <span className="text-[#f5f6f8]">switch</span>
       </div>
@@ -395,9 +396,13 @@ export default function AnimatedCardDeck() {
                 <div className="flex items-center gap-2.5">
                   <span
                     className="grid h-9 w-9 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.04]"
-                    style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                    style={{ color: 'var(--portfolio-accent, #e50914)' }}
                   >
-                    <Icon size={17} />
+                    {card.id === 'profile' ? (
+                      <RoshZenMark className="h-[14px] w-auto" />
+                    ) : (
+                      <Icon size={17} />
+                    )}
                   </span>
                   <div>
                     <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e8494]">
@@ -467,7 +472,7 @@ export default function AnimatedCardDeck() {
                   <motion.span
                     layoutId="deck-active-pill"
                     className="absolute inset-0 rounded-full"
-                    style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
+                    style={{ background: 'var(--portfolio-accent, #e50914)' }}
                   />
                 )}
               </button>

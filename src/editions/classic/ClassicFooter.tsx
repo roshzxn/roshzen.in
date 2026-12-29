@@ -1,3 +1,4 @@
+import { RoshZenMark, RoshZenWordmark } from '../../components/RoshZenLogo'
 import type { SocialLink } from '../../types/portfolio'
 
 interface FooterProps {
@@ -6,21 +7,18 @@ interface FooterProps {
 
 function Footer({ socialLinks }: FooterProps) {
   return (
-    <footer className="relative z-10 border-t border-white/[0.08] bg-[#08090c]/90 pt-10 pb-28 backdrop-blur-md lg:py-12">
+    <footer className="relative z-10 border-t border-white/[0.08] bg-[#08090c]/90 py-11 backdrop-blur-md lg:py-12">
       <div className="section-shell flex flex-col items-center justify-between gap-6 text-center md:flex-row md:pr-20 md:text-left">
         <div>
-          <div className="flex items-center justify-center gap-2.5 md:justify-start">
-            <span
-              className="grid h-7 w-7 place-items-center rounded-lg font-mono text-[11px] font-bold text-white"
-              style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
-            >
-              AR
-            </span>
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              RoshZen
-            </span>
-          </div>
-          <p className="mt-2 font-mono text-[11px] tracking-wide text-[#6d7484]">
+          <a
+            href="#home"
+            className="inline-flex items-center justify-center gap-2.5 md:justify-start"
+            aria-label="RoshZen home"
+          >
+            <RoshZenMark className="h-6 w-auto shrink-0" />
+            <RoshZenWordmark className="h-3 w-auto" />
+          </a>
+          <p className="mt-2.5 font-mono text-[11px] tracking-wide text-[#6d7484]">
             © {new Date().getFullYear()} Arun Roshan · Engineered with React 19, TypeScript &amp; Motion
           </p>
         </div>

@@ -39,7 +39,7 @@ function SkillCard({
         <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
           <span
             className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.05] transition-colors duration-300 sm:h-11 sm:w-11"
-            style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+            style={{ color: 'var(--portfolio-accent, #e50914)' }}
           >
             <Icon size={19} />
           </span>
@@ -157,7 +157,7 @@ function Skills({ skillGroups }: SkillsProps) {
             {/* Row 1: Software Engineering (4 balanced columns) */}
             <div>
               <div className="mb-4 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e8494]">
-                <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>01</span>
+                <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>01</span>
                 <span>Software Engineering</span>
                 <span className="h-px flex-1 bg-white/[0.08]" />
               </div>
@@ -176,7 +176,7 @@ function Skills({ skillGroups }: SkillsProps) {
             {/* Row 2: Creative, Editing & Broadcast (3 balanced columns) */}
             <div>
               <div className="mb-4 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e8494]">
-                <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>02</span>
+                <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>02</span>
                 <span>Creative, Editing &amp; Broadcast</span>
                 <span className="h-px flex-1 bg-white/[0.08]" />
               </div>

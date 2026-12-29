@@ -144,7 +144,7 @@ function Projects({ projects }: ProjectsProps) {
                   <div className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] sm:gap-3 sm:text-[11px]">
                     <span
                       className="font-bold tabular-nums"
-                      style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                      style={{ color: 'var(--portfolio-accent, #e50914)' }}
                     >
                       Project {String(index + 1).padStart(2, '0')}
                     </span>
@@ -194,12 +194,26 @@ function Projects({ projects }: ProjectsProps) {
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-2 sm:mt-7 sm:gap-2.5">
-                    <ProjectAction href={project.live} icon={ArrowUpRight} primary>
-                      Live Demo
-                    </ProjectAction>
-                    <ProjectAction href={project.github} icon={GitBranch}>
-                      Source Code
-                    </ProjectAction>
+                    {project.live || project.github ? (
+                      <>
+                        {project.live && (
+                          <ProjectAction href={project.live} icon={ArrowUpRight} primary>
+                            Live Demo
+                          </ProjectAction>
+                        )}
+                        {project.github && (
+                          <ProjectAction
+                            href={project.github}
+                            icon={GitBranch}
+                            primary={!project.live}
+                          >
+                            Source Code
+                          </ProjectAction>
+                        )}
+                      </>
+                    ) : (
+                      <ProjectAction icon={LockKeyhole}>In Progress</ProjectAction>
+                    )}
                   </div>
                 </div>
 

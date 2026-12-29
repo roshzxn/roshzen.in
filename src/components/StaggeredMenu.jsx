@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { RoshZenMark, RoshZenWordmark } from './RoshZenLogo';
 import './StaggeredMenu.css';
 
 export const StaggeredMenu = ({
@@ -405,8 +406,11 @@ export const StaggeredMenu = ({
               AR
             </span>
           ) : (
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-red-500 to-red-800 font-mono text-sm font-black text-white shadow-[0_0_22px_rgba(var(--portfolio-accent-glow-rgb,220,38,38),0.4)]">
-              AR
+            <span className="inline-flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/[0.12] bg-[#0b0d12] shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)]">
+                <RoshZenMark className="h-[17px] w-auto" />
+              </span>
+              <RoshZenWordmark className="h-[12px] w-auto" />
             </span>
           )}
           {variant === 'spiderverse' && (
@@ -416,17 +420,6 @@ export const StaggeredMenu = ({
             </span>
           )}
         </a>
-
-        {variant !== 'spiderverse' && (
-          <a
-            href="#home"
-            className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center text-decoration-none pointer-events-auto"
-            onClick={closeMenu}
-          >
-            <span className="font-display text-sm font-extrabold text-white leading-tight tracking-tight">Arun Roshan</span>
-            <span className="font-mono text-[10px] text-red-400 font-semibold leading-tight tracking-wider uppercase">RoshZen</span>
-          </a>
-        )}
 
         <div className="flex items-center gap-1.5 shrink-0">
           {headerExtra}

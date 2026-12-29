@@ -39,10 +39,10 @@ function Services({ services, indexLabel = '06' }: ServicesProps) {
                   transition={{ type: 'spring', stiffness: 360, damping: 30 }}
                   className="pointer-events-none absolute inset-0 rounded-[24px] border"
                   style={{
-                    borderColor: 'rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.58)',
+                    borderColor: 'rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.58)',
                     background:
-                      'linear-gradient(160deg, rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.16), rgba(20, 23, 32, 0.78) 60%)',
-                    boxShadow: '0 16px 36px -18px rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.45)',
+                      'linear-gradient(160deg, rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.16), rgba(20, 23, 32, 0.78) 60%)',
+                    boxShadow: '0 16px 36px -18px rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.45)',
                   }}
                 />
               )}
@@ -54,7 +54,7 @@ function Services({ services, indexLabel = '06' }: ServicesProps) {
                       className="grid h-11 w-11 place-items-center rounded-xl border border-white/[0.1] transition-colors duration-200"
                       style={{
                         background: isHovered
-                          ? 'var(--portfolio-accent, #ff5c2b)'
+                          ? 'var(--portfolio-accent, #e50914)'
                           : 'rgba(255,255,255,0.03)',
                         color: isHovered ? '#ffffff' : '#d6dae4',
                         borderColor: isHovered ? 'transparent' : 'rgba(255,255,255,0.1)',

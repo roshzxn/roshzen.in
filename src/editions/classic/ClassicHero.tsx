@@ -64,7 +64,7 @@ function TypingRoles() {
       <span>{text || '\u00A0'}</span>
       <span
         className="ml-1 inline-block h-[1em] w-[2px] animate-pulse"
-        style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
+        style={{ background: 'var(--portfolio-accent, #e50914)' }}
       />
     </span>
   )
@@ -83,10 +83,10 @@ function Hero({ heroStats, techBadges }: HeroProps) {
   }
 
   return (
-    <section id="home" className="relative pt-20 pb-14 sm:pt-26 sm:pb-20">
+    <section id="home" className="relative pt-20 pb-14 lg:pt-24 sm:pb-20">
       {/* Stage 1: Kinetic Studio Hero + Symmetrical 3D-Fanned Card Deck */}
       <div className="section-shell">
-        <div className="grid min-h-[calc(100svh-7.5rem)] items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
+        <div className="grid min-h-[calc(100svh-9.5rem)] items-center gap-8 lg:min-h-[calc(100svh-12.5rem)] lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
           {/* Left Typographic Lockup */}
           <motion.div
             className="relative z-10 text-left"
@@ -98,7 +98,7 @@ function Hero({ heroStats, techBadges }: HeroProps) {
               <div className="flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#9aa0ae] sm:text-[11px]">
                 <span
                   className="h-px w-6 sm:w-8"
-                  style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
+                  style={{ background: 'var(--portfolio-accent, #e50914)' }}
                 />
                 <span>Arun Roshan · IN</span>
               </div>
@@ -113,12 +113,12 @@ function Hero({ heroStats, techBadges }: HeroProps) {
               <span className="block text-[#616879]">code &amp; creative</span>
               <span className="block">
                 studio
-                <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>.</span>
+                <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>.</span>
               </span>
             </h1>
 
             <p className="mt-4 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#e1e4eb] sm:mt-5 sm:text-[13px]">
-              <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>//</span>
+              <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>//</span>
               <TypingRoles />
             </p>
 
@@ -166,7 +166,7 @@ function Hero({ heroStats, techBadges }: HeroProps) {
                       style={{
                         background:
                           idx >= 2
-                            ? 'var(--portfolio-accent, #ff5c2b)'
+                            ? 'var(--portfolio-accent, #e50914)'
                             : 'rgba(255,255,255,0.45)',
                       }}
                     />
@@ -234,7 +234,7 @@ function Hero({ heroStats, techBadges }: HeroProps) {
         >
           <div className="mb-7 text-center">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8d94a5]">
-              <Terminal size={13} style={{ color: 'var(--portfolio-accent, #ff5c2b)' }} />
+              <Terminal size={13} style={{ color: 'var(--portfolio-accent, #e50914)' }} />
               <span>Interactive Command Deck</span>
             </div>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-[-0.035em] text-white sm:text-4xl">
@@ -254,7 +254,7 @@ function Hero({ heroStats, techBadges }: HeroProps) {
                   onClick={() => runQuickCommand(cmd)}
                   className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.045] px-3.5 py-1.5 font-mono text-[11px] text-[#e1e4eb] transition hover:border-white/30 hover:bg-white/[0.09] hover:text-white active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>$</span> {cmd}
+                  <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>$</span> {cmd}
                 </button>
               ))}
             </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
+import { RoshZenFullLogo } from '../../components/RoshZenLogo'
 
 const PRELOADER_SEEN_KEY = 'roshzen_preloader_seen'
 
@@ -40,7 +41,7 @@ function Preloader() {
       }
     }
     window.addEventListener('keydown', handleKey)
-    const timer = setTimeout(() => setLoading(false), 850)
+    const timer = setTimeout(() => setLoading(false), 900)
     return () => {
       window.removeEventListener('keydown', handleKey)
       clearTimeout(timer)
@@ -67,22 +68,21 @@ function Preloader() {
           }}
           className="fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-[#08090c] px-6"
         >
-          <div className="w-full max-w-xs">
-            <div className="flex items-end justify-between">
-              <span className="font-display text-3xl font-bold tracking-[-0.04em] text-white">
-                RoshZen
-                <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>.</span>
-              </span>
-              <span className="font-mono text-sm font-semibold tabular-nums text-[#8d94a5]">
-                {String(count).padStart(3, '0')}
-              </span>
-            </div>
+          <div className="flex w-full max-w-xs flex-col items-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-8"
+            >
+              <RoshZenFullLogo className="h-24 w-auto sm:h-28" />
+            </motion.div>
 
-            <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.08]">
               <motion.div
                 className="h-full rounded-full"
                 style={{
-                  background: 'var(--portfolio-accent, #ff5c2b)',
+                  background: 'var(--portfolio-accent, #e50914)',
                   width: `${count}%`,
                 }}
                 initial={{ width: '0%' }}
@@ -91,8 +91,8 @@ function Preloader() {
               />
             </div>
 
-            <div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5f6675]">
-              <span>Loading Deck</span>
+            <div className="mt-4 flex w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#6d7484]">
+              <span className="tabular-nums">{String(count).padStart(3, '0')}%</span>
               <button
                 type="button"
                 onClick={handleDismiss}

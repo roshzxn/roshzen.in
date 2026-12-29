@@ -67,7 +67,7 @@ function About({ highlights, principles }: AboutProps) {
                 <div key={highlight} className="flex items-center gap-4 py-4">
                   <span
                     className="font-mono text-[11px] font-semibold tabular-nums"
-                    style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                    style={{ color: 'var(--portfolio-accent, #e50914)' }}
                   >
                     0{idx + 1}
                   </span>
@@ -107,7 +107,7 @@ function About({ highlights, principles }: AboutProps) {
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/[0.1] transition-colors"
                       style={{
                         background: isOpen
-                          ? 'var(--portfolio-accent, #ff5c2b)'
+                          ? 'var(--portfolio-accent, #e50914)'
                           : 'rgba(255,255,255,0.03)',
                         color: isOpen ? '#ffffff' : '#cfd3dd',
                         borderColor: isOpen ? 'transparent' : 'rgba(255,255,255,0.1)',

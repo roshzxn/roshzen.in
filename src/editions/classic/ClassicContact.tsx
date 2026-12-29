@@ -47,7 +47,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
             <div className="relative z-10">
               <p
                 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em]"
-                style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                style={{ color: 'var(--portfolio-accent, #e50914)' }}
               >
                 Direct Line
               </p>
@@ -154,7 +154,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="grid gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
                 <span>
-                  Name <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>*</span>
+                  Name <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>*</span>
                 </span>
                 <input
                   type="text"
@@ -170,7 +170,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
               </label>
               <label className="grid gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
                 <span>
-                  Email <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>*</span>
+                  Email <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>*</span>
                 </span>
                 <input
                   type="email"
@@ -206,7 +206,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
 
             <label className="mt-5 flex flex-1 flex-col gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
               <span>
-                Message <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>*</span>
+                Message <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>*</span>
               </span>
               <textarea
                 name="message"

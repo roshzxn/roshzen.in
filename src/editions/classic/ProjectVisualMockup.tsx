@@ -32,7 +32,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
                 transformOrigin: 'bottom',
                 background:
                   i === 5 || i === 7
-                    ? 'var(--portfolio-accent, #ff5c2b)'
+                    ? 'var(--portfolio-accent, #e50914)'
                     : 'rgba(255,255,255,0.16)',
               }}
               className="flex-1 rounded-t-md"
@@ -54,7 +54,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e8494]">
           <span>Vault Timeline</span>
           <span className="inline-flex items-center gap-1 text-white/80">
-            <Lock size={11} style={{ color: 'var(--portfolio-accent, #ff5c2b)' }} /> Encrypted
+            <Lock size={11} style={{ color: 'var(--portfolio-accent, #e50914)' }} /> Encrypted
           </span>
         </div>
 
@@ -75,7 +75,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{
-                  background: idx === 2 ? 'var(--portfolio-accent, #ff5c2b)' : 'rgba(255,255,255,0.28)',
+                  background: idx === 2 ? 'var(--portfolio-accent, #e50914)' : 'rgba(255,255,255,0.28)',
                 }}
               />
               <span className="flex-1 truncate text-xs font-medium text-[#e8eaef]">
@@ -94,7 +94,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
       <div className="relative flex h-full min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090b10] p-5">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e8494]">
           <span>Offline Study Packs</span>
-          <span className="inline-flex items-center gap-1" style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>
+          <span className="inline-flex items-center gap-1" style={{ color: 'var(--portfolio-accent, #e50914)' }}>
             <Sparkles size={11} /> Gemini Tutor
           </span>
         </div>
@@ -125,7 +125,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
       <div className="relative flex h-full min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090b10] p-5 font-mono">
         <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-[#7e8494]">
           <span>Shadow Home Isolation</span>
-          <Shield size={12} style={{ color: 'var(--portfolio-accent, #ff5c2b)' }} />
+          <Shield size={12} style={{ color: 'var(--portfolio-accent, #e50914)' }} />
         </div>
 
         <div className="my-4 grid grid-cols-3 gap-2.5">
@@ -141,7 +141,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
               <span
                 className="mx-auto mb-2 block h-2 w-2 rounded-full"
                 style={{
-                  background: slot.active ? 'var(--portfolio-accent, #ff5c2b)' : '#3d4350',
+                  background: slot.active ? 'var(--portfolio-accent, #e50914)' : '#3d4350',
                 }}
               />
               <span className="block text-[11px] font-semibold text-white">{slot.id}</span>
@@ -159,7 +159,7 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
     <div className="relative flex h-full min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090b10] p-5 font-mono text-[11px]">
       <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-[#7e8494]">
         <span className="inline-flex items-center gap-1.5">
-          <Terminal size={12} style={{ color: 'var(--portfolio-accent, #ff5c2b)' }} />
+          <Terminal size={12} style={{ color: 'var(--portfolio-accent, #e50914)' }} />
           Interactive Shell
         </span>
         <span>15 Themes</span>
@@ -167,11 +167,11 @@ export default function ProjectVisualMockup({ id = '', title }: ProjectVisualMoc
 
       <div className="my-4 space-y-1.5 text-[#c6cbd6]">
         <div>
-          <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>~</span> $ projects --live
+          <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>~</span> $ projects --live
         </div>
         <div className="text-[#7e8494]">→ Rendered dynamic Supabase CMS cards</div>
         <div>
-          <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>~</span> $ switch
+          <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>~</span> $ switch
         </div>
         <div className="text-emerald-400">✓ Dual-edition engine ready</div>
       </div>

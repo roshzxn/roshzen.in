@@ -13,7 +13,7 @@ function SectionHeader({ eyebrow, title, text, indexLabel }: SectionHeaderProps)
       <div className="inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#8d94a5]">
         <span
           className="h-[2px] w-7"
-          style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
+          style={{ background: 'var(--portfolio-accent, #e50914)' }}
         />
         {indexLabel && <span className="tabular-nums text-white">{indexLabel}</span>}
         <span>{eyebrow}</span>
