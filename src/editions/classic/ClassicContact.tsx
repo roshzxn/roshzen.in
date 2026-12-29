@@ -1,4 +1,5 @@
-import { ArrowUpRight, CheckCircle2, Loader2, Send, XCircle } from 'lucide-react'
+import { useState, type MouseEvent } from 'react'
+import { ArrowUpRight, Check, CheckCircle2, Copy, Loader2, Send, XCircle } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
 import { useContactForm } from '../../hooks/useContactForm'
@@ -11,47 +12,94 @@ interface ContactProps {
 
 function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
   const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm()
+  const [copiedEmail, setCopiedEmail] = useState(false)
+
+  const emailItem = socialLinks.find((item) => item.label.toLowerCase() === 'email')
+
+  const handleCopyEmail = () => {
+    const email = emailItem?.handle || 'arunroshan1003@gmail.com'
+    navigator.clipboard?.writeText(email)
+    setCopiedEmail(true)
+    setTimeout(() => setCopiedEmail(false), 2000)
+  }
+
+  const handleSpotlight = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`)
+    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`)
+  }
 
   return (
     <section id="contact" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
       <SectionHeader
         indexLabel={indexLabel}
         eyebrow="Contact"
-        title="Have an idea, project, or collaboration? Let's talk."
-        text="Send a message straight to my inbox and I'll reply promptly."
+        title="Ready to build something sharp? Let's talk."
+        text="Drop a message straight into my inbox or copy my email directly."
       />
 
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-        <Reveal>
-          <div className="glass-panel h-full rounded-3xl p-7 md:p-9">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-300/90">
-              Start a conversation
-            </p>
-            <h3 className="font-serif-editorial mt-3 text-[2.25rem] leading-[1.06] text-[#f4f2ee] sm:text-[2.65rem]">
-              Let's build something <em className="italic text-red-200">worth</em> shipping.
-            </h3>
-            <p className="mt-4 text-sm leading-[1.8] text-[#a19e97] sm:text-[0.96rem]">
-              Open to portfolio websites, React web apps, student project collaborations, and
-              thoughtful freelance builds.
-            </p>
+        <Reveal className="h-full">
+          <div
+            onMouseMove={handleSpotlight}
+            className="k-card k-spotlight-card flex h-full flex-col justify-between rounded-[26px] p-7 md:p-9"
+          >
+            <div className="relative z-10">
+              <p
+                className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em]"
+                style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+              >
+                Direct Line
+              </p>
+              <h3 className="font-display mt-3 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+                Open for collaborations &amp; freelance builds.
+              </h3>
+              <p className="mt-4 text-sm leading-[1.8] text-[#9aa0ae] sm:text-[0.96rem]">
+                Web applications, standout portfolios, React UI systems, and student or startup
+                product ideas.
+              </p>
 
-            <div className="mt-9 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+              {/* One-Click Copy Email Card */}
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="mt-7 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/[0.12] bg-white/[0.035] px-4 py-3.5 text-left transition hover:border-white/25 hover:bg-white/[0.06]"
+              >
+                <div className="min-w-0">
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-[#6d7484]">
+                    Click to Copy Email
+                  </span>
+                  <span className="mt-0.5 block truncate font-mono text-xs text-white sm:text-sm">
+                    {emailItem?.handle || 'arunroshan1003@gmail.com'}
+                  </span>
+                </div>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/[0.1] bg-black/30 text-[#e4e7ee]">
+                  {copiedEmail ? (
+                    <Check size={15} className="text-emerald-400" />
+                  ) : (
+                    <Copy size={15} />
+                  )}
+                </span>
+              </button>
+            </div>
+
+            <div className="relative z-10 mt-8 divide-y divide-white/[0.07] border-t border-white/[0.07]">
               {socialLinks.map((item) => {
                 const Icon = item.icon
                 const content = (
                   <>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/[0.1] bg-white/[0.03] text-red-200 transition-colors group-hover:border-red-300/50 group-hover:bg-red-400/10">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.03] text-[#d6dae4] transition-colors group-hover:border-white/30 group-hover:text-white">
                       <Icon size={16} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium text-[#f4f2ee]">{item.label}</span>
-                      <span className="block truncate font-mono text-xs text-[#8d8981]">
+                      <span className="block text-sm font-medium text-white">{item.label}</span>
+                      <span className="block truncate font-mono text-xs text-[#7e8494]">
                         {item.handle}
                       </span>
                     </span>
                     {item.href && (
                       <ArrowUpRight
-                        className="ml-auto shrink-0 text-[#6e6b65] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#f4f2ee]"
+                        className="ml-auto shrink-0 text-[#5f6675] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
                         size={16}
                       />
                     )}
@@ -60,7 +108,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
 
                 if (!item.href) {
                   return (
-                    <div key={item.label} className="flex items-center gap-4 py-4">
+                    <div key={item.label} className="flex items-center gap-4 py-3.5">
                       {content}
                     </div>
                   )
@@ -72,7 +120,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
                     href={item.href}
                     target={item.href.startsWith('http') ? '_blank' : undefined}
                     rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-                    className="group flex items-center gap-4 py-4 transition-colors"
+                    className="group flex items-center gap-4 py-3.5 transition-colors"
                   >
                     {content}
                   </a>
@@ -84,7 +132,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
 
         <Reveal delay={0.08} className="h-full">
           <form
-            className="glass-panel flex h-full flex-col rounded-3xl p-7 md:p-9"
+            className="k-card flex h-full flex-col rounded-[26px] p-7 md:p-9"
             onSubmit={handleSubmit}
             noValidate
           >
@@ -104,9 +152,9 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="grid gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+              <label className="grid gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
                 <span>
-                  Name <span className="text-red-300">*</span>
+                  Name <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>*</span>
                 </span>
                 <input
                   type="text"
@@ -120,9 +168,9 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
                   disabled={status === 'loading'}
                 />
               </label>
-              <label className="grid gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+              <label className="grid gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
                 <span>
-                  Email <span className="text-red-300">*</span>
+                  Email <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>*</span>
                 </span>
                 <input
                   type="email"
@@ -138,7 +186,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
               </label>
             </div>
 
-            <label className="mt-5 grid gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+            <label className="mt-5 grid gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
               <span>Project Type</span>
               <select
                 name="projectType"
@@ -156,9 +204,9 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
               </select>
             </label>
 
-            <label className="mt-5 flex flex-1 flex-col gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#a19e97]">
+            <label className="mt-5 flex flex-1 flex-col gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8d94a5]">
               <span>
-                Message <span className="text-red-300">*</span>
+                Message <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>*</span>
               </span>
               <textarea
                 name="message"
@@ -175,7 +223,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="classic-btn-primary mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-tight disabled:cursor-not-allowed disabled:opacity-60"
+              className="k-btn-accent mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold tracking-tight disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'loading' ? (
                 <>

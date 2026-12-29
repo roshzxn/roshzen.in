@@ -233,7 +233,7 @@ function App() {
         className={`relative isolate min-h-screen overflow-x-clip ${
           uiEdition === 'spiderverse'
             ? 'bg-[var(--portfolio-bg-solid,#07060d)] text-slate-100'
-            : 'bg-[#09090b] text-[#f4f2ee]'
+            : 'bg-[#08090c] text-[#f5f6f8]'
         }`}
       >
         {routeMode === 'portfolio' && <ClassicPreloader />}

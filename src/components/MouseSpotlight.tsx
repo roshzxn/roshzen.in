@@ -22,7 +22,7 @@ function MouseSpotlight() {
       className="pointer-events-none fixed inset-0 z-[1] opacity-40 transition-opacity duration-300"
       style={{
         background:
-          'radial-gradient(640px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--portfolio-accent-glow-rgb, 194, 138, 82), 0.065), transparent 46%)',
+          'radial-gradient(620px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.065), transparent 46%)',
       }}
       aria-hidden="true"
     />

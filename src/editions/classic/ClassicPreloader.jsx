@@ -40,7 +40,7 @@ function Preloader() {
       }
     }
     window.addEventListener('keydown', handleKey)
-    const timer = setTimeout(() => setLoading(false), 900)
+    const timer = setTimeout(() => setLoading(false), 850)
     return () => {
       window.removeEventListener('keydown', handleKey)
       clearTimeout(timer)
@@ -49,8 +49,8 @@ function Preloader() {
 
   useEffect(() => {
     if (!loading || count >= 100) return
-    const easeOut = count < 50 ? 11 : count < 85 ? 15 : 18
-    const timeout = setTimeout(() => setCount((c) => Math.min(c + 7, 100)), easeOut)
+    const easeOut = count < 50 ? 10 : count < 85 ? 14 : 18
+    const timeout = setTimeout(() => setCount((c) => Math.min(c + 8, 100)), easeOut)
     return () => clearTimeout(timeout)
   }, [loading, count])
 
@@ -62,24 +62,27 @@ function Preloader() {
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+            y: -16,
+            transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
           }}
-          className="fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-[#09090b] px-6"
+          className="fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-[#08090c] px-6"
         >
-          <div className="flex w-full max-w-xs flex-col items-center">
-            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#7c7870]">
-              RoshZen · Edition 01
-            </span>
+          <div className="w-full max-w-xs">
+            <div className="flex items-end justify-between">
+              <span className="font-display text-3xl font-bold tracking-[-0.04em] text-white">
+                RoshZen
+                <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>.</span>
+              </span>
+              <span className="font-mono text-sm font-semibold tabular-nums text-[#8d94a5]">
+                {String(count).padStart(3, '0')}
+              </span>
+            </div>
 
-            <h2 className="font-serif-editorial mt-4 text-5xl italic text-[#f4f2ee] sm:text-6xl">
-              Arun Roshan
-            </h2>
-
-            <div className="mt-10 h-px w-full overflow-hidden bg-white/[0.08]">
+            <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-white/[0.08]">
               <motion.div
-                className="h-full"
+                className="h-full rounded-full"
                 style={{
-                  background: 'var(--portfolio-accent, #d8a878)',
+                  background: 'var(--portfolio-accent, #ff5c2b)',
                   width: `${count}%`,
                 }}
                 initial={{ width: '0%' }}
@@ -88,12 +91,12 @@ function Preloader() {
               />
             </div>
 
-            <div className="mt-4 flex w-full items-center justify-between font-mono text-[11px] tabular-nums text-[#7c7870]">
-              <span>{String(count).padStart(3, '0')}%</span>
+            <div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5f6675]">
+              <span>Loading Deck</span>
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="cursor-pointer uppercase tracking-[0.2em] text-[#a19e97] transition-colors hover:text-[#f4f2ee]"
+                className="cursor-pointer text-[#9aa0ae] transition-colors hover:text-white"
               >
                 Skip →
               </button>

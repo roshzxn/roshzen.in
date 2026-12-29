@@ -1,6 +1,7 @@
+import type { MouseEvent } from 'react'
+import { motion } from 'motion/react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
-import Tilt3DCard from './Tilt3DCard'
 import type { SkillGroup } from '../../types/portfolio'
 
 interface SkillsProps {
@@ -8,13 +9,19 @@ interface SkillsProps {
 }
 
 function Skills({ skillGroups }: SkillsProps) {
+  const handleSpotlight = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`)
+    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`)
+  }
+
   return (
     <section id="skills" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
       <SectionHeader
         indexLabel="02"
-        eyebrow="Capabilities & Stack"
-        title="Practical tools for modern interfaces and growing systems."
-        text="Core languages, frameworks, and everyday developer tooling behind my builds."
+        eyebrow="Stack & Tools"
+        title="Focused tools for fast, reliable execution."
+        text="Languages, frameworks, and environments I reach for to design, build, and deploy modern software."
       />
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -22,38 +29,46 @@ function Skills({ skillGroups }: SkillsProps) {
           const Icon = group.icon
           return (
             <Reveal key={group.title} delay={index * 0.06} className="h-full">
-              <Tilt3DCard
-                maxTilt={5.5}
-                className="skill-card glass-panel group flex h-full flex-col justify-between rounded-3xl p-6 sm:p-7"
+              <motion.article
+                onMouseMove={handleSpotlight}
+                whileHover={{ y: -6 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                className="k-card k-spotlight-card group flex h-full flex-col justify-between rounded-[24px] p-6 sm:p-7"
               >
-                <div>
-                  <div className="mb-8 flex items-center justify-between gap-4">
-                    <span className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-white/[0.03] text-red-200 transition-colors duration-300 group-hover:border-red-300/45 group-hover:bg-red-400/10">
-                      <Icon size={18} />
+                <div className="relative z-10">
+                  <div className="mb-7 flex items-center justify-between gap-4">
+                    <span
+                      className="grid h-11 w-11 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.04] transition-colors duration-300 group-hover:border-transparent"
+                      style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
+                    >
+                      <Icon size={20} />
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-[#6e6b65]">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#5f6675]">
                       0{index + 1}
                     </span>
                   </div>
-                  <h3 className="font-serif-editorial text-[1.85rem] leading-tight text-[#f4f2ee]">
+
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-white">
                     {group.title}
                   </h3>
-                  <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7c7870]">
-                    {group.skills.length} items
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e8494]">
+                    {group.skills.length} tools
                   </p>
                 </div>
 
-                <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.07] pt-5">
+                <div className="relative z-10 mt-7 flex flex-wrap gap-2 border-t border-white/[0.07] pt-5">
                   {group.skills.map((skill) => (
-                    <span
+                    <motion.span
                       key={skill}
-                      className="rounded-full border border-white/[0.08] bg-white/[0.025] px-3 py-1 text-xs font-medium text-[#d4cfc6] transition-colors duration-200 hover:border-red-300/40 hover:text-[#f4f2ee]"
+                      whileHover={{ scale: 1.07, y: -2 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+                      className="cursor-default rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#d6dae4] transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
                     >
                       {skill}
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
-              </Tilt3DCard>
+              </motion.article>
             </Reveal>
           )
         })}

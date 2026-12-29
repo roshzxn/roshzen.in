@@ -1,4 +1,5 @@
 import { ArrowUpRight, Download } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { navLinks, socialLinks } from '../../data/portfolio'
 import StaggeredMenu from '../../components/StaggeredMenu'
@@ -73,7 +74,6 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
 
   return (
     <>
-      {/* Mobile Only: StaggeredMenu */}
       <StaggeredMenu
         className="mobile-only lg:hidden"
         variant="classic"
@@ -83,52 +83,51 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
         socialItems={menuSocials as any}
         displaySocials={true}
         displayItemNumbering={true}
-        colors={themePalette.menuColors || ['#0c0c0f', '#1a1510', '#674425']}
+        colors={themePalette.menuColors || ['#08090c', '#141720', '#ff5c2b']}
         accentColor={themePalette.accent}
-        menuButtonColor="#f4f2ee"
-        openMenuButtonColor="#f4f2ee"
+        menuButtonColor="#f5f6f8"
+        openMenuButtonColor="#f5f6f8"
         changeMenuColorOnOpen={true}
       />
 
-      {/* Desktop Only: Floating Editorial Navigation */}
       <header className="fixed inset-x-0 top-4 z-50 hidden lg:block">
         <nav
-          className={`section-shell nav-shell flex min-h-14 items-center justify-between gap-4 rounded-full px-3 py-2 transition-all duration-300 ${
-            scrolled ? 'border-white/[0.12] bg-[#0b0b0e]/88' : ''
+          className={`section-shell nav-shell flex min-h-14 items-center justify-between gap-4 rounded-2xl px-3 py-2 transition-all duration-300 ${
+            scrolled ? 'border-white/[0.14] bg-[#090b10]/90' : ''
           }`}
         >
           <a
             href="#home"
-            className="group flex shrink-0 items-center gap-2.5 pl-1.5 text-[#f4f2ee]"
+            className="group flex shrink-0 items-center gap-2.5 pl-1 text-white"
             aria-label="RoshZen home"
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] font-serif-editorial text-sm italic text-red-200 transition-colors duration-200 group-hover:border-red-300/60 group-hover:bg-red-400/10">
+            <span
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-xl font-mono text-xs font-bold text-white transition-transform duration-200 group-hover:scale-105"
+              style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
+            >
               AR
             </span>
-            <span className="whitespace-nowrap">
-              <span className="block text-sm font-semibold tracking-tight text-[#f4f2ee]">
-                RoshZen
-              </span>
+            <span className="font-display text-sm font-bold tracking-tight text-white">
+              RoshZen
             </span>
           </a>
 
-          <div className="flex items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.02] p-1">
+          <div className="flex items-center gap-0.5 rounded-xl border border-white/[0.06] bg-white/[0.025] p-1">
             {visibleNavLinks.map((link) => {
               const isActive = active === link.href.slice(1)
               return (
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 ${
-                    isActive
-                      ? 'bg-white/[0.1] text-[#f4f2ee]'
-                      : 'text-[#9e9a92] hover:text-[#f4f2ee]'
+                  className={`relative rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 ${
+                    isActive ? 'text-white' : 'text-[#9aa0ae] hover:text-white'
                   }`}
                 >
                   {isActive && (
-                    <span
-                      className="mr-1.5 inline-block h-1 w-1 rounded-full align-middle"
-                      style={{ background: 'var(--portfolio-accent, #d8a878)' }}
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-lg bg-white/[0.1]"
                     />
                   )}
                   {link.label}
@@ -141,14 +140,14 @@ function Navbar({ hasCertificates = true }: NavbarProps) {
             <a
               href={resumeUrl}
               download="Arun_Roshan_Resume.pdf"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#b5b0a7] transition-colors hover:text-[#f4f2ee] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#9aa0ae] transition-colors hover:text-white whitespace-nowrap"
             >
               <Download size={13} />
               Resume
             </a>
             <a
               href="#contact"
-              className="classic-btn-primary inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold tracking-tight whitespace-nowrap"
+              className="k-btn-primary inline-flex items-center gap-1 rounded-xl px-4 py-1.5 text-xs font-semibold tracking-tight whitespace-nowrap"
             >
               Contact
               <ArrowUpRight size={13} />

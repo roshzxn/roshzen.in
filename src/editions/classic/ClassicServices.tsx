@@ -1,6 +1,7 @@
-import Reveal from '../../components/Reveal'
+import { useState } from 'react'
+import { motion } from 'motion/react'
+import { ArrowUpRight } from 'lucide-react'
 import SectionHeader from './ClassicSectionHeader'
-import Tilt3DCard from './Tilt3DCard'
 import type { ServiceItem } from '../../types/portfolio'
 
 interface ServicesProps {
@@ -9,42 +10,82 @@ interface ServicesProps {
 }
 
 function Services({ services, indexLabel = '06' }: ServicesProps) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+
   return (
     <section id="services" className="section-shell py-16 sm:py-24 md:py-28">
       <SectionHeader
         indexLabel={indexLabel}
         eyebrow="What I Build"
-        title="Websites, interfaces, and product concepts built cleanly."
-        text="From personal portfolios to React landing pages and focused app UI prototypes."
+        title="Websites, apps, and product prototypes built to launch."
+        text="Hover across the grid — from sleek portfolios to React web apps and mobile UI concepts."
       />
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        onMouseLeave={() => setHoveredIdx(null)}
+      >
         {services.map((service, index) => {
           const Icon = service.icon
+          const isHovered = hoveredIdx === index
           return (
-            <Reveal key={service.title} delay={index * 0.05} className="h-full">
-              <Tilt3DCard
-                maxTilt={5}
-                className="service-card glass-panel group flex h-full flex-col justify-between rounded-3xl p-7"
-              >
+            <div
+              key={service.title}
+              onMouseEnter={() => setHoveredIdx(index)}
+              className="relative rounded-[24px] p-1"
+            >
+              {/* Shared-element sliding hover plate */}
+              {isHovered && (
+                <motion.div
+                  layoutId="service-hover-plate"
+                  transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                  className="pointer-events-none absolute inset-0 rounded-[24px] border"
+                  style={{
+                    borderColor: 'rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.55)',
+                    background:
+                      'linear-gradient(160deg, rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.14), rgba(20, 23, 32, 0.72) 60%)',
+                  }}
+                />
+              )}
+
+              <article className="k-card relative z-10 flex h-full flex-col justify-between rounded-[20px] p-7">
                 <div>
                   <div className="mb-8 flex items-center justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-white/[0.03] text-red-200 transition-colors duration-300 group-hover:border-red-300/45 group-hover:bg-red-400/10">
-                      <Icon size={18} />
+                    <span
+                      className="grid h-11 w-11 place-items-center rounded-xl border border-white/[0.1] transition-colors duration-200"
+                      style={{
+                        background: isHovered
+                          ? 'var(--portfolio-accent, #ff5c2b)'
+                          : 'rgba(255,255,255,0.03)',
+                        color: isHovered ? '#ffffff' : '#d6dae4',
+                        borderColor: isHovered ? 'transparent' : 'rgba(255,255,255,0.1)',
+                      }}
+                    >
+                      <Icon size={19} />
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-[#6e6b65]">
+                    <span className="font-mono text-xs tabular-nums text-[#5f6675]">
                       0{index + 1}
                     </span>
                   </div>
-                  <h3 className="font-serif-editorial text-[1.85rem] leading-tight text-[#f4f2ee]">
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-white">
                     {service.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-[#9e9a92] sm:text-[0.95rem]">
+                  <p className="mt-3 text-sm leading-7 text-[#9aa0ae] sm:text-[0.95rem]">
                     {service.text}
                   </p>
                 </div>
-              </Tilt3DCard>
-            </Reveal>
+
+                <div className="mt-7 flex items-center justify-between border-t border-white/[0.07] pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e8494]">
+                  <span>Custom Build</span>
+                  <ArrowUpRight
+                    size={14}
+                    className={`transition-transform duration-200 ${
+                      isHovered ? '-translate-y-0.5 translate-x-0.5 text-white' : ''
+                    }`}
+                  />
+                </div>
+              </article>
+            </div>
           )
         })}
       </div>

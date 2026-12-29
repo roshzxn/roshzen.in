@@ -30,7 +30,7 @@ function BackToTop() {
           exit={{ scale: 0.85, opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-5 right-5 z-50 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-white/[0.12] bg-[#111114]/90 text-[#f4f2ee] backdrop-blur-md transition-transform duration-200 hover:scale-105 hover:border-red-300/50 active:scale-95 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
+          className="fixed bottom-5 right-5 z-50 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-white/[0.14] bg-[#0e1015]/92 text-white backdrop-blur-md transition-transform duration-200 hover:scale-105 active:scale-95 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
           aria-label="Back to top"
         >
           <svg
@@ -42,16 +42,16 @@ function BackToTop() {
               cy="24"
               r="22"
               fill="none"
-              stroke="rgba(255,255,255,0.06)"
-              strokeWidth="1.5"
+              stroke="rgba(255,255,255,0.08)"
+              strokeWidth="2"
             />
             <circle
               cx="24"
               cy="24"
               r="22"
               fill="none"
-              stroke="rgba(var(--portfolio-accent-rgb, 216, 168, 120), 0.85)"
-              strokeWidth="1.5"
+              stroke="var(--portfolio-accent, #ff5c2b)"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
