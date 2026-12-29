@@ -28,25 +28,28 @@ function SkillCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.96 }}
       whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.985 }}
       transition={{ duration: 0.32, delay: Math.min(index * 0.04, 0.18), ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={handleSpotlight}
-      className="k-card k-spotlight-card group flex h-full flex-col justify-between rounded-[24px] p-6 sm:p-7"
+      className={`k-card k-spotlight-card group flex h-full flex-col justify-between rounded-[24px] p-5 sm:p-7 ${
+        isMedia ? 'k-media-card-rim' : ''
+      }`}
     >
       <div className="relative z-10">
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
           <span
-            className="grid h-11 w-11 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.04] transition-colors duration-300"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.05] transition-colors duration-300 sm:h-11 sm:w-11"
             style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
           >
-            <Icon size={20} />
+            <Icon size={19} />
           </span>
 
           <div className="flex items-center gap-2">
             <span
               className={`rounded-full border px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] ${
                 isMedia
-                  ? 'border-white/[0.16] bg-white/[0.06] text-white'
-                  : 'border-white/[0.09] bg-white/[0.025] text-[#8d94a5]'
+                  ? 'border-white/[0.2] bg-white/[0.08] text-white'
+                  : 'border-white/[0.1] bg-white/[0.03] text-[#9aa0ae]'
               }`}
             >
               {isMedia ? 'MEDIA' : 'DEV'}
@@ -57,21 +60,22 @@ function SkillCard({
           </div>
         </div>
 
-        <h3 className="font-display text-[1.45rem] font-bold leading-tight tracking-tight text-white">
+        <h3 className="font-display text-[1.4rem] font-bold leading-tight tracking-tight text-white sm:text-[1.45rem]">
           {group.title}
         </h3>
-        <p className="mt-1.5 text-xs leading-5 text-[#8c93a3]">
+        <p className="mt-1.5 text-xs leading-5 text-[#9299a9]">
           {group.subtitle || `${group.skills.length} tools & capabilities`}
         </p>
       </div>
 
-      <div className="relative z-10 mt-6 flex flex-wrap gap-2 border-t border-white/[0.07] pt-5">
+      <div className="relative z-10 mt-5 flex flex-wrap gap-2 border-t border-white/[0.08] pt-4 sm:mt-6 sm:pt-5">
         {group.skills.map((skill) => (
           <motion.span
             key={skill}
             whileHover={{ scale: 1.06, y: -2 }}
+            whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 440, damping: 22 }}
-            className="cursor-default rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#d6dae4] transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+            className="cursor-default rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#e1e4eb] transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
           >
             {skill}
           </motion.span>
@@ -109,8 +113,8 @@ function Skills({ skillGroups }: SkillsProps) {
           text="From React apps and Python tooling to video editing, photo retouching, photography, and YouTube live broadcasts."
         />
 
-        {/* Animated layoutId Category Filter Tabs */}
-        <div className="mb-10 flex shrink-0 flex-wrap items-center gap-1.5 lg:mb-14 lg:flex-nowrap lg:justify-end">
+        {/* Animated layoutId Category Filter Tabs (swipeable single row on mobile) */}
+        <div className="no-scrollbar -mx-3 mb-8 flex shrink-0 flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:mb-10 sm:px-0 lg:mb-14 lg:justify-end">
           {tabs.map((tab) => {
             const isActive = filter === tab.id
             return (

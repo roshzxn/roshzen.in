@@ -387,7 +387,7 @@ export default function AnimatedCardDeck() {
                 transformOrigin: 'center bottom',
               }}
               className={`k-card k-spotlight-card flex h-[396px] w-full flex-col justify-between rounded-[26px] p-5 sm:h-[388px] sm:p-6 ${
-                isFront ? 'cursor-grab' : 'cursor-pointer'
+                isFront ? 'k-deck-front-glow cursor-grab' : 'cursor-pointer'
               }`}
             >
               {/* Top Spec Row */}
@@ -476,7 +476,7 @@ export default function AnimatedCardDeck() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-[#6d7484] sm:inline">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8c93a3] tabular-nums">
             {String(activeCardIdx + 1).padStart(2, '0')} / {String(DECK_CARDS.length).padStart(2, '0')}
           </span>
           <button

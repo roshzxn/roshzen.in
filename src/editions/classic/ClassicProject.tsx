@@ -80,8 +80,8 @@ function Projects({ projects }: ProjectsProps) {
           text="Scroll through flagship projects — each card pairs live architecture highlights with its system preview."
         />
 
-        {/* Animated layoutId Sliding Filter Tabs */}
-        <div className="mb-10 flex flex-wrap items-center gap-1.5 lg:mb-14 lg:justify-end">
+        {/* Animated layoutId Sliding Filter Tabs (swipeable on mobile) */}
+        <div className="no-scrollbar -mx-3 mb-8 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:mb-10 sm:flex-wrap sm:px-0 lg:mb-14 lg:justify-end">
           {allTags.map((tag) => {
             const isActive = selectedTag === tag
             return (
@@ -89,7 +89,7 @@ function Projects({ projects }: ProjectsProps) {
                 key={tag}
                 type="button"
                 onClick={() => setSelectedTag(tag)}
-                className={`relative cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                className={`relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
                   isActive ? 'font-semibold text-[#08090c]' : 'text-[#9aa0ae] hover:text-white'
                 }`}
               >
@@ -122,26 +122,26 @@ function Projects({ projects }: ProjectsProps) {
           </button>
         </div>
       ) : (
-        /* Scroll-Stacking Sticky Card Deck */
+        /* Scroll-Stacking Sticky Card Deck (mobile + desktop) */
         <div className="space-y-6 pb-8 lg:space-y-8">
           {filteredProjects.map((project, index) => (
             <motion.article
               key={project.id || project.title}
               onMouseMove={handleSpotlight}
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               style={{
-                top: `calc(88px + ${Math.min(index, 4) * 18}px)`,
+                top: `calc(76px + ${Math.min(index, 4) * 14}px)`,
                 zIndex: 10 + index,
               }}
-              className="k-card k-spotlight-card group rounded-[28px] p-6 sm:p-8 lg:sticky lg:p-10"
+              className="k-card k-spotlight-card sticky group rounded-[26px] p-5 sm:rounded-[28px] sm:p-8 lg:p-10"
             >
-              <div className="relative z-10 grid items-center gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+              <div className="relative z-10 grid items-center gap-4 sm:gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
                 {/* Left Content */}
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] sm:gap-3 sm:text-[11px]">
                     <span
                       className="font-bold tabular-nums"
                       style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}
@@ -161,16 +161,16 @@ function Projects({ projects }: ProjectsProps) {
                     )}
                   </div>
 
-                  <h3 className="font-display mt-3 text-[clamp(1.75rem,3.4vw,2.65rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white">
+                  <h3 className="font-display mt-2 text-[clamp(1.5rem,3.4vw,2.65rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white sm:mt-3">
                     {project.title}
                   </h3>
 
-                  <p className="mt-4 text-sm leading-[1.75] text-[#9aa0ae] sm:text-[0.98rem]">
+                  <p className="mt-2.5 text-xs leading-[1.62] text-[#9aa0ae] sm:mt-4 sm:text-[0.98rem] sm:leading-[1.75]">
                     {project.idea}
                   </p>
 
                   {project.features && project.features.length > 0 && (
-                    <div className="mt-5 flex flex-wrap gap-2">
+                    <div className="mt-3.5 hidden flex-wrap gap-2 sm:mt-5 sm:flex">
                       {project.features.map((feature) => (
                         <span
                           key={feature}
@@ -182,18 +182,18 @@ function Projects({ projects }: ProjectsProps) {
                     </div>
                   )}
 
-                  <div className="mt-6 flex flex-wrap gap-2">
+                  <div className="mt-3.5 flex flex-wrap gap-1.5 sm:mt-6 sm:gap-2">
                     {project.stack?.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-full border border-white/[0.07] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#8c93a3]"
+                        className="rounded-full border border-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#9aa0ae] sm:px-3 sm:py-1 sm:tracking-[0.08em]"
                       >
                         {tech}
                       </span>
                     ))}
                   </div>
 
-                  <div className="mt-7 flex flex-wrap gap-2.5">
+                  <div className="mt-4 flex flex-wrap gap-2 sm:mt-7 sm:gap-2.5">
                     <ProjectAction href={project.live} icon={ArrowUpRight} primary>
                       Live Demo
                     </ProjectAction>

@@ -30,7 +30,7 @@ function BackToTop() {
           exit={{ scale: 0.85, opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-5 right-5 z-50 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-white/[0.14] bg-[#0e1015]/92 text-white backdrop-blur-md transition-transform duration-200 hover:scale-105 active:scale-95 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
+          className="fixed bottom-24 right-4 z-40 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/[0.16] bg-[#0e1015]/92 text-white backdrop-blur-md transition-transform duration-200 hover:scale-105 active:scale-95 lg:bottom-8 lg:right-8 lg:h-12 lg:w-12"
           aria-label="Back to top"
         >
           <svg

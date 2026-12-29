@@ -10,7 +10,7 @@ interface ServicesProps {
 }
 
 function Services({ services, indexLabel = '06' }: ServicesProps) {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const [hoveredIdx, setHoveredIdx] = useState<number>(0)
 
   return (
     <section id="services" className="section-shell py-16 sm:py-24 md:py-28">
@@ -18,13 +18,10 @@ function Services({ services, indexLabel = '06' }: ServicesProps) {
         indexLabel={indexLabel}
         eyebrow="What I Build"
         title="Websites, apps, and product prototypes built to launch."
-        text="Hover across the grid — from sleek portfolios to React web apps and mobile UI concepts."
+        text="Hover or tap across the deck — from sleek portfolios to React web apps and mobile UI concepts."
       />
 
-      <div
-        className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-        onMouseLeave={() => setHoveredIdx(null)}
-      >
+      <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
         {services.map((service, index) => {
           const Icon = service.icon
           const isHovered = hoveredIdx === index
@@ -32,23 +29,25 @@ function Services({ services, indexLabel = '06' }: ServicesProps) {
             <div
               key={service.title}
               onMouseEnter={() => setHoveredIdx(index)}
-              className="relative rounded-[24px] p-1"
+              onClick={() => setHoveredIdx(index)}
+              className="relative cursor-pointer rounded-[24px] p-1"
             >
-              {/* Shared-element sliding hover plate */}
+              {/* Shared-element sliding hover / tap plate */}
               {isHovered && (
                 <motion.div
                   layoutId="service-hover-plate"
                   transition={{ type: 'spring', stiffness: 360, damping: 30 }}
                   className="pointer-events-none absolute inset-0 rounded-[24px] border"
                   style={{
-                    borderColor: 'rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.55)',
+                    borderColor: 'rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.58)',
                     background:
-                      'linear-gradient(160deg, rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.14), rgba(20, 23, 32, 0.72) 60%)',
+                      'linear-gradient(160deg, rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.16), rgba(20, 23, 32, 0.78) 60%)',
+                    boxShadow: '0 16px 36px -18px rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.45)',
                   }}
                 />
               )}
 
-              <article className="k-card relative z-10 flex h-full flex-col justify-between rounded-[20px] p-7">
+              <article className="k-card relative z-10 flex h-full flex-col justify-between rounded-[20px] p-5 sm:p-7">
                 <div>
                   <div className="mb-8 flex items-center justify-between">
                     <span

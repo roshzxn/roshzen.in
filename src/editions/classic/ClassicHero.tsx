@@ -83,75 +83,93 @@ function Hero({ heroStats, techBadges }: HeroProps) {
   }
 
   return (
-    <section id="home" className="relative pt-22 pb-14 sm:pt-26 sm:pb-20">
+    <section id="home" className="relative pt-20 pb-14 sm:pt-26 sm:pb-20">
       {/* Stage 1: Kinetic Studio Hero + Symmetrical 3D-Fanned Card Deck */}
       <div className="section-shell">
-        <div className="grid min-h-[calc(100svh-7.5rem)] items-center gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
+        <div className="grid min-h-[calc(100svh-7.5rem)] items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
           {/* Left Typographic Lockup */}
           <motion.div
-            className="relative z-10 text-center lg:text-left"
+            className="relative z-10 text-left"
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="mb-4 flex items-center justify-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#8d94a5] lg:justify-start">
-              <span
-                className="h-px w-8"
-                style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
-              />
-              <span>Arun Roshan · Chennai, IN</span>
+            <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-4 lg:justify-start">
+              <div className="flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#9aa0ae] sm:text-[11px]">
+                <span
+                  className="h-px w-6 sm:w-8"
+                  style={{ background: 'var(--portfolio-accent, #ff5c2b)' }}
+                />
+                <span>Arun Roshan · IN</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-400 lg:hidden">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live
+              </span>
             </div>
 
-            <h1 className="font-display mx-auto max-w-3xl text-[clamp(2.9rem,6.4vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.045em] text-white lg:mx-0">
+            <h1 className="font-display max-w-3xl text-[clamp(2.65rem,6.4vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.045em] text-white">
               <span className="block">RoshZen</span>
-              <span className="block text-[#5a6070]">code &amp; creative</span>
+              <span className="block text-[#616879]">code &amp; creative</span>
               <span className="block">
                 studio
                 <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>.</span>
               </span>
             </h1>
 
-            <p className="mt-5 flex items-center justify-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#d5d9e2] sm:text-[13px] lg:justify-start">
+            <p className="mt-4 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#e1e4eb] sm:mt-5 sm:text-[13px]">
               <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>//</span>
               <TypingRoles />
             </p>
 
-            <p className="mx-auto mt-4 max-w-xl text-[0.96rem] leading-[1.7] text-[#9aa0ae] sm:text-[1.04rem] lg:mx-0">
+            <p className="mt-3.5 max-w-xl text-[0.92rem] leading-[1.65] text-[#a1a7b5] sm:mt-4 sm:text-[1.04rem] sm:leading-[1.7]">
               React apps, mobile tools, video &amp; photo editing, photography, and YouTube live
               broadcast production — crafted with sharp motion and engineering rigor.
             </p>
 
-            {/* Primary CTAs */}
-            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
+            {/* Primary CTAs: sleek side-by-side on mobile */}
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:flex sm:flex-row sm:items-center sm:gap-3">
               <a
                 href="#projects"
-                className="k-btn-primary inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="k-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-xs font-semibold tracking-tight active:scale-[0.97] sm:px-6 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Explore Work
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </a>
               <a
                 href="#skills"
-                className="k-btn-secondary inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="k-btn-secondary inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-3 text-xs font-medium tracking-tight active:scale-[0.97] sm:px-6 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Dev &amp; Media Skills
-                <ArrowUpRight size={16} className="opacity-75" />
+                Skills
+                <ArrowUpRight size={15} className="opacity-75" />
               </a>
               <a
                 href={resumeUrl}
                 download="Arun_Roshan_Resume.pdf"
-                className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-[#9aa0ae] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="col-span-2 inline-flex items-center justify-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.025] px-4 py-2.5 text-xs font-medium text-[#c5cad6] transition-colors hover:text-white sm:border-transparent sm:bg-transparent sm:py-3 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <Download size={15} />
-                Resume
+                <Download size={14} />
+                Download Resume
               </a>
             </div>
 
             {/* Compact Live Metrics Strip */}
-            <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-4 lg:max-w-[590px]">
-              {heroStats.map((stat) => (
-                <div key={stat.label} className="bg-[#0b0d12] px-3.5 py-3 text-left">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#6d7484]">
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-px sm:overflow-hidden sm:rounded-2xl sm:border sm:border-white/[0.08] sm:bg-white/[0.08] sm:grid-cols-4 lg:max-w-[590px]">
+              {heroStats.map((stat, idx) => (
+                <div
+                  key={stat.label}
+                  className="k-card rounded-2xl px-3.5 py-2.5 text-left sm:rounded-none sm:border-0 sm:bg-[#0b0d12] sm:py-3 sm:shadow-none"
+                >
+                  <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#7e8494]">
+                    <span
+                      className="h-1 w-1 rounded-full sm:hidden"
+                      style={{
+                        background:
+                          idx >= 2
+                            ? 'var(--portfolio-accent, #ff5c2b)'
+                            : 'rgba(255,255,255,0.45)',
+                      }}
+                    />
                     {stat.label}
                   </p>
                   <p className="mt-1 truncate text-xs font-semibold text-[#f5f6f8] tabular-nums">
@@ -227,14 +245,14 @@ function Hero({ heroStats, techBadges }: HeroProps) {
               Spider-Verse edition. Click any chip below to execute it immediately.
             </p>
 
-            {/* Clickable Quick-Command Chips */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {/* Clickable Quick-Command Chips (swipeable rail on mobile) */}
+            <div className="no-scrollbar -mx-3 mt-5 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
               {quickCommands.map((cmd) => (
                 <button
                   key={cmd}
                   type="button"
                   onClick={() => runQuickCommand(cmd)}
-                  className="cursor-pointer rounded-full border border-white/[0.11] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#dce0e8] transition hover:border-white/30 hover:bg-white/[0.08] hover:text-white active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.045] px-3.5 py-1.5 font-mono text-[11px] text-[#e1e4eb] transition hover:border-white/30 hover:bg-white/[0.09] hover:text-white active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>$</span> {cmd}
                 </button>

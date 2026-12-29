@@ -466,27 +466,75 @@
 @media (hover: none), (pointer: coarse) {
   [data-ui-edition='classic'] .nav-shell,
   [data-ui-edition='classic'] .k-card {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgba(14, 16, 22, 0.96);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    background:
+      radial-gradient(
+        120% 70% at 85% 0%,
+        rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.11),
+        transparent 56%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.065) 0%,
+        rgba(255, 255, 255, 0.012) 38%,
+        transparent 100%
+      ),
+      rgba(13, 15, 21, 0.92);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 22px 46px -18px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   [data-ui-edition='classic'] .binary-field {
-    opacity: 0.16;
+    opacity: 0.22;
   }
+}
+
+[data-ui-edition='classic'] .mobile-dock-shell {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 45%),
+    rgba(10, 12, 17, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 20px 50px -12px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+[data-ui-edition='classic'] .k-deck-front-glow {
+  border-color: rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.36) !important;
+  box-shadow:
+    0 28px 64px -18px rgba(0, 0, 0, 0.86),
+    0 0 0 1px rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.16),
+    0 18px 44px -20px rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+[data-ui-edition='classic'] .k-media-card-rim {
+  background-image:
+    radial-gradient(
+      110% 60% at 90% 0%,
+      rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.16),
+      transparent 55%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.008) 42%, transparent 100%) !important;
+  border-color: rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.24) !important;
 }
 
 @media (max-width: 767px) {
   [data-ui-edition='classic'] .section-shell {
-    width: calc(100% - 28px);
+    width: calc(100% - 26px);
   }
 
   [data-ui-edition='classic'] .binary-field {
-    opacity: 0.16;
+    opacity: 0.22;
   }
 
   [data-ui-edition='classic'] .binary-field span {
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 }
 

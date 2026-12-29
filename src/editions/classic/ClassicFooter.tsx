@@ -6,7 +6,7 @@ interface FooterProps {
 
 function Footer({ socialLinks }: FooterProps) {
   return (
-    <footer className="relative z-10 border-t border-white/[0.08] bg-[#08090c]/88 py-12 backdrop-blur-md">
+    <footer className="relative z-10 border-t border-white/[0.08] bg-[#08090c]/90 pt-10 pb-28 backdrop-blur-md lg:py-12">
       <div className="section-shell flex flex-col items-center justify-between gap-6 text-center md:flex-row md:pr-20 md:text-left">
         <div>
           <div className="flex items-center justify-center gap-2.5 md:justify-start">

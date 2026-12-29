@@ -11,6 +11,7 @@ import ClassicFooter from './ClassicFooter'
 import ClassicCustomCursor from './ClassicCustomCursor'
 import ClassicScrollIndicator from './ClassicScrollIndicator'
 import ClassicBackToTop from './ClassicBackToTop'
+import MobileBottomDock from './MobileBottomDock'
 import MouseSpotlight from '../../components/MouseSpotlight'
 
 import {
@@ -55,6 +56,7 @@ export default function ClassicPortfolio({
       <ClassicCustomCursor />
       <ClassicScrollIndicator />
       <ClassicBackToTop />
+      <MobileBottomDock />
       <MouseSpotlight />
 
       <div className="relative z-10">
