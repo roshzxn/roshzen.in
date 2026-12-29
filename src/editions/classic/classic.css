@@ -56,10 +56,14 @@
   grid-template-rows: repeat(6, 1fr);
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 50%, black 0%, transparent 86%);
-  mask-image: radial-gradient(ellipse 80% 72% at 50% 50%, black 0%, transparent 86%);
-  opacity: 0.24;
+  -webkit-mask-image: radial-gradient(ellipse 82% 74% at 50% 50%, black 0%, transparent 88%);
+  mask-image: radial-gradient(ellipse 82% 74% at 50% 50%, black 0%, transparent 88%);
+  opacity: 0.2;
   animation: binary-fade-in 1s ease-out both;
+}
+
+[data-ui-edition='classic'] #console {
+  scroll-margin-top: 96px;
 }
 
 [data-ui-edition='classic'] .binary-field span {
@@ -418,7 +422,7 @@
 
 @keyframes binary-fade-in {
   from { opacity: 0; }
-  to { opacity: 0.24; }
+  to { opacity: 0.2; }
 }
 
 @keyframes binary-slide-right {

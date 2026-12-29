@@ -14,6 +14,8 @@ export interface SkillGroup {
   title: string
   icon: LucideIcon
   skills: string[]
+  category?: 'engineering' | 'media'
+  subtitle?: string
 }
 
 export interface Principle {

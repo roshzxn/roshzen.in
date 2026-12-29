@@ -742,6 +742,24 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
     }
   }
 
+  const submitCommandRef = useRef(submitCommand)
+  submitCommandRef.current = submitCommand
+
+  useEffect(() => {
+    const handleExternalRun = (e) => {
+      const cmd = e.detail?.command
+      if (typeof cmd === 'string' && cmd.trim()) {
+        soundFX.unlockAudio()
+        submitCommandRef.current(cmd.trim())
+        if (inputRef.current && !isBooting) {
+          inputRef.current.focus({ preventScroll: true })
+        }
+      }
+    }
+    window.addEventListener('roshzen-terminal-run', handleExternalRun)
+    return () => window.removeEventListener('roshzen-terminal-run', handleExternalRun)
+  }, [isBooting])
+
   const handleClearScreen = () => {
     clearTerminal()
     if (soundEnabled) soundFX.playEnter()

@@ -56,8 +56,9 @@ function About({ highlights, principles }: AboutProps) {
                 , paired with Python fundamentals and practical mobile app development.
               </p>
               <p className="mt-5 text-sm leading-[1.82] text-[#9aa0ae] sm:text-[0.98rem]">
-                Every build is an exercise in product clarity: fast load times, responsive motion,
-                clean state management, and dependable backend integration with Supabase.
+                Alongside software, I work on video editing, photo retouching, photography framing,
+                and YouTube live broadcast setups with OBS — combining technical precision with a
+                sharp creative eye.
               </p>
             </div>
 

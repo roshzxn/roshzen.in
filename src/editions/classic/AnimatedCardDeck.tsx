@@ -1,6 +1,17 @@
 import { useState, useEffect, useCallback, type MouseEvent } from 'react'
 import { motion, type PanInfo } from 'motion/react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Layers, Shield, Sparkles, Terminal, Wallet } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Film,
+  Layers,
+  Radio,
+  Shield,
+  Sparkles,
+  Terminal,
+  Wallet,
+} from 'lucide-react'
 import arunAvatar from '../../assets/arun-roshan-avatar.webp'
 
 interface DeckCard {
@@ -13,7 +24,7 @@ interface DeckCard {
   stack: string[]
   accentLabel: string
   icon: typeof Sparkles
-  visual: 'profile' | 'zenith' | 'lovevault' | 'agm' | 'terminal'
+  visual: 'profile' | 'zenith' | 'lovevault' | 'agm' | 'media' | 'terminal'
 }
 
 const DECK_CARDS: DeckCard[] = [
@@ -22,9 +33,9 @@ const DECK_CARDS: DeckCard[] = [
     index: '01',
     tag: 'Identity',
     title: 'Arun Roshan',
-    subtitle: 'CSE Student · React & App Engineer building focused digital products from Chennai.',
+    subtitle: 'Developer, video/photo editor & live media creator shipping from Chennai.',
     href: '#about',
-    stack: ['React', 'TypeScript', 'Python'],
+    stack: ['React', 'TypeScript', 'Media'],
     accentLabel: 'Open for Builds',
     icon: Sparkles,
     visual: 'profile',
@@ -66,8 +77,20 @@ const DECK_CARDS: DeckCard[] = [
     visual: 'agm',
   },
   {
-    id: 'terminal',
+    id: 'media',
     index: '05',
+    tag: 'Creative & Media',
+    title: 'Editing & Broadcast',
+    subtitle: 'Video cuts, photo grading, photography framing, OBS scenes & YouTube Live streams.',
+    href: '#skills',
+    stack: ['DaVinci', 'Lightroom', 'OBS'],
+    accentLabel: 'Creator Stack',
+    icon: Film,
+    visual: 'media',
+  },
+  {
+    id: 'terminal',
+    index: '06',
     tag: 'Interactive OS',
     title: 'RoshZen Console',
     subtitle: '80+ bash commands, mini-games, 15 synced themes, and a hidden Spider-Verse switch.',
@@ -82,8 +105,8 @@ const DECK_CARDS: DeckCard[] = [
 function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
   if (visual === 'profile') {
     return (
-      <div className="flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-black/35 p-3.5">
-        <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/[0.12] bg-[#0b0d12]">
+      <div className="flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-black/40 p-3.5">
+        <div className="h-[88px] w-[74px] shrink-0 overflow-hidden rounded-xl border border-white/[0.12] bg-[#0b0d12]">
           <img
             src={arunAvatar}
             alt="Arun Roshan portrait"
@@ -92,12 +115,12 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
             fetchPriority="high"
           />
         </div>
-        <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span>Status · Online</span>
           </div>
-          <div className="flex h-9 items-end gap-1">
+          <div className="flex h-8 items-end gap-1">
             {[42, 76, 54, 92, 65, 88, 48, 70, 96, 62, 78, 52].map((h, idx) => (
               <span
                 key={idx}
@@ -113,7 +136,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
               />
             ))}
           </div>
-          <p className="font-mono text-[10px] text-[#7e8494]">Chennai, IN · 2026 Build Log</p>
+          <p className="font-mono text-[10px] text-[#7e8494]">Chennai, IN · Dev + Media</p>
         </div>
       </div>
     )
@@ -121,12 +144,12 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
 
   if (visual === 'zenith') {
     return (
-      <div className="rounded-2xl border border-white/[0.08] bg-black/35 p-4">
-        <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e8494]">
+      <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-3.5">
+        <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e8494]">
           <span>Monthly Cashflow</span>
           <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>+ Voice AI</span>
         </div>
-        <div className="flex h-20 items-end gap-2">
+        <div className="flex h-[74px] items-end gap-2">
           {[38, 62, 48, 84, 58, 92, 74, 66].map((h, i) => (
             <motion.div
               key={i}
@@ -151,18 +174,15 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
 
   if (visual === 'lovevault') {
     return (
-      <div className="space-y-2 rounded-2xl border border-white/[0.08] bg-black/35 p-4">
+      <div className="space-y-2 rounded-2xl border border-white/[0.08] bg-black/40 p-3.5">
         {[
           { label: 'Private Vault Sync', time: 'AES · Auth' },
-          { label: 'Memory Timeline', time: 'Chronological' },
-          { label: 'Shared Milestones', time: 'Live Realtime' },
+          { label: 'Memory Timeline', time: 'Ordered' },
+          { label: 'Shared Milestones', time: 'Realtime' },
         ].map((row, idx) => (
-          <motion.div
+          <div
             key={row.label}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, delay: idx * 0.08 }}
-            className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2 font-mono text-[11px]"
+            className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-1.5 font-mono text-[11px]"
           >
             <span className="flex items-center gap-2 text-[#e8eaef]">
               <span
@@ -174,7 +194,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
               {row.label}
             </span>
             <span className="text-[10px] text-[#7e8494]">{row.time}</span>
-          </motion.div>
+          </div>
         ))}
       </div>
     )
@@ -182,7 +202,7 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
 
   if (visual === 'agm') {
     return (
-      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.08] bg-black/35 p-4 font-mono text-[10px]">
+      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.08] bg-black/40 p-3.5 font-mono text-[10px]">
         {[
           { name: 'work-acc', state: 'ISOLATED', active: true },
           { name: 'personal', state: 'STANDBY', active: false },
@@ -190,30 +210,62 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
         ].map((slot) => (
           <div
             key={slot.name}
-            className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 text-center"
+            className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-2.5 text-center"
           >
             <span
-              className="mx-auto mb-2 block h-2 w-2 rounded-full"
+              className="mx-auto mb-1.5 block h-2 w-2 rounded-full"
               style={{
                 background: slot.active ? 'var(--portfolio-accent, #ff5c2b)' : '#474f5e',
               }}
             />
             <span className="block truncate font-semibold text-[#f5f6f8]">{slot.name}</span>
-            <span className="mt-1 block text-[9px] text-[#7e8494]">{slot.state}</span>
+            <span className="mt-0.5 block text-[9px] text-[#7e8494]">{slot.state}</span>
           </div>
         ))}
       </div>
     )
   }
 
+  if (visual === 'media') {
+    return (
+      <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-black/40 p-3.5 font-mono">
+        <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-[#7e8494]">
+          <span className="inline-flex items-center gap-1.5 text-red-400">
+            <Radio size={11} className="animate-pulse" /> ON AIR · 1080P60
+          </span>
+          <span>REC 00:42:18</span>
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex h-4 gap-1">
+            <span
+              className="w-[38%] rounded-sm"
+              style={{ background: 'rgba(var(--portfolio-accent-rgb, 255, 92, 43), 0.72)' }}
+            />
+            <span className="w-[26%] rounded-sm bg-white/25" />
+            <span className="flex-1 rounded-sm bg-white/12" />
+          </div>
+          <div className="flex h-3 gap-1">
+            <span className="w-[22%] rounded-sm bg-white/15" />
+            <span className="w-[46%] rounded-sm bg-emerald-400/45" />
+            <span className="flex-1 rounded-sm bg-white/10" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between text-[10px] text-[#8d94a5]">
+          <span>Timeline · Color · Audio</span>
+          <span className="text-white">OBS + YT Live</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-black/45 p-4 font-mono text-[11px] leading-6 text-[#b9bfcc]">
+    <div className="rounded-2xl border border-white/[0.08] bg-black/45 p-3.5 font-mono text-[11px] leading-6 text-[#b9bfcc]">
       <div>
         <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>roshzen</span>
         <span className="text-[#5f6675]">@os:~$</span>{' '}
-        <span className="text-[#f5f6f8]">help</span>
+        <span className="text-[#f5f6f8]">skills --media</span>
       </div>
-      <div className="text-[#7e8494]">→ 80+ commands · games · VFS</div>
+      <div className="text-[#7e8494]">→ Video · Photo · Photography · OBS</div>
       <div>
         <span style={{ color: 'var(--portfolio-accent, #ff5c2b)' }}>roshzen</span>
         <span className="text-[#5f6675]">@os:~$</span>{' '}
@@ -255,14 +307,14 @@ export default function AnimatedCardDeck() {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return
     }
-    const timer = setInterval(cycleNext, 4600)
+    const timer = setInterval(cycleNext, 4800)
     return () => clearInterval(timer)
   }, [paused, cycleNext])
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -70 || info.velocity.x < -380) {
+    if (info.offset.x < -68 || info.velocity.x < -360) {
       cycleNext()
-    } else if (info.offset.x > 70 || info.velocity.x > 380) {
+    } else if (info.offset.x > 68 || info.velocity.x > 360) {
       cyclePrev()
     }
   }
@@ -277,23 +329,26 @@ export default function AnimatedCardDeck() {
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[460px] select-none pr-6 sm:pr-10"
+      className="relative mx-auto w-full max-w-[440px] select-none px-2 sm:px-4"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Card Stack Container */}
-      <div className="relative h-[454px] w-full sm:h-[444px]">
+      {/* Symmetric 3D-Fanned Card Stack Container */}
+      <div className="relative h-[438px] w-full sm:h-[432px]">
         {order.map((cardIdx, stackPos) => {
           const card = DECK_CARDS[cardIdx]
           const Icon = card.icon
           const isFront = stackPos === 0
           const visibleDepth = Math.min(stackPos, 3)
 
-          const xOffset = visibleDepth * 10
+          // Symmetrical alternating fan so front card sits dead-center
+          const xOffset =
+            visibleDepth === 0 ? 0 : visibleDepth % 2 === 1 ? 14 : -14
           const yOffset = visibleDepth * 14
           const scale = 1 - visibleDepth * 0.055
-          const rotate = visibleDepth === 0 ? 0 : visibleDepth % 2 === 1 ? 2.4 : -1.8
-          const opacity = stackPos > 3 ? 0 : 1 - visibleDepth * 0.22
+          const rotate =
+            visibleDepth === 0 ? 0 : visibleDepth % 2 === 1 ? 2.8 : -2.6
+          const opacity = stackPos > 3 ? 0 : 1 - visibleDepth * 0.24
 
           return (
             <motion.div
@@ -304,7 +359,7 @@ export default function AnimatedCardDeck() {
               onMouseMove={isFront ? handleSpotlight : undefined}
               drag={isFront ? 'x' : false}
               dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.42}
+              dragElastic={0.4}
               onDragEnd={isFront ? handleDragEnd : undefined}
               initial={false}
               animate={{
@@ -315,10 +370,10 @@ export default function AnimatedCardDeck() {
                 opacity,
               }}
               whileHover={isFront ? { y: -4, scale: 1.012 } : { scale: scale + 0.015 }}
-              whileDrag={{ cursor: 'grabbing', rotate: -3, scale: 1.03 }}
+              whileDrag={{ cursor: 'grabbing', rotate: -3, scale: 1.025 }}
               transition={{
                 type: 'spring',
-                stiffness: 290,
+                stiffness: 300,
                 damping: 26,
                 mass: 0.9,
               }}
@@ -327,10 +382,11 @@ export default function AnimatedCardDeck() {
                 top: 0,
                 left: 0,
                 right: 0,
+                marginInline: 'auto',
                 zIndex: DECK_CARDS.length - stackPos,
-                transformOrigin: 'center top',
+                transformOrigin: 'center bottom',
               }}
-              className={`k-card k-spotlight-card flex h-[386px] flex-col justify-between rounded-[26px] p-5 sm:h-[380px] sm:p-7 ${
+              className={`k-card k-spotlight-card flex h-[396px] w-full flex-col justify-between rounded-[26px] p-5 sm:h-[388px] sm:p-6 ${
                 isFront ? 'cursor-grab' : 'cursor-pointer'
               }`}
             >
@@ -357,31 +413,31 @@ export default function AnimatedCardDeck() {
                   href={card.href}
                   onClick={(e) => e.stopPropagation()}
                   aria-label={`Jump to ${card.title}`}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.12] text-[#cfd3dd] transition-colors hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.12] text-[#cfd3dd] transition-colors hover:border-white/30 hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <ArrowUpRight size={15} />
                 </a>
               </div>
 
-              {/* Dynamic Bespoke Card Visual */}
-              <div className="relative z-10 my-4">
+              {/* Bespoke Visual Preview */}
+              <div className="relative z-10 my-2.5">
                 <DeckVisual visual={card.visual} />
               </div>
 
-              {/* Card Copy + Stack */}
+              {/* Card Copy + Stack Pills */}
               <div className="relative z-10">
                 <h3 className="font-display text-2xl font-bold tracking-tight text-white">
                   {card.title}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[#9aa0ae] sm:text-[13px]">
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#9aa0ae] sm:text-[13px]">
                   {card.subtitle}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
                   {card.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-[#c5cad6]"
+                      className="rounded-full border border-white/[0.09] bg-white/[0.035] px-2.5 py-0.5 font-mono text-[10px] text-[#cfd3dd]"
                     >
                       {tech}
                     </span>
@@ -393,7 +449,7 @@ export default function AnimatedCardDeck() {
         })}
       </div>
 
-      {/* Interactive Deck Controls */}
+      {/* Centered Deck Controls Aligned to Front Card */}
       <div className="mt-4 flex items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-1.5">
           {DECK_CARDS.map((card, idx) => {
@@ -404,8 +460,8 @@ export default function AnimatedCardDeck() {
                 type="button"
                 onClick={() => bringToFront(idx)}
                 aria-label={`Show card ${card.title}`}
-                className="relative h-1.5 cursor-pointer overflow-hidden rounded-full bg-white/[0.14] transition-all duration-300"
-                style={{ width: isCurrent ? '2.2rem' : '0.65rem' }}
+                className="relative h-1.5 cursor-pointer overflow-hidden rounded-full bg-white/[0.15] transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                style={{ width: isCurrent ? '2.1rem' : '0.6rem' }}
               >
                 {isCurrent && (
                   <motion.span
@@ -421,13 +477,13 @@ export default function AnimatedCardDeck() {
 
         <div className="flex items-center gap-2">
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-[#6d7484] sm:inline">
-            Swipe or click
+            {String(activeCardIdx + 1).padStart(2, '0')} / {String(DECK_CARDS.length).padStart(2, '0')}
           </span>
           <button
             type="button"
             onClick={cyclePrev}
             aria-label="Previous card"
-            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-white/[0.12] bg-white/[0.03] text-[#d6dae4] transition hover:border-white/30 hover:text-white"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-white/[0.12] bg-white/[0.03] text-[#d6dae4] transition hover:border-white/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <ArrowLeft size={14} />
           </button>
@@ -435,7 +491,7 @@ export default function AnimatedCardDeck() {
             type="button"
             onClick={cycleNext}
             aria-label="Next card"
-            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-white/[0.12] bg-white/[0.03] text-[#d6dae4] transition hover:border-white/30 hover:text-white"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-white/[0.12] bg-white/[0.03] text-[#d6dae4] transition hover:border-white/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <ArrowRight size={14} />
           </button>

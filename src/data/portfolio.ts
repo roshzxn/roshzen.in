@@ -7,14 +7,17 @@ import {
   CirclePlay,
   Code2,
   Database,
+  Film,
   GitBranch,
   Globe2,
   GraduationCap,
+  Image,
   Laptop,
   Layers3,
   Mail,
   MonitorSmartphone,
   Palette,
+  Radio,
   Rocket,
   Terminal,
 } from 'lucide-react'
@@ -41,37 +44,87 @@ export const navLinks: NavLink[] = [
 
 export const heroStats: HeroStat[] = [
   { label: 'Track', value: 'CSE Student' },
-  { label: 'Frontend', value: 'React Learner' },
-  { label: 'Programming', value: 'Python Basics' },
-  { label: 'Build Mode', value: 'App Builder' },
+  { label: 'Engineering', value: 'React & Apps' },
+  { label: 'Creative', value: 'Video & Photo' },
+  { label: 'Broadcast', value: 'YT Live & OBS' },
 ]
 
 export const profileHighlights: string[] = [
   'CSE student building real web and app ideas',
   'Frontend developer focused on React and clean UI',
-  'Future software engineer practicing production habits',
+  'Video & photo editor producing YouTube broadcasts',
 ]
 
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Frontend',
     icon: MonitorSmartphone,
+    category: 'engineering',
+    subtitle: 'Responsive interfaces, state & modern UI systems',
     skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS'],
   },
   {
     title: 'Programming',
     icon: Terminal,
+    category: 'engineering',
+    subtitle: 'Core logic, scripting & CS fundamentals',
     skills: ['Python', 'Java Basics', 'C Basics'],
   },
   {
     title: 'Tools',
     icon: Laptop,
+    category: 'engineering',
+    subtitle: 'Workflow, version control & cloud deploys',
     skills: ['GitHub', 'VS Code', 'Ubuntu', 'Vercel'],
   },
   {
     title: 'Learning',
     icon: Brain,
+    category: 'engineering',
+    subtitle: 'Deepening product, data & mobile craft',
     skills: ['DBMS', 'React', 'App Development', 'UI/UX'],
+  },
+  {
+    title: 'Video Editing',
+    icon: Film,
+    category: 'media',
+    subtitle: 'Story-driven cuts, motion & color grading',
+    skills: [
+      'CapCut',
+      'DaVinci Resolve',
+      'Premiere Pro',
+      'After Effects',
+      'Motion Cuts',
+      'Color Grading',
+    ],
+  },
+  {
+    title: 'Photo Editing',
+    icon: Image,
+    category: 'media',
+    subtitle: 'Color balance, retouching & visual graphics',
+    skills: [
+      'Lightroom',
+      'Photoshop',
+      'Snapseed',
+      'Canva',
+      'Retouching',
+      'YouTube Thumbnails',
+    ],
+  },
+  {
+    title: 'Photography & YT Broadcast',
+    icon: Radio,
+    category: 'media',
+    subtitle: 'Composition, live production & stream ops',
+    skills: [
+      'Photography',
+      'Framing & Lighting',
+      'OBS Studio',
+      'YouTube Live Broadcast',
+      'Stream Scenes & Overlays',
+      'Audio Sync',
+    ],
   },
 ]
 
