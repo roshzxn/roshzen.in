@@ -800,6 +800,25 @@
   }
 }
 
+/* 100% solid opaque core for sticky-stacked cards (prevents ghost text bleed-through on mobile & desktop) */
+[data-ui-edition='classic'] .k-solid-stack-card {
+  background:
+    radial-gradient(
+      115% 65% at 88% 0%,
+      rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.12),
+      transparent 56%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.01) 38%,
+      transparent 100%
+    ),
+    #0c0e14 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 [data-ui-edition='classic'] .k-deck-front-glow {
   border-color: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.36) !important;
   box-shadow:

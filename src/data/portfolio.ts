@@ -236,7 +236,7 @@ export const services: ServiceItem[] = [
     points: [
       'Responsive hero & project showcase',
       'Smooth scroll & tactile hover states',
-      'Contact flow & SEO meta setup',
+      'Contact flow & clean deploy setup',
     ],
     stack: ['React', 'Tailwind CSS', 'Motion'],
     contactProjectType: 'Portfolio website',

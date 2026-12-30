@@ -220,7 +220,10 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
   }
 
   useEffect(() => {
-    if (drawerMode && isOpen && !isBooting) {
+    const isFinePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+    if (drawerMode && isOpen && !isBooting && isFinePointer) {
       setFocused(true)
       setFocusTick((prev) => prev + 1)
       const timer = setTimeout(() => {
@@ -499,8 +502,6 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
   }
 
   const scrollToBottom = useCallback(() => {
-    setFocused(true)
-    setFocusTick((prev) => prev + 1)
     setTimeout(() => {
       bodyRef.current?.scrollTo({
         top: bodyRef.current.scrollHeight,
@@ -751,7 +752,8 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
       if (typeof cmd === 'string' && cmd.trim()) {
         soundFX.unlockAudio()
         submitCommandRef.current(cmd.trim())
-        if (terminalRef.current && !isBooting) {
+        const isFinePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+        if (isFinePointer && terminalRef.current && !isBooting) {
           terminalRef.current.focus({ preventScroll: true })
         }
       }
@@ -827,6 +829,10 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
       style={terminalStyle}
       onClick={(e) => {
         soundFX.unlockAudio()
+        const isFinePointer =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+        if (!isFinePointer) return
         const selectionLen =
           typeof window !== 'undefined' ? window.getSelection()?.toString()?.trim()?.length || 0 : 0
         if (selectionLen > 0) return

@@ -136,7 +136,7 @@ function Projects({ projects }: ProjectsProps) {
                 top: `calc(76px + ${Math.min(index, 4) * 14}px)`,
                 zIndex: 10 + index,
               }}
-              className="k-card k-spotlight-card sticky group rounded-[26px] p-5 sm:rounded-[28px] sm:p-8 lg:p-10"
+              className="k-card k-solid-stack-card k-spotlight-card sticky group rounded-[26px] p-5 sm:rounded-[28px] sm:p-8 lg:p-10"
             >
               <div className="relative z-10 grid items-center gap-4 sm:gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
                 {/* Left Content */}

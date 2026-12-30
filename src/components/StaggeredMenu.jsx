@@ -406,9 +406,9 @@ export const StaggeredMenu = ({
               AR
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/[0.12] bg-[#0b0d12] shadow-[0_8px_24px_-10px_rgba(0,0,0,0.8)]">
-                <RoshZenMark className="h-[17px] w-auto" />
+            <span className="inline-flex items-center gap-2">
+              <span className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.2] bg-[linear-gradient(180deg,rgba(255,255,255,0.18),rgba(255,255,255,0.03))] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.45),0_6px_16px_-8px_rgba(0,0,0,0.7)]">
+                <RoshZenMark className="h-[16px] w-auto" />
               </span>
               <RoshZenWordmark className="h-[12px] w-auto" />
             </span>

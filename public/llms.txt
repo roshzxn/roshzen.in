@@ -1,0 +1,36 @@
+# RoshZen — Arun Roshan
+
+> Personal portfolio of Arun Roshan (RoshZen), a Computer Science Engineering student, frontend & mobile app developer, video/photo editor, photographer, and YouTube live broadcast creator based in Chennai, India.
+
+Canonical URL: https://roshzen.in
+
+## Profile
+- **Name:** Arun Roshan (alias: RoshZen)
+- **Location:** Chennai, India
+- **Focus:** React & TypeScript web apps, mobile apps (Kotlin / Flutter), CLI tooling, video editing, photo retouching, photography, and OBS / YouTube Live broadcast production.
+- **Email:** arunroshan1003@gmail.com
+- **GitHub:** https://github.com/roshzxn
+- **LinkedIn:** https://www.linkedin.com/in/arun-roshan-gj/
+- **YouTube:** https://www.youtube.com/@roshzxn
+- **Instagram:** https://instagram.com/rosh.zxn
+
+## Flagship Projects
+- **Zenith — Finance App (`v2.7.0`):** Smart personal & shared family finance Android app with dual-space expense tracking, AI voice entry (Tamil & English), receipt scanning, and Supabase sync. Repo: https://github.com/roshzxn/zenith-app | Latest release: https://github.com/roshzxn/zenith-app/releases/tag/v2.7.0
+- **Study Vault (`v1.3.1`):** Offline-first Flutter academic companion with SQLite & outbox sync, QR peer sharing, and Gemini AI study tutor. Repo: https://github.com/roshzxn/study-vault | Latest release: https://github.com/roshzxn/study-vault/releases/tag/v1.3.1
+- **AGM — Antigravity Multi-Account:** Isolated multi-account session manager and profile switcher for the Google Antigravity CLI (`agy`) on Linux. Repo: https://github.com/roshzxn/antigravity-multi-account
+- **Love Vault:** Private couple memories keepsake web app with chronological notes and Supabase auth. Demo: https://zen-love-vault.lovable.app | Repo: https://github.com/roshzxn/zen-love-vault
+- **RoshZen Portfolio:** Personal cyber-tech portfolio featuring an interactive bash-style terminal (80+ commands), 15+ synced themes, Liquid Glass navbars, live GitHub Release APK syncing, and a Supabase Admin CMS. Repo: https://github.com/roshzxn/roshzen.in
+
+## Capabilities & What I Build
+- **Portfolio Websites:** Responsive personal sites with smooth motion, SEO metadata, Open Graph previews, and clean deployment docs.
+- **Websites:** Fast, accessible websites engineered with technical SEO (`robots.txt`, `sitemap.xml`, Open Graph), AI-search GEO (`llms.txt`, JSON-LD schema), and clean handover documentation.
+- **Link-in-Bio Pages:** Fast mobile-first social link hubs.
+- **React Landing Pages:** Modular React/TypeScript landing pages with semantic HTML and theme tokens.
+- **Student Project Websites:** Academic & hackathon demo sites with architecture docs and README guides.
+- **Simple App UI Concepts:** Clean mobile/web interface flows and dark-surface prototypes.
+- **Video Editing & Reels:** Short-form Reels, long-form cuts, color grading, and motion accents (DaVinci Resolve, Premiere Pro, CapCut, After Effects).
+- **Thumbnails & Live Setup:** Lightroom/Photoshop retouching, YouTube thumbnails, and OBS Studio broadcast scenes.
+
+## Technical Skills
+- **Engineering:** HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Python, Java Basics, C Basics, Kotlin, Flutter, SQLite, Supabase, GitHub, VS Code, Ubuntu, Vercel, Technical SEO, GEO (`llms.txt` / JSON-LD).
+- **Creative & Broadcast:** CapCut, DaVinci Resolve, Premiere Pro, After Effects, Lightroom, Photoshop, Snapseed, Canva, Photography, OBS Studio, YouTube Live Broadcast.

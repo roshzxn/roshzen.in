@@ -67,7 +67,7 @@ export default function ServiceVisualMockup({ visualKey, title }: ServiceVisualM
 
   if (key === 'websites') {
     return (
-      <div className="relative flex min-h-[210px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090b10] p-5">
+      <div className="relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090b10] p-4 sm:min-h-[210px] sm:p-5">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#9aa0ae]">
           <span>Multi-Section Web</span>
           <span className="text-emerald-400">Mobile First</span>

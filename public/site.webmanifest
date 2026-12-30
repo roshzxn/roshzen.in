@@ -1,0 +1,21 @@
+{
+  "name": "RoshZen — Arun Roshan",
+  "short_name": "RoshZen",
+  "description": "Personal portfolio of Arun Roshan (RoshZen): React & mobile apps, video/photo editing, photography, and YouTube live broadcasts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "icons": [
+    {
+      "src": "/roshzen-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/AR Logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

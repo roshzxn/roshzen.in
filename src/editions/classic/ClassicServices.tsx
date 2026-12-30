@@ -25,6 +25,7 @@ function BlueprintSheet({
   exampleProject,
   onStartBuild,
   reducedMotion,
+  isDesktop,
 }: {
   service: ServiceItem
   index: number
@@ -32,9 +33,11 @@ function BlueprintSheet({
   exampleProject: Project | null
   onStartBuild: (service: ServiceItem) => void
   reducedMotion: boolean
+  isDesktop: boolean
 }) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const Icon = service.icon
+  const enableMotion = !reducedMotion
   const isReversed = index % 2 === 1
 
   const { scrollYProgress } = useScroll({
@@ -43,50 +46,62 @@ function BlueprintSheet({
   })
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28 })
 
-  // Drafting-sheet perspective settle on scroll
-  const rotateX = useTransform(smooth, [0, 1], reducedMotion ? [0, 0] : [8, 0])
-  const scale = useTransform(smooth, [0, 1], reducedMotion ? [1, 1] : [0.945, 1])
-  const opacity = useTransform(smooth, [0, 0.35, 1], reducedMotion ? [1, 1, 1] : [0.55, 0.9, 1])
+  // Keep sticky wrapper free of 3D transforms; normal flow on all viewports
+  const rotateX = useTransform(smooth, [0, 1], enableMotion && isDesktop ? [8, 0] : [0, 0])
+  const scale = useTransform(smooth, [0, 1], enableMotion ? [isDesktop ? 0.945 : 0.965, 1] : [1, 1])
 
   // Camera-shutter vertical clip-path wipe on preview mockup
   const shutterClip = useTransform(
     smooth,
     [0.05, 0.85],
-    reducedMotion
-      ? ['inset(0% 0% 0% 0% round 16px)', 'inset(0% 0% 0% 0% round 16px)']
-      : ['inset(0% 0% 72% 0% round 16px)', 'inset(0% 0% 0% 0% round 16px)']
+    enableMotion
+      ? ['inset(0% 0% 62% 0% round 16px)', 'inset(0% 0% 0% 0% round 16px)']
+      : ['inset(0% 0% 0% 0% round 16px)', 'inset(0% 0% 0% 0% round 16px)']
   )
 
   return (
-    <motion.div
+    <div
       ref={sheetRef}
       id={`service-sheet-${index + 1}`}
       data-sheet-index={index}
-      style={{
-        rotateX,
-        scale,
-        opacity,
-        transformPerspective: 1200,
-        transformOrigin: 'center top',
-        top: `calc(88px + ${Math.min(index, 4) * 10}px)`,
-        zIndex: 10 + index,
-      }}
-      className="service-card lg:static sticky"
+      className="service-card relative"
     >
-      <article className="k-card k-border-beam group overflow-hidden rounded-[26px] p-5 sm:rounded-[28px] sm:p-8 lg:p-9">
+      <motion.article
+        initial={isDesktop || reducedMotion ? undefined : { opacity: 0, y: 20 }}
+        whileInView={isDesktop || reducedMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={isDesktop || reducedMotion ? undefined : { once: true, amount: 'some' }}
+        transition={
+          isDesktop || reducedMotion
+            ? undefined
+            : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+        }
+        style={
+          enableMotion && isDesktop
+            ? {
+                rotateX,
+                scale,
+                transformPerspective: 1200,
+                transformOrigin: 'center top',
+              }
+            : enableMotion
+            ? { scale }
+            : undefined
+        }
+        className="k-card k-solid-stack-card k-border-beam group overflow-hidden rounded-[24px] p-5 sm:rounded-[28px] sm:p-8 lg:p-9 will-change-transform"
+      >
         <span className="k-border-beam-ring" aria-hidden="true" />
 
         <div
-          className={`relative z-10 grid items-center gap-6 lg:grid-cols-2 lg:gap-10 ${
+          className={`relative z-10 grid items-center gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-10 ${
             isReversed ? 'lg:[&>*:first-child]:order-2' : ''
           }`}
         >
           {/* Copy & Deliverables */}
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08] sm:pb-4">
               <div className="flex items-center gap-3">
                 <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.04]"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.04] sm:h-10 sm:w-10"
                   style={{ color: 'var(--portfolio-accent, #e50914)' }}
                 >
                   <Icon size={18} />
@@ -104,17 +119,17 @@ function BlueprintSheet({
               </span>
             </div>
 
-            <h3 className="font-display mt-5 text-[clamp(1.45rem,2.8vw,2.2rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+            <h3 className="font-display mt-3.5 text-[clamp(1.35rem,2.8vw,2.2rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white sm:mt-5">
               {service.title}
             </h3>
-            <p className="mt-2.5 text-sm leading-7 text-[#a6acb9]">
+            <p className="mt-2 text-xs leading-6 text-[#a6acb9] sm:mt-2.5 sm:text-sm sm:leading-7">
               {service.description || service.text}
             </p>
 
             {service.points && service.points.length > 0 && (
-              <ul className="mt-4 space-y-1.5">
+              <ul className="mt-3 space-y-1 sm:mt-4 sm:space-y-1.5">
                 {service.points.map((point) => (
-                  <li key={point} className="flex items-center gap-2 text-xs text-[#e1e4eb]">
+                  <li key={point} className="flex items-center gap-2 text-[11.5px] text-[#e1e4eb] sm:text-xs">
                     <Check
                       size={13}
                       className="shrink-0"
@@ -127,11 +142,11 @@ function BlueprintSheet({
             )}
 
             {service.stack && service.stack.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4">
                 {service.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-full border border-white/[0.1] bg-white/[0.035] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#a9b0bd]"
+                    className="rounded-full border border-white/[0.1] bg-white/[0.035] px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#a9b0bd] sm:text-[10px]"
                   >
                     {tech}
                   </span>
@@ -139,11 +154,11 @@ function BlueprintSheet({
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => onStartBuild(service)}
-                className="k-btn-primary inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-semibold tracking-tight active:scale-[0.97]"
+                className="k-btn-primary inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-tight active:scale-[0.97] sm:min-h-[42px] sm:px-5"
               >
                 Start this build
                 <ArrowRight size={13} />
@@ -152,7 +167,7 @@ function BlueprintSheet({
               {exampleProject && (
                 <a
                   href="#projects"
-                  className="k-btn-secondary inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium tracking-tight"
+                  className="k-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium tracking-tight sm:min-h-[42px] sm:px-4"
                 >
                   <span>Example: {exampleProject.title.split('—')[0].trim()}</span>
                   {exampleProject.releaseTag && (
@@ -175,8 +190,8 @@ function BlueprintSheet({
             <ServiceVisualMockup visualKey={service.visualKey} title={service.title} />
           </motion.div>
         </div>
-      </article>
-    </motion.div>
+      </motion.article>
+    </div>
   )
 }
 
@@ -184,6 +199,15 @@ function Services({ services, projects = [], indexLabel = '06' }: ServicesProps)
   const sectionRef = useRef<HTMLElement>(null)
   const prefersReduced = Boolean(useReducedMotion())
   const [activeIdx, setActiveIdx] = useState(0)
+  const [isDesktop, setIsDesktop] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -283,6 +307,7 @@ function Services({ services, projects = [], indexLabel = '06' }: ServicesProps)
                   exampleProject={example}
                   onStartBuild={handleStartBuild}
                   reducedMotion={prefersReduced}
+                  isDesktop={isDesktop}
                 />
               )
             })}

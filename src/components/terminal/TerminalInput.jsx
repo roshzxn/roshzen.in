@@ -51,9 +51,12 @@ function TerminalInput({
     }, 0)
   }, [value.length])
 
-  // Force focus input whenever focusTick triggers (or initial focus flips true)
+  // Auto-focus input on desktop fine pointers only (mobile opens keyboard only when tapping prompt row directly)
   useEffect(() => {
-    if (focused || focusTick > 0) {
+    const isFinePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+    if (isFinePointer && (focused || focusTick > 0)) {
       const inp = inputRef.current
       if (inp) {
         try {

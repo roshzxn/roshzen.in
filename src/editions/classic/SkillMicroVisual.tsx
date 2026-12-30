@@ -492,7 +492,7 @@ function VideoEditingVisual({ externalProgress }: { externalProgress?: number })
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
-        className="relative cursor-ew-resize touch-none select-none space-y-1.5 rounded-xl border border-white/[0.06] bg-black/40 p-2.5 pt-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        className="relative cursor-ew-resize touch-pan-y select-none space-y-1.5 rounded-xl border border-white/[0.06] bg-black/40 p-2.5 pt-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
       >
         {/* Ruler ticks */}
         <div className="pointer-events-none absolute inset-x-2.5 top-1.5 flex justify-between font-mono text-[8px] text-[#6d7484]">
@@ -733,11 +733,14 @@ function PhotoEditingVisual({ externalProgress }: { externalProgress?: number })
           value={split}
           aria-label="Compare raw and graded color split"
           onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.currentTarget.blur()}
+          onTouchEnd={(e) => e.currentTarget.blur()}
           onChange={(e) => {
             setManualOverride(true)
             setSplit(Number(e.target.value))
           }}
-          className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+          className="absolute inset-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
         />
       </div>
     </div>
