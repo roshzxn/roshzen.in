@@ -67,14 +67,10 @@ function BlueprintSheet({
       className="service-card relative"
     >
       <motion.article
-        initial={isDesktop || reducedMotion ? undefined : { opacity: 0, y: 20 }}
-        whileInView={isDesktop || reducedMotion ? undefined : { opacity: 1, y: 0 }}
-        viewport={isDesktop || reducedMotion ? undefined : { once: true, amount: 'some' }}
-        transition={
-          isDesktop || reducedMotion
-            ? undefined
-            : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
-        }
+        initial={reducedMotion ? false : { opacity: 0.92, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
         style={
           enableMotion && isDesktop
             ? {
@@ -199,7 +195,11 @@ function Services({ services, projects = [], indexLabel = '06' }: ServicesProps)
   const sectionRef = useRef<HTMLElement>(null)
   const prefersReduced = Boolean(useReducedMotion())
   const [activeIdx, setActiveIdx] = useState(0)
-  const [isDesktop, setIsDesktop] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true
+  )
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
