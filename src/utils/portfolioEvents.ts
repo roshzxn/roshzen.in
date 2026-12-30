@@ -18,6 +18,18 @@ export const PORTFOLIO_DATA_EVENT = 'portfolio-data-change'
 export const OPEN_TERMINAL_EVENT = 'roshzen-open-terminal'
 export const NAVIGATE_SECTION_EVENT = 'roshzen-navigate-section'
 export const SWITCH_EDITION_EVENT = 'roshzen-switch-edition'
+export const SELECT_PROJECT_TYPE_EVENT = 'roshzen-select-project-type'
+
+export function selectContactProjectType(projectType: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.dispatchEvent(
+      new CustomEvent(SELECT_PROJECT_TYPE_EVENT, { detail: { projectType } })
+    )
+  } catch {
+    // Ignore
+  }
+}
 
 export function openHoloTerminal(): void {
   if (typeof window === 'undefined') return

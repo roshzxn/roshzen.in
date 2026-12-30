@@ -4,8 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  Check,
   Film,
-  Layers,
   Radio,
   Shield,
   Sparkles,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react'
 import arunAvatar from '../../assets/arun-roshan-avatar.webp'
 import { RoshZenMark } from '../../components/RoshZenLogo'
+import { FALLBACK_RELEASES, type ReleaseMap } from '../../utils/githubReleases'
 
 interface DeckCard {
   id: string
@@ -25,10 +27,10 @@ interface DeckCard {
   stack: string[]
   accentLabel: string
   icon: typeof Sparkles
-  visual: 'profile' | 'zenith' | 'lovevault' | 'agm' | 'media' | 'terminal'
+  visual: 'profile' | 'zenith' | 'studyvault' | 'agm' | 'media' | 'terminal'
 }
 
-const DECK_CARDS: DeckCard[] = [
+const BASE_DECK_CARDS: DeckCard[] = [
   {
     id: 'profile',
     index: '01',
@@ -49,21 +51,21 @@ const DECK_CARDS: DeckCard[] = [
     subtitle: 'Dual-space personal & family expense tracker with AI voice entry and receipt scanning.',
     href: '#projects',
     stack: ['Kotlin', 'Compose', 'Supabase'],
-    accentLabel: 'v2.0 Live',
+    accentLabel: 'v2.7.0 Release',
     icon: Wallet,
     visual: 'zenith',
   },
   {
-    id: 'love-vault',
+    id: 'study-vault',
     index: '03',
-    tag: 'Web App',
-    title: 'Love Vault',
-    subtitle: 'Private keepsake timeline for moments & notes with encrypted Supabase authentication.',
+    tag: 'Flutter App',
+    title: 'Study Vault',
+    subtitle: 'Offline-first academic companion with SQLite sync, QR peer sharing & Gemini AI study tutor.',
     href: '#projects',
-    stack: ['React', 'TypeScript', 'Tailwind'],
-    accentLabel: 'Live Demo',
-    icon: Layers,
-    visual: 'lovevault',
+    stack: ['Flutter', 'SQLite', 'Gemini AI'],
+    accentLabel: 'v1.3.1 Release',
+    icon: BookOpen,
+    visual: 'studyvault',
   },
   {
     id: 'agm',
@@ -173,30 +175,35 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
     )
   }
 
-  if (visual === 'lovevault') {
+  if (visual === 'studyvault') {
     return (
-      <div className="space-y-2 rounded-2xl border border-white/[0.08] bg-black/40 p-3.5">
-        {[
-          { label: 'Private Vault Sync', time: 'AES · Auth' },
-          { label: 'Memory Timeline', time: 'Ordered' },
-          { label: 'Shared Milestones', time: 'Realtime' },
-        ].map((row, idx) => (
-          <div
-            key={row.label}
-            className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-1.5 font-mono text-[11px]"
-          >
-            <span className="flex items-center gap-2 text-[#e8eaef]">
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  background: idx === 0 ? 'var(--portfolio-accent, #e50914)' : '#6e7688',
-                }}
-              />
-              {row.label}
-            </span>
-            <span className="text-[10px] text-[#7e8494]">{row.time}</span>
-          </div>
-        ))}
+      <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-black/40 p-3.5">
+        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#8d94a5]">
+          <span>Offline Study Packs</span>
+          <span style={{ color: 'var(--portfolio-accent, #e50914)' }}>Gemini Tutor</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {['DBMS Notes', 'OS Slides', 'QR Share', 'AI Quiz'].map((pack, idx) => (
+            <div
+              key={pack}
+              className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 font-mono text-[10px] text-[#e8eaef]"
+              style={
+                idx === 3
+                  ? {
+                      borderColor: 'rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.4)',
+                      background: 'rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.12)',
+                    }
+                  : undefined
+              }
+            >
+              <span className="truncate">{pack}</span>
+              <Check size={11} className="shrink-0 text-emerald-400" />
+            </div>
+          ))}
+        </div>
+        <div className="font-mono text-[9.5px] text-[#7e8494]">
+          SQLite Outbox → Supabase Cloud Sync
+        </div>
       </div>
     )
   }
@@ -277,8 +284,29 @@ function DeckVisual({ visual }: { visual: DeckCard['visual'] }) {
   )
 }
 
-export default function AnimatedCardDeck() {
-  const [order, setOrder] = useState<number[]>(() => DECK_CARDS.map((_, i) => i))
+export default function AnimatedCardDeck({ releases = FALLBACK_RELEASES }: { releases?: ReleaseMap }) {
+  const zenithRelease = releases['roshzxn/zenith-app']
+  const studyRelease = releases['roshzxn/study-vault']
+
+  const deckCards: DeckCard[] = BASE_DECK_CARDS.map((card) => {
+    if (card.id === 'zenith' && zenithRelease) {
+      const sizePart = zenithRelease.apkSizeMb ? ` · ${zenithRelease.apkSizeMb.toFixed(1)} MB` : ''
+      return {
+        ...card,
+        accentLabel: `${zenithRelease.tag}${sizePart} APK`,
+      }
+    }
+    if (card.id === 'study-vault' && studyRelease) {
+      const sizePart = studyRelease.apkSizeMb ? ` · ${studyRelease.apkSizeMb.toFixed(1)} MB` : ''
+      return {
+        ...card,
+        accentLabel: `${studyRelease.tag}${sizePart} APK`,
+      }
+    }
+    return card
+  })
+
+  const [order, setOrder] = useState<number[]>(() => BASE_DECK_CARDS.map((_, i) => i))
   const [paused, setPaused] = useState(false)
 
   const cycleNext = useCallback(() => {
@@ -337,7 +365,7 @@ export default function AnimatedCardDeck() {
       {/* Symmetric 3D-Fanned Card Stack Container */}
       <div className="relative h-[438px] w-full sm:h-[432px]">
         {order.map((cardIdx, stackPos) => {
-          const card = DECK_CARDS[cardIdx]
+          const card = deckCards[cardIdx]
           const Icon = card.icon
           const isFront = stackPos === 0
           const visibleDepth = Math.min(stackPos, 3)
@@ -384,7 +412,7 @@ export default function AnimatedCardDeck() {
                 left: 0,
                 right: 0,
                 marginInline: 'auto',
-                zIndex: DECK_CARDS.length - stackPos,
+                zIndex: deckCards.length - stackPos,
                 transformOrigin: 'center bottom',
               }}
               className={`k-card k-spotlight-card flex h-[396px] w-full flex-col justify-between rounded-[26px] p-5 sm:h-[388px] sm:p-6 ${
@@ -457,7 +485,7 @@ export default function AnimatedCardDeck() {
       {/* Centered Deck Controls Aligned to Front Card */}
       <div className="mt-4 flex items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-1.5">
-          {DECK_CARDS.map((card, idx) => {
+          {deckCards.map((card, idx) => {
             const isCurrent = idx === activeCardIdx
             return (
               <button
@@ -482,7 +510,7 @@ export default function AnimatedCardDeck() {
 
         <div className="flex items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8c93a3] tabular-nums">
-            {String(activeCardIdx + 1).padStart(2, '0')} / {String(DECK_CARDS.length).padStart(2, '0')}
+            {String(activeCardIdx + 1).padStart(2, '0')} / {String(deckCards.length).padStart(2, '0')}
           </span>
           <button
             type="button"

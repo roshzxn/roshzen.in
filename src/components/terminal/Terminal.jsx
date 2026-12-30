@@ -751,8 +751,8 @@ function Terminal({ drawerMode = false, isOpen = true, onRequestClose } = {}) {
       if (typeof cmd === 'string' && cmd.trim()) {
         soundFX.unlockAudio()
         submitCommandRef.current(cmd.trim())
-        if (inputRef.current && !isBooting) {
-          inputRef.current.focus({ preventScroll: true })
+        if (terminalRef.current && !isBooting) {
+          terminalRef.current.focus({ preventScroll: true })
         }
       }
     }

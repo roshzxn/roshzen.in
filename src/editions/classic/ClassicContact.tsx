@@ -1,8 +1,9 @@
-import { useState, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { ArrowUpRight, Check, CheckCircle2, Copy, Loader2, Send, XCircle } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
 import { useContactForm } from '../../hooks/useContactForm'
+import { SELECT_PROJECT_TYPE_EVENT } from '../../utils/portfolioEvents'
 import type { SocialLink } from '../../types/portfolio'
 
 interface ContactProps {
@@ -11,8 +12,28 @@ interface ContactProps {
 }
 
 function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
-  const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm()
+  const [preselectedType, setPreselectedType] = useState<string | undefined>(undefined)
+  const [highlightSelect, setHighlightSelect] = useState(false)
+  const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm(preselectedType)
   const [copiedEmail, setCopiedEmail] = useState(false)
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const handleSelectProjectType = (e: Event) => {
+      const nextType = (e as CustomEvent<{ projectType?: string }>).detail?.projectType
+      if (!nextType) return
+      setPreselectedType(nextType)
+      setHighlightSelect(true)
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => setHighlightSelect(false), 1600)
+    }
+
+    window.addEventListener(SELECT_PROJECT_TYPE_EVENT, handleSelectProjectType)
+    return () => {
+      window.removeEventListener(SELECT_PROJECT_TYPE_EVENT, handleSelectProjectType)
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
 
   const emailItem = socialLinks.find((item) => item.label.toLowerCase() === 'email')
 
@@ -193,12 +214,23 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
                 value={form.projectType}
                 onChange={handleChange}
                 className="contact-input font-sans normal-case tracking-normal"
+                style={
+                  highlightSelect
+                    ? {
+                        borderColor: 'var(--portfolio-accent, #e50914)',
+                        boxShadow:
+                          '0 0 0 3px rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.24)',
+                      }
+                    : undefined
+                }
                 disabled={status === 'loading'}
               >
                 <option value="Portfolio website">Portfolio website</option>
                 <option value="React app idea">React app idea</option>
                 <option value="Web Applications">Web Applications</option>
                 <option value="Student project">Student project</option>
+                <option value="Video & Photo Editing">Video &amp; Photo Editing</option>
+                <option value="Live Broadcast Setup">Live Broadcast Setup</option>
                 <option value="Creative design idea">Creative design idea</option>
                 <option value="Other">Other</option>
               </select>

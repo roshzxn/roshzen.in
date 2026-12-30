@@ -112,6 +112,169 @@
   backdrop-filter: blur(20px) saturate(150%);
 }
 
+/* ---------- Desktop Liquid Glass Navbar Capsule (Classic Only) ---------- */
+
+[data-ui-edition='classic'] .k-liquid-nav {
+  position: relative;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.035) 36%,
+      rgba(12, 14, 20, 0.28) 100%
+    );
+  box-shadow:
+    0 22px 54px -18px rgba(0, 0, 0, 0.72),
+    0 4px 16px -6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.46),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.08);
+  backdrop-filter: blur(24px) saturate(195%) brightness(1.08);
+  transition:
+    max-width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 320ms ease,
+    border-color 320ms ease,
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-ui-edition='classic'] .k-liquid-nav.is-scrolled {
+  border-color: rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 30%,
+      rgba(10, 12, 18, 0.52) 100%
+    );
+  box-shadow:
+    0 26px 60px -16px rgba(0, 0, 0, 0.84),
+    0 8px 24px -12px rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.2),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Masked specular meniscus bevel rim */
+[data-ui-edition='classic'] .k-liquid-nav::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.1) 28%,
+    rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.24) 55%,
+    rgba(255, 255, 255, 0.08) 78%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+/* Interactive cursor-tracking specular glass glare */
+[data-ui-edition='classic'] .k-liquid-nav::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    220px 80px at var(--glass-x, 50%) var(--glass-y, 0%),
+    rgba(255, 255, 255, 0.2),
+    rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.06) 45%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ui-edition='classic'] .k-liquid-nav:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Recessed inner glass link channel */
+[data-ui-edition='classic'] .k-liquid-channel {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 10, 14, 0.22);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.32),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Convex active droplet bead */
+[data-ui-edition='classic'] .k-liquid-droplet {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.12) 55%,
+      rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.16) 100%
+    );
+  box-shadow:
+    0 6px 18px -6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Matching mini optical glass capsule (logo mark) */
+[data-ui-edition='classic'] .k-liquid-chip {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.42),
+    0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* Matching Liquid Glass primary CTA pill inside navbar */
+[data-ui-edition='classic'] .k-liquid-cta {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(180deg, #ffffff 0%, #e7eaf0 100%);
+  color: #08090c;
+  box-shadow:
+    0 8px 22px -10px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+[data-ui-edition='classic'] .k-liquid-cta:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.75);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--portfolio-accent-light-rgb, 255, 84, 93), 0.95) 0%,
+    var(--portfolio-accent, #e50914) 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    0 12px 26px -10px rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.6),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
+}
+
 /* ---------- Pro Anodized Card Surface + Spotlight Sheen ---------- */
 
 @layer components {
@@ -160,6 +323,136 @@
 
 [data-ui-edition='classic'] .k-spotlight-card:hover::before {
   opacity: 1;
+}
+
+/* Traveling theme-synced border beam (GPU transform rotation) */
+[data-ui-edition='classic'] .k-border-beam {
+  position: relative;
+}
+
+[data-ui-edition='classic'] .k-border-beam-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+[data-ui-edition='classic'] .k-border-beam:hover > .k-border-beam-ring,
+[data-ui-edition='classic'] .k-border-beam.is-beam-active > .k-border-beam-ring,
+[data-ui-edition='classic'] .k-border-beam:focus-within > .k-border-beam-ring {
+  opacity: 1;
+}
+
+[data-ui-edition='classic'] .k-border-beam-ring::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 235deg,
+    rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.35) 285deg,
+    rgba(var(--portfolio-accent-light-rgb, 255, 84, 93), 0.92) 325deg,
+    rgba(255, 255, 255, 0.72) 342deg,
+    transparent 360deg
+  );
+  animation: k-beam-spin 5.4s linear infinite;
+  will-change: transform;
+}
+
+/* Dual-track kinetic tool marquee */
+[data-ui-edition='classic'] .k-skill-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+
+[data-ui-edition='classic'] .k-skill-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  gap: 0.625rem;
+  animation: k-marquee-left 34s linear infinite;
+  will-change: transform;
+}
+
+[data-ui-edition='classic'] .k-skill-marquee-track.is-reverse {
+  animation-name: k-marquee-right;
+  animation-duration: 38s;
+}
+
+[data-ui-edition='classic'] .k-skill-marquee:hover .k-skill-marquee-track,
+[data-ui-edition='classic'] .k-skill-marquee:focus-within .k-skill-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Linear-style focus/dim sibling contrast on fine-pointer hover */
+@media (hover: hover) and (pointer: fine) {
+  [data-ui-edition='classic'] .k-focus-dim > .k-focus-item {
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-ui-edition='classic'] .k-focus-dim:hover > .k-focus-item:not(:hover):not(.is-focused) {
+    opacity: 0.72;
+  }
+}
+
+/* Subtle dark photographic grid surface for color-grade split preview */
+[data-ui-edition='classic'] .k-photo-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Edit Suite IDE architectural grid backing */
+[data-ui-edition='classic'] .k-ide-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Cinema viewfinder corner reticles */
+[data-ui-edition='classic'] .k-viewfinder-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  border-color: rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.72);
+}
+
+/* Giant architectural blueprint outline watermark */
+[data-ui-edition='classic'] .k-blueprint-watermark {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.065);
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Smooth horizontal snap carousel on mobile */
+[data-ui-edition='classic'] .k-filmstrip-snap {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-ui-edition='classic'] .k-filmstrip-snap > * {
+  scroll-snap-align: center;
 }
 
 /* Foil holographic sweep for certificates */
@@ -440,6 +733,21 @@
   to { transform: translate3d(0, 0, 0); }
 }
 
+@keyframes k-marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes k-marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes k-beam-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @keyframes cursor-ripple {
   from { opacity: 0.8; transform: scale(0.6); }
   to { opacity: 0; transform: scale(4); }
@@ -528,6 +836,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui-edition='classic'] .motion-strip-track,
+  [data-ui-edition='classic'] .k-skill-marquee-track,
+  [data-ui-edition='classic'] .k-border-beam-ring::before,
   [data-ui-edition='classic'] .binary-field,
   [data-ui-edition='classic'] .binary-field span,
   [data-ui-edition='classic'] .k-wave-bar {
