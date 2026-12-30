@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, lazy, Suspense, useRef } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense, useRef } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import ClassicPortfolio from './editions/classic/ClassicPortfolio'
 import ClassicPreloader from './editions/classic/ClassicPreloader'
 
@@ -23,6 +23,8 @@ import {
   fetchCustomProjectsEnabled,
 } from './private-links/lib/projectService'
 
+import { useGitHubReleases } from './hooks/useGitHubReleases'
+import { enrichProjectsWithReleases } from './utils/githubReleases'
 import { projects as initialProjects } from './data/portfolio'
 import { defaultCertificates } from './data/certificates'
 import type { Project } from './types/portfolio'
@@ -222,13 +224,19 @@ function App() {
     }
   }, [])
 
-  const activeProjects = customProjectsEnabled
-    ? dynamicProjects.filter((p) => p.is_active !== false)
-    : dynamicProjects.filter((p) => p.is_active !== false && p.is_custom !== true)
+  const releases = useGitHubReleases()
+
+  const activeProjects = useMemo(() => {
+    const filtered = customProjectsEnabled
+      ? dynamicProjects.filter((p) => p.is_active !== false)
+      : dynamicProjects.filter((p) => p.is_active !== false && p.is_custom !== true)
+    return enrichProjectsWithReleases(filtered, releases)
+  }, [customProjectsEnabled, dynamicProjects, releases])
   const hasCertificates = dynamicCertificates.some((c) => c.is_active !== false)
 
   return (
-    <AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
       <div
         className={`relative isolate min-h-screen overflow-x-clip ${
           uiEdition === 'spiderverse'
@@ -309,6 +317,7 @@ function App() {
             activeProjects={activeProjects}
             dynamicCertificates={dynamicCertificates}
             hasCertificates={hasCertificates}
+            releases={releases}
           />
         )}
 
@@ -328,7 +337,8 @@ function App() {
           </Suspense>
         )}
       </div>
-    </AuthProvider>
+      </AuthProvider>
+    </MotionConfig>
   )
 }
 

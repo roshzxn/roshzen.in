@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import TypingTerminal from '../../components/TypingTerminal'
 import AnimatedCardDeck from './AnimatedCardDeck'
 import type { HeroStat } from '../../types/portfolio'
+import type { ReleaseMap } from '../../utils/githubReleases'
 
 const resumeUrl = '/AR-resume.pdf'
 
@@ -73,9 +74,10 @@ function TypingRoles() {
 interface HeroProps {
   heroStats: HeroStat[]
   techBadges: string[]
+  releases?: ReleaseMap
 }
 
-function Hero({ heroStats, techBadges }: HeroProps) {
+function Hero({ heroStats, techBadges, releases }: HeroProps) {
   const runQuickCommand = (cmd: string) => {
     window.dispatchEvent(
       new CustomEvent('roshzen-terminal-run', { detail: { command: cmd } })
@@ -187,7 +189,7 @@ function Hero({ heroStats, techBadges }: HeroProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.78, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
-            <AnimatedCardDeck />
+            <AnimatedCardDeck releases={releases} />
           </motion.div>
         </div>
 

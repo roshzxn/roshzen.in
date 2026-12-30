@@ -31,6 +31,10 @@ export interface Project {
   features: string[]
   github?: string
   live?: string
+  releaseTag?: string
+  apkUrl?: string
+  apkSizeMb?: number
+  releaseDownloads?: number
   is_active?: boolean
   is_custom?: boolean
   position?: number
@@ -84,6 +88,18 @@ export interface ServiceItem {
   icon: LucideIcon
   description?: string
   points?: string[]
+  stack?: string[]
+  contactProjectType?: string
+  exampleProjectId?: string
+  visualKey?:
+    | 'portfolio'
+    | 'websites'
+    | 'links'
+    | 'landing'
+    | 'student'
+    | 'app-ui'
+    | 'video'
+    | 'broadcast'
 }
 
 export interface SocialLink {

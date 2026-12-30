@@ -1,6 +1,6 @@
 import { useState, useMemo, type MouseEvent } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUpRight, GitBranch, LockKeyhole } from 'lucide-react'
+import { ArrowUpRight, Download, GitBranch, LockKeyhole, Tag } from 'lucide-react'
 import SectionHeader from './ClassicSectionHeader'
 import ProjectVisualMockup from './ProjectVisualMockup'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
@@ -81,7 +81,7 @@ function Projects({ projects }: ProjectsProps) {
         />
 
         {/* Animated layoutId Sliding Filter Tabs (swipeable on mobile) */}
-        <div className="no-scrollbar -mx-3 mb-8 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:mb-10 sm:flex-wrap sm:px-0 lg:mb-14 lg:justify-end">
+        <div className="no-scrollbar isolate -mx-3 mb-8 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:mb-10 sm:flex-wrap sm:px-0 lg:mb-14 lg:justify-end">
           {allTags.map((tag) => {
             const isActive = selectedTag === tag
             return (
@@ -97,13 +97,13 @@ function Projects({ projects }: ProjectsProps) {
                   <motion.span
                     layoutId="project-filter-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-[#f5f6f8]"
+                    className="absolute inset-0 z-0 rounded-full bg-[#f5f6f8]"
                   />
                 )}
                 {!isActive && (
-                  <span className="absolute inset-0 -z-10 rounded-full border border-white/[0.09]" />
+                  <span className="absolute inset-0 z-0 rounded-full border border-white/[0.09]" />
                 )}
-                {tag}
+                <span className="relative z-10">{tag}</span>
               </button>
             )
           })}
@@ -148,11 +148,24 @@ function Projects({ projects }: ProjectsProps) {
                     >
                       Project {String(index + 1).padStart(2, '0')}
                     </span>
-                    {project.live && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 text-[10px] text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        Live
+                    {project.releaseTag ? (
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold text-white"
+                        style={{
+                          borderColor: 'rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.45)',
+                          background: 'rgba(var(--portfolio-accent-rgb, 229, 9, 20), 0.14)',
+                        }}
+                      >
+                        <Tag size={10} style={{ color: 'var(--portfolio-accent, #e50914)' }} />
+                        {project.releaseTag}
                       </span>
+                    ) : (
+                      project.live && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 text-[10px] text-emerald-400">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                          Live
+                        </span>
+                      )
                     )}
                     {project.is_custom && (
                       <span className="rounded-full border border-white/[0.12] px-2.5 py-0.5 text-[10px] text-[#cfd3dd]">
@@ -194,18 +207,28 @@ function Projects({ projects }: ProjectsProps) {
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-2 sm:mt-7 sm:gap-2.5">
-                    {project.live || project.github ? (
+                    {project.apkUrl || project.live || project.github ? (
                       <>
+                        {project.apkUrl && (
+                          <ProjectAction href={project.apkUrl} icon={Download} primary>
+                            Download APK
+                            {project.apkSizeMb ? ` · ${project.apkSizeMb.toFixed(1)} MB` : ''}
+                          </ProjectAction>
+                        )}
                         {project.live && (
-                          <ProjectAction href={project.live} icon={ArrowUpRight} primary>
-                            Live Demo
+                          <ProjectAction
+                            href={project.live}
+                            icon={ArrowUpRight}
+                            primary={!project.apkUrl}
+                          >
+                            {project.releaseTag ? `Release ${project.releaseTag}` : 'Live Demo'}
                           </ProjectAction>
                         )}
                         {project.github && (
                           <ProjectAction
                             href={project.github}
                             icon={GitBranch}
-                            primary={!project.live}
+                            primary={!project.apkUrl && !project.live}
                           >
                             Source Code
                           </ProjectAction>

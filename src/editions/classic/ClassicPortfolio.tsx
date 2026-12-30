@@ -24,18 +24,21 @@ import {
   techBadges,
 } from '../../data/portfolio'
 import type { Project } from '../../types/portfolio'
+import type { ReleaseMap } from '../../utils/githubReleases'
 import './classic.css'
 
 interface ClassicPortfolioProps {
   activeProjects: Project[]
   dynamicCertificates: CertificateItem[]
   hasCertificates: boolean
+  releases?: ReleaseMap
 }
 
 export default function ClassicPortfolio({
   activeProjects,
   dynamicCertificates,
   hasCertificates,
+  releases,
 }: ClassicPortfolioProps) {
   return (
     <>
@@ -60,9 +63,9 @@ export default function ClassicPortfolio({
       <div className="relative z-10">
         <ClassicNavbar hasCertificates={hasCertificates} />
         <main>
-          <ClassicHero heroStats={heroStats} techBadges={techBadges} />
+          <ClassicHero heroStats={heroStats} techBadges={techBadges} releases={releases} />
           <ClassicAbout highlights={profileHighlights} principles={designPrinciples} />
-          <ClassicSkills skillGroups={skillGroups} />
+          <ClassicSkills skillGroups={skillGroups} projects={activeProjects} />
           <ClassicProjects projects={activeProjects} />
           {hasCertificates && <ClassicCertificates certificates={dynamicCertificates} />}
           <ClassicJourney
@@ -71,6 +74,7 @@ export default function ClassicPortfolio({
           />
           <ClassicServices
             services={services}
+            projects={activeProjects}
             indexLabel={hasCertificates ? '06' : '05'}
           />
           <ClassicContact

@@ -93,7 +93,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
         </div>
 
         {issuers.length > 2 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="isolate flex flex-wrap items-center gap-1.5">
             {issuers.map((issuer) => {
               const count =
                 issuer === 'ALL'
@@ -114,14 +114,14 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
                     <motion.span
                       layoutId="cert-filter-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#f5f6f8]"
+                      className="absolute inset-0 z-0 rounded-full bg-[#f5f6f8]"
                     />
                   )}
                   {!isActive && (
-                    <span className="absolute inset-0 -z-10 rounded-full border border-white/[0.09]" />
+                    <span className="absolute inset-0 z-0 rounded-full border border-white/[0.09]" />
                   )}
-                  <span>{issuer}</span>
-                  <span className="text-[10px] tabular-nums opacity-70">{count}</span>
+                  <span className="relative z-10">{issuer}</span>
+                  <span className="relative z-10 text-[10px] tabular-nums opacity-70">{count}</span>
                 </button>
               )
             })}
