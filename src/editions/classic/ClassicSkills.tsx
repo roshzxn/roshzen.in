@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import SkillMicroVisual from './SkillMicroVisual'
 import type { Project, SkillGroup } from '../../types/portfolio'
 
@@ -383,6 +384,15 @@ function DesktopEditSuite({
           aria-hidden="true"
         />
 
+        {/* Dual-Row Opposing Scroll Watermark */}
+        <SectionWatermark
+          targetRef={trackRef}
+          words={['FRONTEND', 'PYTHON', 'EDITING', 'PHOTO', 'LIVE']}
+          echoWords={['CODE', 'CINEMA', 'BROADCAST']}
+          direction="normal"
+          className="top-24 sm:top-28"
+        />
+
         {/* Cinema Viewfinder Shutter Wipe Layer */}
         <div
           className="pointer-events-none absolute inset-x-5 bottom-28 top-24 z-0 rounded-[24px] border border-white/[0.06]"
@@ -650,6 +660,7 @@ function MobileSnapCarousel({
 }
 
 function Skills({ skillGroups, projects = [] }: SkillsProps) {
+  const gridSectionRef = useRef<HTMLDivElement>(null)
   const prefersReduced = useReducedMotion()
   const [filter, setFilter] = useState<SkillFilter>('all')
   const [viewMode, setViewMode] = useState<ViewMode>('filmstrip')
@@ -910,10 +921,19 @@ function Skills({ skillGroups, projects = [] }: SkillsProps) {
 
       {/* Mobile Filmstrip Snap Carousel + Desktop Grid Mode */}
       <div
-        className={`section-shell ${
+        ref={gridSectionRef}
+        className={`section-shell relative ${
           viewMode === 'filmstrip' ? 'py-4 lg:hidden' : 'py-16 sm:py-24 md:py-28'
         }`}
       >
+        <SectionWatermark
+          targetRef={gridSectionRef}
+          words={['FRONTEND', 'PYTHON', 'EDITING', 'PHOTO', 'LIVE']}
+          echoWords={['CODE', 'CINEMA', 'BROADCAST']}
+          direction="normal"
+          className={viewMode === 'filmstrip' ? 'top-2 lg:hidden' : 'top-14 sm:top-20'}
+        />
+        <div className="relative z-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeader
             indexLabel="02"
@@ -1112,6 +1132,7 @@ function Skills({ skillGroups, projects = [] }: SkillsProps) {
             </AnimatePresence>
           </>
         )}
+        </div>
       </div>
     </section>
   )

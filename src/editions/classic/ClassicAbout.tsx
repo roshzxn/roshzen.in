@@ -1,8 +1,9 @@
-import { useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, Check } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import type { Principle } from '../../types/portfolio'
 
 const PRINCIPLE_DETAILS: Record<string, string> = {
@@ -22,6 +23,7 @@ interface AboutProps {
 }
 
 function About({ highlights, principles }: AboutProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const [expandedIdx, setExpandedIdx] = useState(0)
 
   const handleSpotlight = (e: MouseEvent<HTMLElement>) => {
@@ -31,7 +33,14 @@ function About({ highlights, principles }: AboutProps) {
   }
 
   return (
-    <section id="about" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+    <section id="about" ref={sectionRef} className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+      <SectionWatermark
+        targetRef={sectionRef}
+        words={['BUILDER', 'STUDENT', 'CREATOR', 'CHENNAI', 'CRAFT']}
+        echoWords={['CODE', 'DESIGN', 'MEDIA']}
+        direction="normal"
+      />
+      <div className="relative z-10">
       <SectionHeader
         indexLabel="01"
         eyebrow="About"
@@ -151,6 +160,7 @@ function About({ highlights, principles }: AboutProps) {
             )
           })}
         </Reveal>
+      </div>
       </div>
     </section>
   )

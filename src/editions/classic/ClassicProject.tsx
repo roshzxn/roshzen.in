@@ -1,7 +1,8 @@
-import { useState, useMemo, type MouseEvent } from 'react'
+import { useState, useMemo, useRef, type MouseEvent } from 'react'
 import { motion } from 'motion/react'
 import { ArrowUpRight, Download, GitBranch, LockKeyhole, Tag } from 'lucide-react'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import ProjectVisualMockup from './ProjectVisualMockup'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import type { Project } from '../../types/portfolio'
@@ -49,6 +50,7 @@ interface ProjectsProps {
 }
 
 function Projects({ projects }: ProjectsProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const [selectedTag, setSelectedTag] = useState('ALL')
 
   const allTags = useMemo(() => {
@@ -71,7 +73,14 @@ function Projects({ projects }: ProjectsProps) {
   }
 
   return (
-    <section id="projects" className="section-shell relative z-20 py-16 sm:py-24 md:py-28">
+    <section id="projects" ref={sectionRef} className="section-shell relative z-20 py-16 sm:py-24 md:py-28">
+      <SectionWatermark
+        targetRef={sectionRef}
+        words={['SHIPPED', 'APPS', 'RELEASES', 'SYSTEMS', 'OPEN']}
+        echoWords={['ZENITH', 'STUDY VAULT', 'AGM']}
+        direction="reverse"
+      />
+      <div className="relative z-10">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <SectionHeader
           indexLabel="03"
@@ -249,6 +258,7 @@ function Projects({ projects }: ProjectsProps) {
           ))}
         </div>
       )}
+      </div>
     </section>
   )
 }

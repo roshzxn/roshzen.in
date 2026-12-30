@@ -8,6 +8,7 @@ import {
 } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Check, Tag } from 'lucide-react'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import ServiceVisualMockup from './ServiceVisualMockup'
 import { selectContactProjectType } from '../../utils/portfolioEvents'
 import type { Project, ServiceItem } from '../../types/portfolio'
@@ -214,12 +215,6 @@ function Services({ services, projects = [], indexLabel = '06' }: ServicesProps)
     offset: ['start end', 'end start'],
   })
 
-  const watermarkX = useTransform(
-    scrollYProgress,
-    [0, 1],
-    prefersReduced ? ['0%', '0%'] : ['6%', '-22%']
-  )
-
   const railScaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 28 })
 
   useEffect(() => {
@@ -269,18 +264,14 @@ function Services({ services, projects = [], indexLabel = '06' }: ServicesProps)
       ref={sectionRef}
       className="relative z-10 overflow-x-clip py-16 sm:py-24 md:py-28"
     >
-      {/* Oversized Drifting Architectural Watermark */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-24 overflow-hidden whitespace-nowrap"
-        aria-hidden="true"
-      >
-        <motion.p
-          style={{ x: watermarkX }}
-          className="k-blueprint-watermark font-display text-[clamp(4.5rem,14vw,12rem)] font-bold leading-none tracking-[-0.05em]"
-        >
-          BUILD · CODE · EDIT · STREAM · LAUNCH
-        </motion.p>
-      </div>
+      {/* Upgraded Dual-Row Architectural Watermark */}
+      <SectionWatermark
+        targetRef={sectionRef}
+        words={['BUILD', 'CODE', 'EDIT', 'STREAM', 'LAUNCH']}
+        echoWords={['WEBSITES', 'APPS', 'MEDIA']}
+        direction="normal"
+        className="top-14 sm:top-20"
+      />
 
       <div className="section-shell relative z-10">
         <SectionHeader

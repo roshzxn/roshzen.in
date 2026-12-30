@@ -1,4 +1,4 @@
-import { useState, useMemo, type MouseEvent } from 'react'
+import { useState, useMemo, useRef, type MouseEvent } from 'react'
 import { motion } from 'motion/react'
 import {
   ExternalLink,
@@ -15,6 +15,7 @@ import Reveal from '../../components/Reveal'
 import CertificateInspectModal from '../../components/CertificateInspectModal'
 import { sanitizeSafeUrl } from '../../utils/urlUtils'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import type { CertificateItem } from '../../types/portfolio'
 
 export type { CertificateItem }
@@ -24,6 +25,7 @@ interface CertificatesProps {
 }
 
 export default function Certificates({ certificates = [] }: CertificatesProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const [selectedIssuer, setSelectedIssuer] = useState('ALL')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [inspectCert, setInspectCert] = useState<{ cert: CertificateItem; index: number } | null>(
@@ -70,7 +72,14 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
   }
 
   return (
-    <section id="certificates" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+    <section id="certificates" ref={sectionRef} className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+      <SectionWatermark
+        targetRef={sectionRef}
+        words={['VERIFIED', 'LEARNED', 'CERTIFIED', 'GROWTH', 'PROOF']}
+        echoWords={['CREDENTIALS', 'MILESTONES']}
+        direction="normal"
+      />
+      <div className="relative z-10">
       <SectionHeader
         indexLabel="04"
         eyebrow="Credentials"
@@ -320,6 +329,7 @@ export default function Certificates({ certificates = [] }: CertificatesProps) {
         variant="classic"
         onClose={() => setInspectCert(null)}
       />
+      </div>
     </section>
   )
 }

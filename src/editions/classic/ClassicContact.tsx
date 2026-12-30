@@ -1,7 +1,8 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ArrowUpRight, Check, CheckCircle2, Copy, Loader2, Send, XCircle } from 'lucide-react'
 import Reveal from '../../components/Reveal'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import { useContactForm } from '../../hooks/useContactForm'
 import { SELECT_PROJECT_TYPE_EVENT } from '../../utils/portfolioEvents'
 import type { SocialLink } from '../../types/portfolio'
@@ -12,6 +13,7 @@ interface ContactProps {
 }
 
 function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const [preselectedType, setPreselectedType] = useState<string | undefined>(undefined)
   const [highlightSelect, setHighlightSelect] = useState(false)
   const { form, status, errorMsg, handleChange, handleSubmit } = useContactForm(preselectedType)
@@ -51,7 +53,14 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
   }
 
   return (
-    <section id="contact" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+    <section id="contact" ref={sectionRef} className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+      <SectionWatermark
+        targetRef={sectionRef}
+        words={['CONNECT', 'CREATE', 'COLLABORATE', 'REACH', 'BUILD']}
+        echoWords={['INBOX', 'CHENNAI', 'INDIA']}
+        direction="reverse"
+      />
+      <div className="relative z-10">
       <SectionHeader
         indexLabel={indexLabel}
         eyebrow="Contact"
@@ -271,6 +280,7 @@ function Contact({ socialLinks, indexLabel = '07' }: ContactProps) {
             </button>
           </form>
         </Reveal>
+      </div>
       </div>
     </section>
   )

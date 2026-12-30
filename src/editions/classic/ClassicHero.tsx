@@ -1,8 +1,9 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Download, Terminal } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import TypingTerminal from '../../components/TypingTerminal'
 import AnimatedCardDeck from './AnimatedCardDeck'
+import SectionWatermark from './SectionWatermark'
 import type { HeroStat } from '../../types/portfolio'
 import type { ReleaseMap } from '../../utils/githubReleases'
 
@@ -78,6 +79,7 @@ interface HeroProps {
 }
 
 function Hero({ heroStats, techBadges, releases }: HeroProps) {
+  const consoleRef = useRef<HTMLDivElement>(null)
   const runQuickCommand = (cmd: string) => {
     window.dispatchEvent(
       new CustomEvent('roshzen-terminal-run', { detail: { command: cmd } })
@@ -226,13 +228,21 @@ function Hero({ heroStats, techBadges, releases }: HeroProps) {
       </div>
 
       {/* Stage 2: Centered Full-Width Interactive Command Deck */}
-      <div id="console" className="section-shell mt-16 sm:mt-22">
+      <div id="console" ref={consoleRef} className="section-shell relative mt-16 scroll-mt-28 sm:mt-22">
+        <SectionWatermark
+          targetRef={consoleRef}
+          words={['CONSOLE', 'SHELL', 'COMMANDS', 'THEMES', 'PLAY']}
+          echoWords={['ROSHZEN', 'TERMINAL', 'OS']}
+          direction="reverse"
+          compact
+          className="top-0 sm:top-2"
+        />
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-5xl"
+          className="relative z-10 mx-auto max-w-5xl"
         >
           <div className="mb-7 text-center">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8d94a5]">

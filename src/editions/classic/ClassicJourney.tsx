@@ -1,6 +1,7 @@
 import { useRef, type MouseEvent } from 'react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import SectionHeader from './ClassicSectionHeader'
+import SectionWatermark from './SectionWatermark'
 import type { JourneyItem } from '../../types/portfolio'
 
 interface JourneyProps {
@@ -9,6 +10,7 @@ interface JourneyProps {
 }
 
 function Journey({ journey, indexLabel = '05' }: JourneyProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -27,7 +29,14 @@ function Journey({ journey, indexLabel = '05' }: JourneyProps) {
   }
 
   return (
-    <section id="journey" className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+    <section id="journey" ref={sectionRef} className="section-shell relative z-10 py-16 sm:py-24 md:py-28">
+      <SectionWatermark
+        targetRef={sectionRef}
+        words={['START', 'LEARN', 'BUILD', 'SHIP', 'EVOLVE']}
+        echoWords={['TIMELINE', 'PATH', 'CSE']}
+        direction="reverse"
+      />
+      <div className="relative z-10">
       <SectionHeader
         indexLabel={indexLabel}
         eyebrow="Journey"
@@ -93,6 +102,7 @@ function Journey({ journey, indexLabel = '05' }: JourneyProps) {
             )
           })}
         </div>
+      </div>
       </div>
     </section>
   )
